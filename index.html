@@ -51,6 +51,7 @@
   --radius: 14px;
   --header-h: 58px;
   --sidebar-w: 244px;
+  --bottom-nav-h: 62px;
 }
 
 [data-theme="dark"]{
@@ -312,56 +313,131 @@ button{cursor:pointer}
   white-space:nowrap;
 }
 
-/* ================= MOBILE HORIZONTAL TABS ================= */
-.tabs.mobile-tabs{
+/* ================= MOBILE RECEIVE SUB-BAR & BOTTOM NAV ================= */
+.receive-sub-bar{
   display:none;
-  gap:6px;
-  overflow-x:auto;
-  padding:8px 10px;
-  position:sticky;
-  top:var(--header-h);
-  background:rgba(246,247,249,0.92);
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
-  z-index:40;
-  border-bottom:1px solid var(--border);
-  margin:-12px -10px 12px;
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:none;
-}
-.tabs.mobile-tabs::-webkit-scrollbar{display:none}
-[data-theme="dark"] .tabs.mobile-tabs{
-  background:rgba(11,17,32,0.92);
-}
-.tabs.mobile-tabs .tab{
-  white-space:nowrap;
-  border:1px solid var(--border);
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5px;
   background:var(--surface);
-  border-radius:999px;
-  padding:7px 13px;
-  font-weight:700;
-  color:var(--text-sub);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:4px;
+  margin-bottom:12px;
+  box-shadow:var(--shadow);
+}
+.receive-sub-bar .seg-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
   min-height:38px;
-  font-size:13.5px;
-  flex-shrink:0;
-  display:inline-flex;align-items:center;gap:5px;
-  transition:all .15s ease;
+  padding:6px 4px;
+  font-size:13px;
+  white-space:nowrap;
 }
-.tabs.mobile-tabs .tab.active{
-  background:var(--primary);
-  border-color:var(--primary);
+.sub-badge{
+  font-size:10.5px;
+  font-weight:800;
+  padding:1px 6px;
+  border-radius:999px;
+  background:var(--danger-soft);
+  color:var(--danger-text);
+  line-height:1.3;
+}
+.receive-sub-bar .seg-btn.active .sub-badge{
+  background:rgba(255,255,255,0.25);
   color:#ffffff;
-  box-shadow:0 2px 8px rgba(234,88,12,0.32);
 }
-.tab-pill-badge{
-  font-size:11px;font-weight:800;
-  padding:1px 6px;border-radius:999px;
-  background:var(--primary-soft);color:var(--primary);
+.sub-badge.is-zero{display:none}
+
+.bottom-nav{
+  display:none;
+  position:fixed;
+  bottom:0;left:0;right:0;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  box-shadow:0 -4px 16px rgba(15, 23, 42, 0.08);
+  z-index:1000;
+  padding-bottom:env(safe-area-inset-bottom);
 }
-.tabs.mobile-tabs .tab.active .tab-pill-badge{
-  background:rgba(255,255,255,0.24);color:#ffffff;
+[data-theme="dark"] .bottom-nav{
+  box-shadow:0 -4px 18px rgba(0, 0, 0, 0.45);
 }
-.tab-pill-badge.is-zero{display:none}
+.bottom-nav-inner{
+  display:flex;
+  height:var(--bottom-nav-h);
+}
+.bnav-btn{
+  flex:1;
+  min-width:0;
+  position:relative;
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:700;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  padding:4px 2px;
+  transition:background .15s, color .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.bnav-ic{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.bnav-btn svg{
+  width:21px;
+  height:21px;
+  transition:transform .15s;
+}
+.bnav-label{
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+  line-height:1.15;
+}
+.bnav-btn.active{
+  color:var(--primary);
+  background:var(--primary-soft);
+  font-weight:800;
+}
+.bnav-btn.active::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:16%;
+  right:16%;
+  height:3px;
+  border-radius:0 0 4px 4px;
+  background:var(--primary);
+}
+.bnav-btn.active svg{transform:translateY(-1px) scale(1.06)}
+.bnav-badge{
+  position:absolute;
+  top:-5px;
+  right:-10px;
+  min-width:17px;
+  height:17px;
+  padding:0 4px;
+  border-radius:999px;
+  background:var(--primary);
+  color:#ffffff;
+  font-size:10px;
+  font-weight:800;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+  border:1.5px solid var(--surface);
+}
+.bnav-badge.is-zero{display:none}
 
 /* ================= CARDS & SECTIONS ================= */
 .card{
@@ -760,9 +836,14 @@ input:disabled, select:disabled, textarea:disabled{
   .icon-btn{padding:0 9px}
   .icon-btn .btn-label{display:none}
   .sidebar{display:none}
-  .tabs.mobile-tabs{display:flex}
-  .main-content{padding:12px 10px 72px;max-width:100%}
-  .toast{left:12px;right:12px;bottom:16px;text-align:center;max-width:none}
+  .receive-sub-bar{display:grid}
+  .bottom-nav{display:block}
+  .main-content{padding:12px 10px calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 22px);max-width:100%}
+  .toast{left:12px;right:12px;bottom:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 12px);text-align:center;max-width:none}
+}
+@media(max-width:380px){
+  .bnav-btn{font-size:10.5px}
+  .receive-sub-bar .seg-btn{font-size:12.5px}
 }
 @media(max-width:640px){
   .grid2,.grid3,.during-fields{grid-template-columns:1fr}
@@ -862,16 +943,6 @@ input:disabled, select:disabled, textarea:disabled{
     </aside>
 
     <main class="main-content">
-      <div class="tabs mobile-tabs" role="tablist">
-        <button class="tab active" type="button" data-tab="general">Nhận ca</button>
-        <button class="tab" type="button" data-tab="prev">Ca trước</button>
-        <button class="tab" type="button" data-tab="defect">Khiếm khuyết <span class="tab-pill-badge is-zero" data-badge="defect">0</span></button>
-        <button class="tab" type="button" data-tab="during">Trong ca <span class="tab-pill-badge is-zero" data-badge="during">0</span></button>
-        <button class="tab" type="button" data-tab="handover">Giao ca</button>
-        <button class="tab" type="button" data-tab="report">Báo cáo</button>
-        <button class="tab hidden" type="button" data-tab="admin" id="tabAdminBtn">Quản trị</button>
-      </div>
-
       <div class="userbar">
         <span class="user-pill"><span class="user-dot" aria-hidden="true"></span><span id="whoami">Đang khởi tạo…</span></span>
         <span class="shift-chip hidden" id="shiftChip"></span>
@@ -897,6 +968,12 @@ input:disabled, select:disabled, textarea:disabled{
           <button class="btn sm hidden" type="button" id="btnClaim2">Nhận quyền ghi</button>
           <button class="btn sm hidden" type="button" id="btnRetryNet">Thử lại</button>
         </span>
+      </div>
+
+      <div class="receive-sub-bar" id="receiveSubBar" role="tablist" aria-label="Mục con Nhận ca">
+        <button class="seg-btn tab active" type="button" data-tab="general">Đầu ca</button>
+        <button class="seg-btn tab" type="button" data-tab="prev">Ca trước</button>
+        <button class="seg-btn tab" type="button" data-tab="defect">Khiếm khuyết <span class="sub-badge is-zero" data-badge="defect">0</span></button>
       </div>
 
   <!-- TAB 1: NHẬN CA -->
@@ -1314,6 +1391,43 @@ input:disabled, select:disabled, textarea:disabled{
   </section>
     </main>
   </div>
+
+  <nav class="bottom-nav" aria-label="Điều hướng chính">
+    <div class="bottom-nav-inner">
+      <button class="bnav-btn tab active" type="button" data-tab="general" data-bnav="receive">
+        <span class="bnav-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+        </span>
+        <span class="bnav-label">Nhận ca</span>
+      </button>
+      <button class="bnav-btn tab" type="button" data-tab="during">
+        <span class="bnav-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span class="bnav-badge is-zero" data-badge="during">0</span>
+        </span>
+        <span class="bnav-label">Trong ca</span>
+      </button>
+      <button class="bnav-btn tab" type="button" data-tab="handover">
+        <span class="bnav-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </span>
+        <span class="bnav-label">Giao ca</span>
+      </button>
+      <button class="bnav-btn tab" type="button" data-tab="report">
+        <span class="bnav-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </span>
+        <span class="bnav-label">Báo cáo</span>
+      </button>
+      <button class="bnav-btn tab hidden" type="button" data-tab="admin" id="tabAdminBtn">
+        <span class="bnav-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+        <span class="bnav-label">Quản trị</span>
+      </button>
+    </div>
+  </nav>
+
   <div id="toast" class="toast" aria-live="polite"></div>
 </div>
 
@@ -4656,9 +4770,13 @@ $("#btnPushZalo").addEventListener("click", async () => {
   btn.disabled = false;
 });
 
+const RECEIVE_GROUP_TABS = ["general", "prev", "defect"];
+
 function openSearchPage(){
   $$(".tab").forEach(x => x.classList.remove("active"));
   $$("[data-page]").forEach(p => p.classList.toggle("hidden", p.dataset.page !== "search"));
+  const rsb = $("#receiveSubBar");
+  if(rsb) rsb.classList.add("hidden");
   $("#btnOpenSearch").classList.add("active");
   populateSearchFilters();
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -4668,11 +4786,15 @@ function openSearchPage(){
 function switchTab(targetTab){
   if(targetTab === "admin" && !(session.boot && session.boot.person && session.boot.person.isAdmin)) targetTab = "general";
   activeMainTab = targetTab;
+  const isReceiveGroup = RECEIVE_GROUP_TABS.includes(targetTab);
   $("#btnOpenSearch").classList.remove("active");
-  $$(".tab").forEach(x=>x.classList.toggle("active", x.dataset.tab === targetTab));
+  const rsb = $("#receiveSubBar");
+  if(rsb) rsb.classList.toggle("hidden", !isReceiveGroup);
+  $$(".tab").forEach(x => {
+    const isActive = x.dataset.bnav === "receive" ? isReceiveGroup : (x.dataset.tab === targetTab);
+    x.classList.toggle("active", isActive);
+  });
   $$("[data-page]").forEach(p=>p.classList.toggle("hidden", p.dataset.page !== targetTab));
-  const mobActive = $(".mobile-tabs .tab.active");
-  if(mobActive && mobActive.scrollIntoView) mobActive.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   if(targetTab === "report"){
     $("#reportTitle").textContent = "BC Mail";
     $("#reportText").value = buildMailReport();
