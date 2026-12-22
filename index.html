@@ -971,6 +971,19 @@ input:disabled, select:disabled, textarea:disabled{
 }
 .topbar .user-dot.err{background:#ef4444;animation:none;box-shadow:0 0 0 2px rgba(255,255,255,0.45)}
 
+/* Tắt hoàn toàn ô vuông nháy chạm & viền focus vuông trên toàn app */
+*{
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus, button:focus-visible, a:focus, [role="tab"]:focus, [role="button"]:focus{
+  outline: none !important;
+}
+.receive-sub-bar{
+  overflow: hidden;
+}
+.seg-btn{
+  border-radius: 12px;
+}
 /* ================= RESPONSIVE ================= */
 @media(max-width:860px){
   :root{--header-h:54px}
@@ -1701,8 +1714,12 @@ function applyTheme(theme, notify = false){
     btn.innerHTML = isDark ? ICON_SUN : ICON_MOON;
     btn.title = isDark ? "Chuyển sang chế độ Sáng" : "Chuyển sang chế độ Tối (Ca khuya)";
   }
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if(metaTheme) metaTheme.setAttribute("content", isDark ? "#0f172a" : "#ea580c");
+  const themeColor = isDark ? "#0f172a" : "#ea580c";
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
+  const metaTheme = document.createElement("meta");
+  metaTheme.name = "theme-color";
+  metaTheme.content = themeColor;
+  document.head.appendChild(metaTheme);
   try{ localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); }catch(e){}
   if(notify) showToast(isDark ? "Đã bật chế độ Tối (Ca khuya)" : "Đã bật chế độ Sáng");
 }
