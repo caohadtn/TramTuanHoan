@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Trực ca">
 <meta name="theme-color" content="#0f172a">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -46,6 +46,7 @@
   --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
   --radius: 14px;
   --header-h: 58px;
+  --safe-top: env(safe-area-inset-top, 0px);
   --sidebar-w: 244px;
   --bottom-nav-h: 62px;
 }
@@ -101,14 +102,14 @@ button{cursor:pointer}
 .topbar{
   position:fixed;
   top:0;left:0;right:0;
-  height:var(--header-h);
-  background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);
+  height:calc(var(--header-h) + var(--safe-top));
+  background:#0f172a;
   color:#ffffff;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:10px;
-  padding:0 18px;
+  padding:var(--safe-top) 18px 0;
   z-index:1000;
   box-shadow:0 2px 12px rgba(15, 23, 42, 0.16);
 }
@@ -193,7 +194,7 @@ button{cursor:pointer}
 /* ================= SHELL & SIDEBAR ================= */
 .app-shell{
   display:flex;
-  padding-top:var(--header-h);
+  padding-top:calc(var(--header-h) + var(--safe-top));
   min-height:100vh;
 }
 
@@ -204,8 +205,8 @@ button{cursor:pointer}
   border-right:1px solid var(--border);
   padding:14px 12px;
   position:sticky;
-  top:var(--header-h);
-  height:calc(100vh - var(--header-h));
+  top:calc(var(--header-h) + var(--safe-top));
+  height:calc(100vh - var(--header-h) - var(--safe-top));
   display:flex;
   flex-direction:column;
   gap:5px;
@@ -285,7 +286,7 @@ button{cursor:pointer}
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:5px;
   position:sticky;
-  top:calc(var(--header-h) + 6px);
+  top:calc(var(--header-h) + var(--safe-top) + 6px);
   z-index:900;
   background:rgba(255,255,255,0.94);
   backdrop-filter:blur(10px);
@@ -455,6 +456,8 @@ button{cursor:pointer}
 @media(max-width:360px){.grid2-row input[type="date"]{font-size:14px;padding:8px 4px}}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.shift-meta-row{display:grid;grid-template-columns:1.15fr 0.7fr 1.3fr;gap:8px}
+.shift-meta-row input,.shift-meta-row select{padding:8px 6px;font-size:14px;text-align:center;text-align-last:center;background-image:none !important}
 
 /* ================= LOCKBAR & WRITER BOX ================= */
 .lockbar{
@@ -629,6 +632,7 @@ input[type="date"], input[type="time"], input[type="month"]{
   display:block;
   -webkit-min-logical-width:calc(100% - 22px);
 }
+input[type="date"]::-webkit-date-and-time-value{text-align:left}
 input:focus,select:focus,textarea:focus{
   border-color:var(--primary);
   box-shadow:0 0 0 3px rgba(234,88,12,0.16);
@@ -752,9 +756,9 @@ input:disabled, select:disabled, textarea:disabled{
 .seg-btn:disabled{opacity:.45;cursor:not-allowed}
 .seg-bar.scroll-bar{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:6px}
 .seg-bar.scroll-bar .seg-btn{flex:1 0 auto;white-space:nowrap;padding:7px 14px}
-  #adminSubBar{
+#adminSubBar{
   position:sticky;
-  top:calc(var(--header-h) + 6px);
+  top:calc(var(--header-h) + var(--safe-top) + 6px);
   z-index:900;
   background:rgba(255,255,255,0.94);
   backdrop-filter:blur(10px);
@@ -918,7 +922,7 @@ input:disabled, select:disabled, textarea:disabled{
 /* ================= RESPONSIVE ================= */
 @media(max-width:860px){
   :root{--header-h:54px}
-  .topbar{padding:0 12px}
+  .topbar{padding:var(--safe-top) 12px 0}
   .brand-title{font-size:14px}
   .brand-sub{font-size:11.5px;opacity:0.92}
   .icon-btn{padding:0 9px}
@@ -932,6 +936,8 @@ input:disabled, select:disabled, textarea:disabled{
 @media(max-width:380px){
   .bnav-btn{font-size:10.5px}
   .receive-sub-bar .seg-btn{font-size:12.5px}
+  .shift-meta-row{gap:6px}
+  .shift-meta-row input,.shift-meta-row select{padding:8px 4px;font-size:13px}
 }
 @media(max-width:640px){
   .grid2,.grid3,.during-fields{grid-template-columns:1fr}
@@ -1060,20 +1066,26 @@ input:disabled, select:disabled, textarea:disabled{
   <!-- TAB 1: NHẬN CA -->
   <section data-page="general">
     <div class="card">
-      <h2 class="card-title">Thông tin ca trực</h2>
-      <div class="grid3">
-        <div><label class="field">Ngày trực</label><input id="workDate" type="date" data-hardlock disabled></div>
-        <div><label class="field">Kíp trực</label>
+      <h2 class="card-title">Thông tin ca</h2>
+      <div class="shift-meta-row">
+        <div>
+          <label class="field">Ngày</label>
+          <input id="workDate" type="hidden">
+          <input id="workDateDisplay" type="text" data-hardlock disabled>
+        </div>
+        <div>
+          <label class="field">Kíp</label>
           <select id="kip" data-hardlock disabled>
             <option value="A">Kíp A</option><option value="B" selected>Kíp B</option>
             <option value="C">Kíp C</option><option value="D">Kíp D</option><option value="E">Kíp E</option>
           </select>
         </div>
-        <div><label class="field">Loại ca</label>
+        <div>
+          <label class="field">Ca</label>
           <select id="shift" data-hardlock disabled>
-            <option value="Sáng|07h00-15h00">Sáng · 07h00–15h00</option>
-            <option value="Chiều|15h00-23h00">Chiều · 15h00–23h00</option>
-            <option value="Khuya|23h00-07h00">Khuya · 23h00–07h00</option>
+            <option value="Sáng|07h00-15h00">Sáng (7–15h)</option>
+            <option value="Chiều|15h00-23h00">Chiều (15–23h)</option>
+            <option value="Khuya|23h00-07h00">Khuya (23–7h)</option>
           </select>
         </div>
       </div>
@@ -1672,8 +1684,10 @@ function updateNavBadges(){
 function updateSyncUI(){
   const dot = $("#syncDot"), lbl = $("#syncLabel"), tm = $("#syncTime"), chip = $("#shiftChip");
   const b = session.boot;
+  const wd = $("#workDate").value;
+  const wdDisp = $("#workDateDisplay");
+  if(wdDisp) wdDisp.value = wd ? vnDate(wd) : "";
   if(chip){
-    const wd = $("#workDate").value;
     const sh = ($("#shift").value || "").split("|")[0];
     const kp = $("#kip").value;
     if(wd && sh && kp){
