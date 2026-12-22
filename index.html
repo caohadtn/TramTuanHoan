@@ -1085,8 +1085,7 @@ return `
     </div>
   </div>
 
-  <div class="section-label">Hệ thống xử lý &amp; Nước hồi</div>
-  <div class="grid2 metric">
+ <div class="grid2 metric">
     <div>
       <label class="field">Hệ thống trung hòa clo</label>
       <select data-f="neutral"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
@@ -1099,25 +1098,30 @@ return `
       </div>
     </div>
     <div><label class="field">Khối lượng NaOH trong bể chứa (mm)</label><input inputmode="text" data-f="naoh" placeholder="Mức NaOH (mm)"></div>
-    <div>
-      <label class="field">Hệ thống bơm nước hồi</label>
-      <select data-f="returnPump"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
-      <div class="sub-panel hidden" data-return-pumps style="margin-top:6px">
-        <label class="field">Bơm nước hồi đang chạy</label>
+  </div>
+
+  <div class="section-label">Hệ thống nước hồi</div>
+  <div class="metric">
+    <label class="field">Hệ thống bơm nước hồi</label>
+    <select data-f="returnPump"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
+    <div class="sub-panel hidden" data-return-pumps style="margin-top:6px">
+      <label class="field">Bơm nước hồi đang chạy</label>
+      <div class="checks">
+        <label class="choice"><input type="checkbox" data-f="returnPumpUnit" value="A">Bơm A</label>
+        <label class="choice"><input type="checkbox" data-f="returnPumpUnit" value="B">Bơm B</label>
+      </div>
+      <div style="margin-top:8px">
+        <label class="field">Bơm axit HCl đang chạy</label>
         <div class="checks">
-          <label class="choice"><input type="checkbox" data-f="returnPumpUnit" value="A">Bơm A</label>
-          <label class="choice"><input type="checkbox" data-f="returnPumpUnit" value="B">Bơm B</label>
-        </div>
-        <div style="margin-top:8px">
-          <label class="field">Bơm axit HCl đang chạy</label>
-          <div class="checks">
-            <label class="choice"><input type="checkbox" data-f="hclPump" value="A">Bơm A</label>
-            <label class="choice"><input type="checkbox" data-f="hclPump" value="B">Bơm B</label>
-          </div>
+          <label class="choice"><input type="checkbox" data-f="hclPump" value="A">Bơm A</label>
+          <label class="choice"><input type="checkbox" data-f="hclPump" value="B">Bơm B</label>
         </div>
       </div>
     </div>
-    <div style="grid-column:1/-1"><div class="grid2"><input inputmode="text" data-f="tankA" placeholder="Mức nước bể A (mm)"><input inputmode="text" data-f="tankB" placeholder="Mức nước bể B (mm)"></div></div>
+  </div>
+  <div class="grid2 metric">
+    <div><label class="field">Mức nước bể A (mm)</label><input inputmode="text" data-f="tankA" placeholder="Mức nước bể A (mm)"></div>
+    <div><label class="field">Mức nước bể B (mm)</label><input inputmode="text" data-f="tankB" placeholder="Mức nước bể B (mm)"></div>
   </div>
 </div>`;
 }
@@ -2150,7 +2154,7 @@ ${formatJobEntries(true)}
 ${formatInShiftDefectEntries(true)}`;
 }
 
-async function copyText(text, msg){
+async function copyText(text, msg, btn){
   saveDraft();
   let ok = false;
   try{
@@ -2166,6 +2170,12 @@ async function copyText(text, msg){
   }
   $("#status").classList.remove("err");
   $("#status").textContent = ok ? msg : "Đã chọn toàn bộ nội dung — hãy bấm Copy.";
+  if(btn){
+    if(!btn._origText) btn._origText = btn.textContent;
+    btn.textContent = ok ? "✓ Đã chép!" : "Hãy bấm Copy";
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = btn._origText; }, 2500);
+  }
 }
 
 function confirmCopy(){
@@ -2180,7 +2190,7 @@ $("#copyGroupReport").addEventListener("click",async()=>{
   const content = buildGroupReport();
   $("#reportTitle").textContent = "BC đầu ca";
   $("#reportText").value = content;
-  await copyText(content, "Đã sao chép BC đầu ca.");
+  await copyText(content, "Đã sao chép BC đầu ca.", $("#copyGroupReport"));
 });
 function pendingReportNote(){
   const cnt = pendingQueueCountForShift(currentShiftKey());
@@ -2191,7 +2201,7 @@ $("#copyDuringReport").addEventListener("click",async()=>{
   const content = buildDuringReport();
   $("#reportTitle").textContent = "BC cuối ca";
   $("#reportText").value = content;
-  await copyText(content, "Đã sao chép BC cuối ca." + pendingReportNote());
+  await copyText(content, "Đã sao chép BC cuối ca." + pendingReportNote(), $("#copyDuringReport"));
 });
 $("#copyMailReport").addEventListener("click",async()=>{
   if(!confirmCopy()) return;
@@ -2199,7 +2209,7 @@ $("#copyMailReport").addEventListener("click",async()=>{
   const content = buildMailReport();
   $("#reportTitle").textContent = "BC Mail";
   $("#reportText").value = content;
-  await copyText(content, "Đã sao chép BC Mail." + pendingReportNote());
+  await copyText(content, "Đã sao chép BC Mail." + pendingReportNote(), $("#copyMailReport"));
 });
 
 /* ====== TRUY XUẤT BC MAIL CA ĐÃ TRỰC ====== */
