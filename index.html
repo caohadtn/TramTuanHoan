@@ -484,6 +484,9 @@ button{cursor:pointer}
 }
 
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid2-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid2-row input[type="date"]{padding:8px 6px;letter-spacing:-0.02em;-webkit-min-logical-width:calc(100% - 12px)}
+@media(max-width:360px){.grid2-row input[type="date"]{font-size:14px;padding:8px 4px}}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 
@@ -1295,12 +1298,14 @@ input:disabled, select:disabled, textarea:disabled{
         <label class="field">Từ khóa (không cần dấu: nội dung, thiết bị, kíp...)</label>
         <input id="searchKeyword" type="text" placeholder="Ví dụ: CWP, cao rac, quay rac, cham shock...">
       </div>
-      <div class="grid2 metric">
-        <div><label class="field">Từ ngày</label><input id="searchFrom" type="date"></div>
-        <div><label class="field">Đến ngày</label><input id="searchTo" type="date"></div>
-        <div><label class="field">Khu vực / Hệ thống</label><select id="searchArea"></select></div>
-        <div><label class="field">Phân loại công tác</label><select id="searchType"></select></div>
-      </div>
+      <div class="grid2-row metric">
+     <div><label class="field">Từ ngày</label><input id="searchFrom" type="date"></div>
+     <div><label class="field">Đến ngày</label><input id="searchTo" type="date"></div>
+   </div>
+   <div class="grid2 metric">
+     <div><label class="field">Khu vực / Hệ thống</label><select id="searchArea"></select></div>
+     <div><label class="field">Phân loại công tác</label><select id="searchType"></select></div>
+   </div>
       <button class="btn primary" type="button" id="btnRunSearch" style="width:100%;margin-top:10px">Tra cứu dữ liệu</button>
       <div id="searchStatus" class="status" aria-live="polite"></div>
     </div>
