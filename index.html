@@ -969,6 +969,7 @@ input:disabled, select:disabled, textarea:disabled{
   background:#fde047;
   animation:qtBreathBusy 1s ease-in-out infinite;
 }
+.topbar .user-dot.err{background:#ef4444;animation:none;box-shadow:0 0 0 2px rgba(255,255,255,0.45)}
 
 /* ================= RESPONSIVE ================= */
 @media(max-width:860px){
@@ -1735,8 +1736,11 @@ function updateSyncUI(){
     }
   }
   const udot = $(".user-dot");
-  const isBusySync = !networkOffline && !b && !!session.pin;
-  if(udot) udot.classList.toggle("busy", isBusySync);
+  const isBusySync = !networkOffline && ((!b && !!session.pin) || savingHandover || queueRunning);
+  if(udot){
+    udot.classList.toggle("busy", isBusySync);
+    udot.classList.toggle("err", !!networkOffline);
+  }
   if(!dot || !lbl || !tm) return;
   dot.classList.remove("ok", "err", "busy");
   if(networkOffline){
@@ -3531,6 +3535,7 @@ async function syncDraftToServer(forceImmediate = false, keepalive = false){
   if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
   const rev = draftRev;
   savingHandover = true;
+  updateSyncUI();
   try{
     const r = await saveHandoverToServer(false, { keepalive });
     draftSavedRev = rev;
@@ -3541,6 +3546,7 @@ async function syncDraftToServer(forceImmediate = false, keepalive = false){
   }catch(e){
     if(!handleApiError(e) && /giữ quyền ghi|không thuộc/.test(cleanErr(e))) refreshState();
   }
+  updateSyncUI();
   savingHandover = false;
   if(draftRev !== draftSavedRev && session.boot && editState().ok){
     if(syncTimer) clearTimeout(syncTimer);
@@ -3701,6 +3707,7 @@ function findEntryByMeta(sheet, row, sig){
 async function processPendingQueue(){
   if(queueRunning || !session.pin) return;
   queueRunning = true;
+  updateSyncUI();
   try{
     while(session.pin){
       const op = pendingQueue.find(x => x && x.status === "sending");
@@ -3781,6 +3788,7 @@ async function processPendingQueue(){
     }
   } finally {
     queueRunning = false;
+    updateSyncUI();
   }
 }
 
