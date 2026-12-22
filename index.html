@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Trực ca">
-<meta name="theme-color" content="#ea580c">
+<meta name="theme-color" content="#0f172a">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
@@ -984,6 +984,7 @@ button:focus, button:focus-visible, a:focus, [role="tab"]:focus, [role="button"]
 .seg-btn{
   border-radius: 12px;
 }
+.topbar{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%)}
 /* ================= RESPONSIVE ================= */
 @media(max-width:860px){
   :root{--header-h:54px}
@@ -1714,7 +1715,7 @@ function applyTheme(theme, notify = false){
     btn.innerHTML = isDark ? ICON_SUN : ICON_MOON;
     btn.title = isDark ? "Chuyển sang chế độ Sáng" : "Chuyển sang chế độ Tối (Ca khuya)";
   }
-  const themeColor = isDark ? "#0f172a" : "#ea580c";
+  const themeColor = "#0f172a";
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
   const metaTheme = document.createElement("meta");
   metaTheme.name = "theme-color";
