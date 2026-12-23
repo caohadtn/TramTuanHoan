@@ -3341,7 +3341,7 @@ function pendingReportNote(){
 }
 $("#copyDuringReport").addEventListener("click",async()=>{
   if(!confirmCopy()) return;
-  if(!validateBeforeReport(true, false)) return;
+  if(!validateBeforeReport(false, false)) return;
   const content = buildDuringReport();
   $("#reportTitle").textContent = "BC cuối ca";
   $("#reportText").value = content;
