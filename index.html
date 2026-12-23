@@ -919,6 +919,47 @@ input:disabled, select:disabled, textarea:disabled{
   .sync-dot.busy,.user-dot,.user-dot.busy{animation:none}
 }
 
+
+/* ================= ADMIN DASHBOARD & ENHANCEMENTS ================= */
+.admin-dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.dash-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:10px 12px;box-shadow:var(--shadow);cursor:pointer;text-align:left;
+  transition:border-color .15s, transform .1s;
+}
+.dash-card:active{transform:scale(0.98)}
+.dash-label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.dash-val{font-size:18px;font-weight:800;color:var(--text);margin-top:2px;line-height:1.2}
+.dash-val.warn{color:var(--danger)}
+.dash-val.ok{color:var(--ok)}
+.dash-sub{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.quick-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill-btn{
+  border:1px solid var(--line);background:var(--surface-alt);color:var(--text-sub);
+  border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;min-height:30px;
+}
+.pill-btn:active{transform:scale(0.97)}
+
+.badge-assign{display:inline-block;background:var(--warn-soft);color:var(--warn-text);font-weight:800;font-size:11px;padding:1px 6px;border-radius:6px;margin-left:5px}
+.badge-exchange{display:inline-block;background:var(--info-soft);color:var(--info-text);font-weight:800;font-size:11px;padding:1px 6px;border-radius:6px;margin-left:5px}
+.entry-btn.ok{color:var(--ok-text);border-color:rgba(22,163,74,0.35);background:var(--ok-soft)}
+
+.sched-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
+.sched-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+.sched-table th,.sched-table td{border:1px solid var(--border);padding:7px 6px;text-align:left;vertical-align:top}
+.sched-table th{background:var(--surface-alt);color:var(--muted);font-weight:800;text-align:center}
+.sched-table tr.is-today td{background:var(--primary-soft)}
+.sched-day{font-weight:800;color:var(--text);white-space:nowrap}
+.sched-kip{font-weight:800;color:var(--primary);font-size:11.5px}
+.sched-swap-tag{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;padding:1px 5px;border-radius:5px;background:var(--warn-soft);color:var(--warn-text)}
+.sched-swap-tag.ex{background:var(--info-soft);color:var(--info-text)}
+
+.zalo-meta-row{display:grid;grid-template-columns:1.15fr 0.72fr 1.25fr;gap:8px}
+.zalo-meta-row input,.zalo-meta-row select{padding:8px 6px;font-size:14px}
+.swap-box-sub{background:var(--surface-alt);border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.swap-box-title{font-size:12px;font-weight:800;color:var(--primary);margin-bottom:6px;text-transform:uppercase}
+
 /* ================= RESPONSIVE ================= */
 @media(max-width:860px){
   :root{--header-h:54px}
@@ -1133,7 +1174,7 @@ input:disabled, select:disabled, textarea:disabled{
   <!-- TAB 4: TRONG CA (TỐI GIẢN: 1 Ô NHẬP, TỰ NHẬN DIỆN, HIỆN Ô CHỌN KHI BẤM SỬA) -->
   <section data-page="during" class="hidden">
     <div class="card">
-      <h2 class="card-title">Ghi công tác vào dữ liệu</h2>
+      <h2 class="card-title">Ghi diễn biến trong ca</h2>
       <p class="hint" id="serverShift">Đang lấy ca hiện tại từ máy chủ…</p>
       <div class="writer-box">
         <span id="writerText">Đang xác thực kíp trực…</span>
@@ -1232,13 +1273,13 @@ input:disabled, select:disabled, textarea:disabled{
     <div class="card" data-hist-box>
       <h2 class="card-title">Truy xuất BC Mail ca đã trực</h2>
       <p class="hint" id="histPermHint">Dùng khi quên gửi mail cuối ca. Chỉ truy xuất được ca có tên bạn trực (tính cả thế ca). Không ảnh hưởng dữ liệu ca hiện tại.</p>
-      <div class="grid2">
-        <div><label class="field">Ngày bắt đầu ca</label><input id="histDate" type="date"></div>
-        <div><label class="field">Loại ca</label>
+      <div class="grid2-row">
+        <div><label class="field">Ngày</label><input id="histDate" type="date"></div>
+        <div><label class="field">Ca</label>
           <select id="histShift">
-            <option value="0">Sáng · 07h00–15h00</option>
-            <option value="1">Chiều · 15h00–23h00</option>
-            <option value="2">Khuya · 23h00–07h00</option>
+            <option value="0">Sáng (7–15h)</option>
+            <option value="1">Chiều (15–23h)</option>
+            <option value="2">Khuya (23–7h)</option>
           </select>
         </div>
       </div>
@@ -1268,14 +1309,34 @@ input:disabled, select:disabled, textarea:disabled{
         <label class="field">Từ khóa (không cần dấu: nội dung, thiết bị, kíp...)</label>
         <input id="searchKeyword" type="text" placeholder="Ví dụ: CWP, cao rac, quay rac, cham shock...">
       </div>
+      <div class="quick-pills" id="searchQuickDates">
+        <button type="button" class="pill-btn" data-qdays="7">7 ngày</button>
+        <button type="button" class="pill-btn" data-qdays="30">30 ngày</button>
+        <button type="button" class="pill-btn" data-qdays="month">Tháng này</button>
+      </div>
       <div class="grid2-row metric">
-     <div><label class="field">Từ ngày</label><input id="searchFrom" type="date"></div>
-     <div><label class="field">Đến ngày</label><input id="searchTo" type="date"></div>
-   </div>
-   <div class="grid2 metric">
-     <div><label class="field">Khu vực / Hệ thống</label><select id="searchArea"></select></div>
-     <div><label class="field">Phân loại công tác</label><select id="searchType"></select></div>
-   </div>
+        <div><label class="field">Từ ngày</label><input id="searchFrom" type="date"></div>
+        <div><label class="field">Đến ngày</label><input id="searchTo" type="date"></div>
+      </div>
+      <div class="grid2-row metric">
+        <div><label class="field">Kíp</label>
+          <select id="searchKip">
+            <option value="">Tất cả kíp</option>
+            <option value="A">Kíp A</option><option value="B">Kíp B</option>
+            <option value="C">Kíp C</option><option value="D">Kíp D</option><option value="E">Kíp E</option>
+          </select>
+        </div>
+        <div><label class="field">Ca</label>
+          <select id="searchCa">
+            <option value="">Tất cả ca</option>
+            <option value="0">Sáng</option><option value="1">Chiều</option><option value="2">Khuya</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2 metric">
+        <div><label class="field">Hệ thống</label><select id="searchArea"></select></div>
+        <div><label class="field">Phân loại</label><select id="searchType"></select></div>
+      </div>
       <button class="btn primary" type="button" id="btnRunSearch" style="width:100%;margin-top:10px">Tra cứu dữ liệu</button>
       <div id="searchStatus" class="status" aria-live="polite"></div>
     </div>
@@ -1283,7 +1344,10 @@ input:disabled, select:disabled, textarea:disabled{
     <div class="card hidden" id="searchResultCard">
       <div class="card-head">
         <h2 class="card-title" id="searchResultTitle">Kết quả tra cứu</h2>
-        <button class="btn sm success" type="button" id="btnCopySearch">Sao chép kết quả</button>
+        <span style="display:flex;gap:6px">
+          <button class="btn sm success" type="button" id="btnCopySearch">Sao chép</button>
+          <button class="btn sm info" type="button" id="btnCsvSearch">Xuất CSV</button>
+        </span>
       </div>
       <div id="searchResultList" class="admin-list"></div>
     </div>
@@ -1291,34 +1355,125 @@ input:disabled, select:disabled, textarea:disabled{
 
   <!-- TAB 7: QUẢN TRỊ (CHỈ ADMIN) -->
   <section data-page="admin" class="hidden">
-    <div class="seg-bar scroll-bar" id="adminSubBar">
-      <button class="seg-btn active" type="button" data-admin-sub="swap">Thế ca</button>
-      <button class="seg-btn" type="button" data-admin-sub="defects">Khiếm khuyết</button>
-      <button class="seg-btn" type="button" data-admin-sub="people">Nhân sự</button>
-      <button class="seg-btn" type="button" data-admin-sub="zalo">Copy Zalo</button>
+    <div class="admin-dash" id="adminDash">
+      <button type="button" class="dash-card" data-dash-go="week">
+        <div class="dash-label">Đang trực</div>
+        <div class="dash-val" id="dashShiftVal">--</div>
+        <div class="dash-sub" id="dashShiftSub">Đang tải…</div>
+      </button>
+      <button type="button" class="dash-card" data-dash-go="defects">
+        <div class="dash-label">Khiếm khuyết</div>
+        <div class="dash-val" id="dashDefVal">0</div>
+        <div class="dash-sub">Đang tồn tại</div>
+      </button>
+      <button type="button" class="dash-card" data-dash-go="swap">
+        <div class="dash-label">Điều/Đổi ca hôm nay</div>
+        <div class="dash-val" id="dashSwapVal">0</div>
+        <div class="dash-sub" id="dashSwapSub">Chưa có lịch</div>
+      </button>
+      <button type="button" class="dash-card" data-dash-go="week">
+        <div class="dash-label">Ca chưa chốt (14 ngày)</div>
+        <div class="dash-val" id="dashUnfinVal">0</div>
+        <div class="dash-sub" id="dashUnfinSub">Đã chốt đủ</div>
+      </button>
     </div>
 
-    <!-- MỤC CON 1: THẾ CA -->
-    <div data-admin-panel="swap">
+    <div class="seg-bar scroll-bar" id="adminSubBar">
+      <button class="seg-btn active" type="button" data-admin-sub="week">Lịch tuần</button>
+      <button class="seg-btn" type="button" data-admin-sub="swap">Điều/Đổi ca</button>
+      <button class="seg-btn" type="button" data-admin-sub="defects">Khiếm khuyết</button>
+      <button class="seg-btn" type="button" data-admin-sub="people">Nhân sự</button>
+      <button class="seg-btn" type="button" data-admin-sub="zalo">Nhập Zalo</button>
+    </div>
+
+    <!-- MỤC CON 0: LỊCH TRỰC TUẦN & KIỂM SOÁT GIAO CA -->
+    <div data-admin-panel="week">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title" id="swapFormTitle">Thêm lịch thế ca</h2>
+          <h2 class="card-title">Lịch trực 7 ngày tới (đã ghép Điều/Đổi ca)</h2>
+          <button class="btn sm" type="button" id="btnReloadAdminWeek">Tải lại</button>
+        </div>
+        <div class="sched-wrap" id="weekScheduleWrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="unfinTitle">Ca chưa chốt Giao ca (14 ngày qua)</h2>
+        </div>
+        <p class="hint">Các ca đã kết thúc nhưng chỉ mới có bản nháp tự lưu (chưa bấm nút Ấn để giao ca).</p>
+        <div id="unfinList" class="admin-list"></div>
+      </div>
+    </div>
+
+    <!-- MỤC CON 1: ĐIỀU / ĐỔI CA -->
+    <div data-admin-panel="swap" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="swapFormTitle">Thêm lịch điều/đổi ca</h2>
           <button class="btn sm" type="button" id="btnReloadAdmin1">Tải lại</button>
         </div>
-        <div class="grid2">
-          <div><label class="field">Ngày bắt đầu ca</label><input id="swapDate" type="date"></div>
-          <div><label class="field">Loại ca</label>
-            <select id="swapShift">
-              <option value="0">Sáng · 07h00–15h00</option>
-              <option value="1">Chiều · 15h00–23h00</option>
-              <option value="2">Khuya · 23h00–07h00</option>
+        <div class="seg-bar" id="swapModeBar" style="grid-template-columns:1fr 1fr">
+          <button class="seg-btn active" type="button" data-swap-mode="assign">Điều ca (nghỉ/ốm)</button>
+          <button class="seg-btn" type="button" data-swap-mode="exchange">Đổi ca (2 người)</button>
+        </div>
+
+        <div id="swapAssignFields">
+          <div class="grid2-row">
+            <div><label class="field">Ngày</label><input id="swapDate" type="date"></div>
+            <div><label class="field">Ca</label>
+              <select id="swapShift">
+                <option value="0">Sáng (7–15h)</option>
+                <option value="1">Chiều (15–23h)</option>
+                <option value="2">Khuya (23–7h)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2 metric">
+            <div><label class="field">Người nghỉ</label><select id="swapAbsent"></select></div>
+            <div><label class="field">Người thay</label><select id="swapSub"></select></div>
+          </div>
+          <div class="metric hidden" id="swapEditTypeWrap">
+            <label class="field">Hình thức</label>
+            <select id="swapEditType">
+              <option value="Điều ca">Điều ca (tính chênh lệch công)</option>
+              <option value="Đổi ca">Đổi ca (đều công)</option>
             </select>
           </div>
-          <div><label class="field">Người vắng</label><select id="swapAbsent"></select></div>
-          <div><label class="field">Người thế</label><select id="swapSub"></select></div>
         </div>
+
+        <div id="swapExchangeFields" class="hidden">
+          <div class="swap-box-sub" style="margin-top:0">
+            <div class="swap-box-title">Ca 1 (Người A nghỉ → Người B làm)</div>
+            <div class="metric" style="margin-top:0"><label class="field">Người A</label><select id="exPerson1"></select></div>
+            <div class="grid2-row metric">
+              <div><label class="field">Ngày</label><input id="exDate1" type="date"></div>
+              <div><label class="field">Ca</label>
+                <select id="exShift1">
+                  <option value="0">Sáng (7–15h)</option>
+                  <option value="1">Chiều (15–23h)</option>
+                  <option value="2">Khuya (23–7h)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="swap-box-sub">
+            <div class="swap-box-title">Ca 2 (Người B nghỉ → Người A làm bù)</div>
+            <div class="metric" style="margin-top:0"><label class="field">Người B</label><select id="exPerson2"></select></div>
+            <div class="grid2-row metric">
+              <div><label class="field">Ngày</label><input id="exDate2" type="date"></div>
+              <div><label class="field">Ca</label>
+                <select id="exShift2">
+                  <option value="0">Sáng (7–15h)</option>
+                  <option value="1">Chiều (15–23h)</option>
+                  <option value="2">Khuya (23–7h)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="job-actions">
-          <button class="btn primary" type="button" id="btnAddSwap">Lưu lịch thế ca</button>
+          <button class="btn primary" type="button" id="btnAddSwap">Lưu lịch điều ca</button>
           <button class="btn hidden" type="button" id="btnCancelSwap">Hủy sửa</button>
         </div>
         <div id="swapStatus" class="status" aria-live="polite"></div>
@@ -1326,16 +1481,45 @@ input:disabled, select:disabled, textarea:disabled{
 
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title" id="swapListTitle">Lịch thế ca sắp tới</h2>
+          <h2 class="card-title" id="swapListTitle">Lịch điều/đổi ca sắp tới</h2>
           <button class="btn sm" type="button" id="btnTogglePastSwaps">Hiện cả lịch cũ</button>
+        </div>
+        <div class="grid2-row" style="margin-bottom:8px">
+          <div><label class="field">Lọc nhân sự</label><select id="swapFilterPerson"><option value="">Tất cả nhân sự</option></select></div>
+          <div><label class="field">Hình thức</label>
+            <select id="swapFilterType">
+              <option value="">Tất cả</option>
+              <option value="Điều ca">Điều ca</option>
+              <option value="Đổi ca">Đổi ca</option>
+            </select>
+          </div>
         </div>
         <div id="swapList" class="admin-list"></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Thống kê thế ca theo tháng</h2>
-          <input id="swapStatsMonth" type="month" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px">
+          <h2 class="card-title">Thống kê tháng</h2>
+          <span style="display:flex;gap:6px">
+            <button class="btn sm success" type="button" id="btnCopySwapStats">Copy</button>
+            <button class="btn sm info" type="button" id="btnCsvSwapStats">CSV</button>
+          </span>
+        </div>
+        <div class="grid3">
+          <div><label class="field">Tháng</label><input id="swapStatsMonth" type="month"></div>
+          <div><label class="field">Ca</label>
+            <select id="swapStatsCa">
+              <option value="">Tất cả ca</option>
+              <option value="0">Sáng</option><option value="1">Chiều</option><option value="2">Khuya</option>
+            </select>
+          </div>
+          <div><label class="field">Hình thức</label>
+            <select id="swapStatsType">
+              <option value="">Tất cả</option>
+              <option value="Điều ca">Điều ca</option>
+              <option value="Đổi ca">Đổi ca</option>
+            </select>
+          </div>
         </div>
         <div id="swapStatsList" class="admin-list"></div>
       </div>
@@ -1348,7 +1532,7 @@ input:disabled, select:disabled, textarea:disabled{
           <h2 class="card-title" id="admDefFormTitle">Thêm khiếm khuyết mới</h2>
           <button class="btn sm" type="button" id="btnReloadAdminDefects">Tải lại</button>
         </div>
-        <div class="grid2">
+        <div class="grid2-row">
           <div><label class="field">Ngày phát hiện</label><input id="admDefDate" type="date"></div>
           <div><label class="field">Hệ thống</label>
             <select id="admDefSys">
@@ -1358,7 +1542,7 @@ input:disabled, select:disabled, textarea:disabled{
             </select>
           </div>
         </div>
-        <div class="grid2 metric hidden" id="admDefStatusRow">
+        <div class="grid2-row metric hidden" id="admDefStatusRow">
           <div><label class="field">Trạng thái</label>
             <select id="admDefStatusEdit">
               <option value="Tồn tại">Tồn tại</option>
@@ -1382,7 +1566,13 @@ input:disabled, select:disabled, textarea:disabled{
       </div>
 
       <div class="card">
-        <h2 class="card-title" id="admDefListTitle">Danh sách khiếm khuyết</h2>
+        <div class="card-head">
+          <h2 class="card-title" id="admDefListTitle">Danh sách khiếm khuyết</h2>
+          <span style="display:flex;gap:6px">
+            <button class="btn sm success" type="button" id="btnCopyDefects">Copy</button>
+            <button class="btn sm info" type="button" id="btnCsvDefects">CSV</button>
+          </span>
+        </div>
         <div class="grid3">
           <div><label class="field">Tìm từ khóa</label><input id="admDefSearch" type="text" placeholder="Gõ từ khóa lọc..."></div>
           <div><label class="field">Hệ thống</label>
@@ -1401,7 +1591,7 @@ input:disabled, select:disabled, textarea:disabled{
             </select>
           </div>
         </div>
-        <p class="hint" style="margin-top:8px">Bấm <strong>Sửa</strong> để chỉnh nội dung hoặc chuyển giữa <strong>Tồn tại</strong> và <strong>Đã xử lý</strong>.</p>
+        <p class="hint" style="margin-top:8px">Bấm <strong>✓ Xong</strong> để chốt nhanh hôm nay, hoặc <strong>Sửa</strong> để chỉnh chi tiết.</p>
         <div id="admDefectList" class="admin-list"></div>
       </div>
     </div>
@@ -1412,14 +1602,14 @@ input:disabled, select:disabled, textarea:disabled{
         <h2 class="card-title" id="personFormTitle">Sửa thông tin nhân sự</h2>
         <div class="grid3">
           <div><label class="field">Họ và tên</label><input id="admPersonName" type="text" placeholder="Nhập họ tên"></div>
-          <div><label class="field">Kíp trực</label>
+          <div><label class="field">Kíp</label>
             <select id="admPersonKip">
               <option value="A">Kíp A</option><option value="B">Kíp B</option>
               <option value="C">Kíp C</option><option value="D">Kíp D</option>
               <option value="E">Kíp E</option>
             </select>
           </div>
-          <div><label class="field">Mã PIN đăng nhập</label><input id="admPersonPin" type="text" inputmode="numeric" placeholder="Từ 4 đến 6 số" autocomplete="off"></div>
+          <div><label class="field">Mã PIN</label><input id="admPersonPin" type="text" inputmode="numeric" placeholder="Từ 4 đến 6 số" autocomplete="off"></div>
         </div>
         <label class="admin-check-row">
           <input type="checkbox" id="admPersonIsAdmin">
@@ -1440,35 +1630,36 @@ input:disabled, select:disabled, textarea:disabled{
             <button class="btn sm" type="button" id="btnReloadAdmin2">Tải lại</button>
           </span>
         </div>
-        <p class="hint" id="peopleHint">Bấm Sửa trên từng người để đổi Kíp trực, mã PIN hoặc quyền Admin.</p>
+        <p class="hint" id="peopleHint">Mã PIN được ẩn mặc định để bảo mật. Bấm <strong>Hiện</strong> để xem hoặc <strong>Sửa</strong> để đổi.</p>
         <div id="peopleList" class="admin-list"></div>
       </div>
     </div>
 
-    <!-- MỤC CON 4: COPY ZALO (THẺ GỌN NHƯ TRONG CA) -->
+    <!-- MỤC CON 4: NHẬP ZALO -->
     <div data-admin-panel="zalo" class="hidden">
       <div class="card" id="zaloWorkBox">
         <h2 class="card-title">Dán nội dung từ Zalo</h2>
-        <div class="grid3">
-          <div><label class="field">Ngày bắt đầu ca</label><input id="zaloDate" type="date"></div>
-          <div><label class="field">Kíp trực</label>
+        <div class="zalo-meta-row">
+          <div><label class="field">Ngày</label><input id="zaloDate" type="date"></div>
+          <div><label class="field">Kíp</label>
             <select id="zaloKip">
               <option value="A">Kíp A</option><option value="B">Kíp B</option>
               <option value="C">Kíp C</option><option value="D">Kíp D</option>
               <option value="E">Kíp E</option>
             </select>
           </div>
-          <div><label class="field">Loại ca</label>
+          <div><label class="field">Ca</label>
             <select id="zaloShift">
-              <option value="Sáng|07h00-15h00">Sáng · 07h00–15h00</option>
-              <option value="Chiều|15h00-23h00">Chiều · 15h00–23h00</option>
-              <option value="Khuya|23h00-07h00">Khuya · 23h00–07h00</option>
+              <option value="Sáng|07h00-15h00">Sáng (7–15h)</option>
+              <option value="Chiều|15h00-23h00">Chiều (15–23h)</option>
+              <option value="Khuya|23h00-07h00">Khuya (23–7h)</option>
             </select>
           </div>
         </div>
+        <div id="zaloKipWarn" class="hint err hidden" style="margin-top:6px"></div>
         <div class="metric">
           <label class="field">Nội dung</label>
-          <textarea id="zaloText" class="tall" placeholder="Pase vào đây — tự tách khoảng giờ và tự phân loại..."></textarea>
+          <textarea id="zaloText" class="tall" placeholder="Dán nội dung từ Zalo vào đây — tự tách khoảng giờ và tự phân loại..."></textarea>
         </div>
 
         <div id="zaloPreviewWrap" class="metric hidden">
@@ -1584,7 +1775,10 @@ let catalogAreas = [];
 let catalogTypes = [];
 let adminPeople = [];
 let adminSwaps = [];
+let adminUnfin = [];
 let adminTodayIso = "";
+let swapMode = "assign";
+let revealedPinRows = {};
 let adminLoaded = false;
 let adminShowPastSwaps = false;
 let editingPerson = null;
@@ -4278,6 +4472,8 @@ async function runSearch(){
       keyword: $("#searchKeyword").value.trim(),
       fromDate: $("#searchFrom").value,
       toDate: $("#searchTo").value,
+      kip: $("#searchKip").value,
+      ca: $("#searchCa").value,
       area: $("#searchArea").value,
       type: $("#searchType").value
     });
@@ -4309,6 +4505,37 @@ $("#btnCopySearch").addEventListener("click", async () => {
   showToast(msg, !ok);
 });
 
+function downloadCsv(filename, headers, rows){
+  const esc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const csv = "\uFEFF" + [headers.map(esc).join(",")].concat(rows.map(r => r.map(esc).join(","))).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+$("#searchQuickDates").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-qdays]");
+  if(!btn) return;
+  const today = todayISO();
+  $("#searchTo").value = today;
+  const v = btn.dataset.qdays;
+  if(v === "month") $("#searchFrom").value = today.slice(0, 8) + "01";
+  else $("#searchFrom").value = addDaysISO(today, -Number(v));
+});
+
+$("#btnCsvSearch").addEventListener("click", () => {
+  if(!adminSearchResults.length) return;
+  downloadCsv(
+    `tra-cuu-${todayISO()}.csv`,
+    ["Ngày", "Giờ", "Ca", "Kíp", "Hệ thống", "Phân loại", "Nội dung"],
+    adminSearchResults.map(it => [vnDate(it.ngay), it.gio, it.ca, it.kip, it.area, it.type, it.text])
+  );
+  showToast("✓ Đã tải file CSV tra cứu");
+});
+
 $("#btnOpenSearch").addEventListener("click", () => {
   const searchPage = document.querySelector('[data-page="search"]');
   if(searchPage && !searchPage.classList.contains("hidden")){
@@ -4319,23 +4546,127 @@ $("#btnOpenSearch").addEventListener("click", () => {
 });
 $("#btnCloseSearch").addEventListener("click", () => switchTab(activeMainTab || "general"));
 
-/* ====== TAB QUẢN TRỊ (CHỈ ADMIN): THẾ CA, KHIẾM KHUYẾT, NHÂN SỰ, COPY ZALO ====== */
+/* ====== TAB QUẢN TRỊ (CHỈ ADMIN): DASHBOARD, LỊCH TUẦN, ĐIỀU/ĐỔI CA, KHIẾM KHUYẾT, NHÂN SỰ, NHẬP ZALO ====== */
+function renderAdminDash(){
+  const b = session.boot;
+  const shiftVal = $("#dashShiftVal"), shiftSub = $("#dashShiftSub");
+  if(shiftVal && shiftSub){
+    if(b && b.ctx){
+      shiftVal.textContent = `Ca ${(b.ctx.caLabel || "").replace(/^Ca\s*/i, "").split(" ")[0]} · Kíp ${b.ctx.kip}`;
+      shiftSub.textContent = b.writer ? `Ghi: ${b.writer}` : "Chưa ai giữ quyền ghi";
+    } else {
+      shiftVal.textContent = "--"; shiftSub.textContent = "Chưa đồng bộ";
+    }
+  }
+  const defVal = $("#dashDefVal");
+  if(defVal){
+    const cnt = Array.isArray(currentDefects) ? currentDefects.length : 0;
+    defVal.textContent = cnt;
+    defVal.classList.toggle("warn", cnt > 0);
+    defVal.classList.toggle("ok", cnt === 0);
+  }
+  const today = adminTodayIso || todayISO();
+  const todaySwaps = adminSwaps.filter(s => s.ngay === today);
+  const swapVal = $("#dashSwapVal"), swapSub = $("#dashSwapSub");
+  if(swapVal && swapSub){
+    swapVal.textContent = todaySwaps.length;
+    swapSub.textContent = todaySwaps.length ? todaySwaps.map(s => `${s.caName}: ${s.the}`).join(", ") : "Không có điều/đổi ca";
+  }
+  const unfinVal = $("#dashUnfinVal"), unfinSub = $("#dashUnfinSub");
+  if(unfinVal && unfinSub){
+    unfinVal.textContent = adminUnfin.length;
+    unfinVal.classList.toggle("warn", adminUnfin.length > 0);
+    unfinVal.classList.toggle("ok", adminUnfin.length === 0);
+    unfinSub.textContent = adminUnfin.length ? "Cần nhắc chốt giao ca" : "Đã chốt đầy đủ";
+  }
+}
+
+$("#adminDash").addEventListener("click", (e) => {
+  const card = e.target.closest("[data-dash-go]");
+  if(card) switchAdminSub(card.dataset.dashGo);
+});
+
+function renderWeekSchedule(){
+  const wrap = $("#weekScheduleWrap");
+  if(!wrap) return;
+  if(!shiftCycle.length){ wrap.innerHTML = `<div class="entry-empty">Chưa tải chu kỳ ca từ máy chủ.</div>`; return; }
+  const today = adminTodayIso || todayISO();
+  const dayNames = ["CN","T2","T3","T4","T5","T6","T7"];
+  const rowsHtml = [];
+  for(let offset = 0; offset < 7; offset++){
+    const iso = addDaysISO(today, offset);
+    const p = iso.split("-").map(Number);
+    const dow = dayNames[new Date(p[0], p[1] - 1, p[2]).getDay()];
+    const cells = [0, 1, 2].map(caIdx => {
+      const kip = getExpectedKipForShift(iso, caIdx);
+      const baseNames = (roster[kip] || []).slice();
+      const sws = adminSwaps.filter(s => s.ngay === iso && s.ca === caIdx);
+      const absent = sws.map(s => s.vang);
+      const active = baseNames.filter(n => !absent.includes(n));
+      const tags = sws.map(s => {
+        const isEx = s.loai === "Đổi ca";
+        return `<div class="sched-swap-tag${isEx ? " ex" : ""}">${isEx ? "Đổi" : "Điều"}: ${escapeHtml(s.the.split(" ").slice(-2).join(" "))}</div>`;
+      }).join("");
+      const shortNames = active.map(n => n.split(" ").slice(-2).join(" ")).join(", ");
+      return `<td><div class="sched-kip">Kíp ${escapeHtml(kip)}</div><div>${escapeHtml(shortNames)}</div>${tags}</td>`;
+    }).join("");
+    rowsHtml.push(`<tr class="${offset === 0 ? "is-today" : ""}"><td class="sched-day">${dow}<br>${escapeHtml(vnDate(iso).slice(0, 5))}</td>${cells}</tr>`);
+  }
+  wrap.innerHTML = `<table class="sched-table"><thead><tr><th>Ngày</th><th>Sáng (7–15h)</th><th>Chiều (15–23h)</th><th>Khuya (23–7h)</th></tr></thead><tbody>${rowsHtml.join("")}</tbody></table>`;
+}
+
+function renderUnfinalizedHandovers(){
+  const listEl = $("#unfinList"), titleEl = $("#unfinTitle");
+  if(!listEl) return;
+  titleEl.textContent = `Ca chưa chốt Giao ca (${adminUnfin.length})`;
+  if(!adminUnfin.length){
+    listEl.innerHTML = `<div class="entry-empty">Tất cả các ca trong 14 ngày qua đều đã chốt Giao ca.</div>`;
+    return;
+  }
+  listEl.innerHTML = adminUnfin.map(u => `<div class="admin-row">
+    <div class="admin-row-body">
+      <div class="admin-row-title"><span class="badge-open">${escapeHtml(vnDate(u.ngayCa))} · Ca ${escapeHtml(u.caName)}</span>Kíp ${escapeHtml(u.kip)}</div>
+      <div class="admin-row-sub">Lưu nháp bởi ${escapeHtml(u.nguoiLuu || "Chưa rõ")} lúc ${escapeHtml(u.gioLuu || "--")}</div>
+    </div>
+  </div>`).join("");
+}
+
 function switchAdminSub(sub){
   $$("#adminSubBar [data-admin-sub]").forEach(b => b.classList.toggle("active", b.dataset.adminSub === sub));
   $$("[data-admin-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.adminPanel !== sub));
-  if((sub === "swap" || sub === "people") && !adminLoaded) loadAdminData(false);
+  if((sub === "week" || sub === "swap" || sub === "people") && !adminLoaded) loadAdminData(false);
   if(sub === "defects" && !adminDefectsLoaded) loadAdminDefects(false);
+  if(sub === "week"){ renderWeekSchedule(); renderUnfinalizedHandovers(); }
 }
 $("#adminSubBar").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-admin-sub]");
   if(btn) switchAdminSub(btn.dataset.adminSub);
 });
+$("#btnReloadAdminWeek").addEventListener("click", () => loadAdminData(true));
 
-/* --- Thế ca (Thêm / Sửa / Xóa / Thống kê) --- */
+/* --- Điều / Đổi ca (Thêm / Sửa / Xóa / Lọc / Thống kê S-C-K) --- */
+function setSwapMode(mode){
+  swapMode = (mode === "exchange") ? "exchange" : "assign";
+  $$("#swapModeBar [data-swap-mode]").forEach(b => b.classList.toggle("active", b.dataset.swapMode === swapMode));
+  $("#swapAssignFields").classList.toggle("hidden", swapMode !== "assign");
+  $("#swapExchangeFields").classList.toggle("hidden", swapMode !== "exchange");
+  if(!editingSwap){
+    $("#btnAddSwap").textContent = swapMode === "exchange" ? "Lưu cặp đổi ca" : "Lưu lịch điều ca";
+  }
+}
+$("#swapModeBar").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-swap-mode]");
+  if(!btn || editingSwap) return;
+  setSwapMode(btn.dataset.swapMode);
+});
+
 function fillSwapPeopleDropdowns(preferSub){
   const absSel = $("#swapAbsent"), subSel = $("#swapSub");
+  const ex1 = $("#exPerson1"), ex2 = $("#exPerson2"), flt = $("#swapFilterPerson");
   const keepAbs = absSel.value, keepSub = preferSub !== undefined ? preferSub : subSel.value;
+  const keepEx1 = ex1 ? ex1.value : "", keepEx2 = ex2 ? ex2.value : "", keepFlt = flt ? flt.value : "";
   const sorted = adminPeople.slice().sort((a, b) => a.kip.localeCompare(b.kip) || a.ten.localeCompare(b.ten, "vi"));
+
   absSel.innerHTML = "";
   sorted.forEach(p => absSel.add(new Option(`${p.ten} (Kíp ${p.kip})`, p.ten)));
   if(sorted.some(p => p.ten === keepAbs)) absSel.value = keepAbs;
@@ -4344,17 +4675,38 @@ function fillSwapPeopleDropdowns(preferSub){
   subSel.innerHTML = "";
   sorted.filter(p => p.ten !== chosenAbs).forEach(p => subSel.add(new Option(`${p.ten} (Kíp ${p.kip})`, p.ten)));
   if(keepSub && keepSub !== chosenAbs && [...subSel.options].some(o => o.value === keepSub)) subSel.value = keepSub;
+
+  if(ex1 && ex2){
+    ex1.innerHTML = "";
+    sorted.forEach(p => ex1.add(new Option(`${p.ten} (Kíp ${p.kip})`, p.ten)));
+    if(sorted.some(p => p.ten === keepEx1)) ex1.value = keepEx1;
+    const c1 = ex1.value;
+    ex2.innerHTML = "";
+    sorted.filter(p => p.ten !== c1).forEach(p => ex2.add(new Option(`${p.ten} (Kíp ${p.kip})`, p.ten)));
+    if(keepEx2 && keepEx2 !== c1 && [...ex2.options].some(o => o.value === keepEx2)) ex2.value = keepEx2;
+  }
+  if(flt){
+    flt.innerHTML = "";
+    flt.add(new Option("Tất cả nhân sự", ""));
+    sorted.forEach(p => flt.add(new Option(`${p.ten} (Kíp ${p.kip})`, p.ten)));
+    if(keepFlt && [...flt.options].some(o => o.value === keepFlt)) flt.value = keepFlt;
+  }
 }
 $("#swapAbsent").addEventListener("change", () => fillSwapPeopleDropdowns());
+$("#exPerson1").addEventListener("change", () => fillSwapPeopleDropdowns());
 
 function enterSwapEditMode(item){
   editingSwap = item;
-  $("#swapFormTitle").textContent = "Sửa lịch thế ca";
+  setSwapMode("assign");
+  $("#swapModeBar").classList.add("hidden");
+  $("#swapEditTypeWrap").classList.remove("hidden");
+  $("#swapFormTitle").textContent = "Sửa lịch điều/đổi ca";
   $("#swapDate").value = item.ngay;
   $("#swapShift").value = String(item.ca);
   $("#swapAbsent").value = item.vang;
   fillSwapPeopleDropdowns(item.the);
-  $("#btnAddSwap").textContent = "Cập nhật lịch thế ca";
+  $("#swapEditType").value = item.loai === "Đổi ca" ? "Đổi ca" : "Điều ca";
+  $("#btnAddSwap").textContent = "Cập nhật lịch này";
   $("#btnCancelSwap").classList.remove("hidden");
   $("#swapStatus").textContent = ""; $("#swapStatus").classList.remove("err");
   renderSwapList();
@@ -4362,8 +4714,10 @@ function enterSwapEditMode(item){
 }
 function exitSwapEditMode(){
   editingSwap = null;
-  $("#swapFormTitle").textContent = "Thêm lịch thế ca";
-  $("#btnAddSwap").textContent = "Lưu lịch thế ca";
+  $("#swapModeBar").classList.remove("hidden");
+  $("#swapEditTypeWrap").classList.add("hidden");
+  $("#swapFormTitle").textContent = "Thêm lịch điều/đổi ca";
+  $("#btnAddSwap").textContent = swapMode === "exchange" ? "Lưu cặp đổi ca" : "Lưu lịch điều ca";
   $("#btnCancelSwap").classList.add("hidden");
   renderSwapList();
 }
@@ -4375,20 +4729,27 @@ $("#btnCancelSwap").addEventListener("click", () => {
 function renderSwapList(){
   const listEl = $("#swapList"), titleEl = $("#swapListTitle"), toggleBtn = $("#btnTogglePastSwaps");
   const today = adminTodayIso || todayISO();
-  const shown = adminShowPastSwaps ? adminSwaps.slice() : adminSwaps.filter(s => s.ngay >= today);
-  titleEl.textContent = adminShowPastSwaps ? `Tất cả lịch thế ca (${shown.length})` : `Lịch thế ca sắp tới (${shown.length})`;
+  const fPerson = $("#swapFilterPerson") ? $("#swapFilterPerson").value : "";
+  const fType = $("#swapFilterType") ? $("#swapFilterType").value : "";
+  let shown = adminShowPastSwaps ? adminSwaps.slice() : adminSwaps.filter(s => s.ngay >= today);
+  if(fPerson) shown = shown.filter(s => s.vang === fPerson || s.the === fPerson);
+  if(fType) shown = shown.filter(s => (s.loai || "Điều ca") === fType);
+
+  titleEl.textContent = adminShowPastSwaps ? `Tất cả lịch (${shown.length})` : `Lịch sắp tới (${shown.length})`;
   toggleBtn.textContent = adminShowPastSwaps ? "Chỉ hiện sắp tới" : "Hiện cả lịch cũ";
   if(!shown.length){
-    listEl.innerHTML = `<div class="entry-empty">${adminShowPastSwaps ? "Chưa có lịch thế ca nào." : "Không có lịch thế ca nào từ hôm nay trở đi."}</div>`;
+    listEl.innerHTML = `<div class="entry-empty">Không có lịch điều/đổi ca nào khớp bộ lọc.</div>`;
     return;
   }
   listEl.innerHTML = shown.map(s => {
     const isPast = s.ngay < today;
     const isEditing = editingSwap && editingSwap.sig === s.sig;
+    const isEx = s.loai === "Đổi ca";
+    const typeBadge = isEx ? `<span class="badge-exchange">Đổi ca</span>` : `<span class="badge-assign">Điều ca</span>`;
     return `<div class="admin-row${isPast ? " past" : ""}${isEditing ? " is-editing" : ""}">
       <div class="admin-row-body">
-        <div class="admin-row-title"><span class="badge-kip">${escapeHtml(vnDate(s.ngay))} · Ca ${escapeHtml(s.caName)}</span></div>
-        <div class="admin-row-sub">Vắng: ${escapeHtml(s.vang)} → Thế: <strong>${escapeHtml(s.the)}</strong></div>
+        <div class="admin-row-title"><span class="badge-kip">${escapeHtml(vnDate(s.ngay))} · Ca ${escapeHtml(s.caName)}</span>${typeBadge}</div>
+        <div class="admin-row-sub">${isEx ? "Đổi" : "Nghỉ"}: ${escapeHtml(s.vang)} → Thay: <strong>${escapeHtml(s.the)}</strong></div>
       </div>
       <div class="entry-actions">
         <button type="button" class="entry-btn edit" data-edit-swap="${escapeAttr(s.sig)}">Sửa</button>
@@ -4402,24 +4763,36 @@ function renderPeopleList(){
   const listEl = $("#peopleList");
   const sorted = adminPeople.slice().sort((a, b) => a.kip.localeCompare(b.kip) || a.row - b.row);
   if(!sorted.length){ listEl.innerHTML = `<div class="entry-empty">Chưa tải được danh sách nhân sự.</div>`; return; }
-  listEl.innerHTML = sorted.map(p => `<div class="admin-row">
-    <div class="admin-row-body">
-      <div class="admin-row-title"><span class="badge-kip">Kíp ${escapeHtml(p.kip)}</span>${escapeHtml(p.ten)}${p.isAdmin ? `<span class="badge-admin">Admin</span>` : ""}</div>
-      <div class="admin-row-sub">${p.pin ? "PIN: " + escapeHtml(p.pin) : "Chưa đặt PIN"}</div>
-    </div>
-    <button type="button" class="entry-btn edit" data-edit-person="${p.row}">Sửa</button>
-  </div>`).join("");
+  listEl.innerHTML = sorted.map(p => {
+    const shownPin = revealedPinRows[p.row];
+    const pinText = p.pin ? ("PIN: " + (shownPin ? escapeHtml(p.pin) : "••••")) : "Chưa đặt PIN";
+    return `<div class="admin-row">
+      <div class="admin-row-body">
+        <div class="admin-row-title"><span class="badge-kip">Kíp ${escapeHtml(p.kip)}</span>${escapeHtml(p.ten)}${p.isAdmin ? `<span class="badge-admin">Admin</span>` : ""}</div>
+        <div class="admin-row-sub">${pinText}</div>
+      </div>
+      <div class="entry-actions">
+        ${p.pin ? `<button type="button" class="entry-btn" data-toggle-pin="${p.row}">${shownPin ? "Ẩn" : "Hiện"}</button>` : ""}
+        <button type="button" class="entry-btn edit" data-edit-person="${p.row}">Sửa</button>
+        <button type="button" class="entry-btn del" data-del-person="${p.row}">Xóa</button>
+      </div>
+    </div>`;
+  }).join("");
 }
 
 function applyAdminPayload(d){
   if(Array.isArray(d.people)) adminPeople = d.people;
   if(Array.isArray(d.swaps)) adminSwaps = d.swaps;
+  if(Array.isArray(d.unfinalizedHandovers)) adminUnfin = d.unfinalizedHandovers;
   if(d.todayIso) adminTodayIso = d.todayIso;
   adminLoaded = true;
   fillSwapPeopleDropdowns();
   renderSwapList();
   renderSwapStats();
   renderPeopleList();
+  renderWeekSchedule();
+  renderUnfinalizedHandovers();
+  renderAdminDash();
   if(d.roster && Object.keys(d.roster).length) roster = d.roster;
   if(session.boot && draftIsCurrentShift(session.boot)){
     if(Array.isArray(d.curStaff)){ session.boot.staff = d.curStaff; if(session.fullBoot) session.fullBoot.staff = d.curStaff; }
@@ -4437,7 +4810,7 @@ async function loadAdminData(forceMsg = true){
       stSwap.textContent = "Đã cập nhật dữ liệu mới nhất.";
       showToast("✓ Đã cập nhật dữ liệu quản trị mới nhất");
     }
-    hintPpl.textContent = `Hiện có ${adminPeople.length} nhân sự. Bấm Sửa trên từng người để đổi Kíp, mã PIN hoặc quyền Admin.`;
+    hintPpl.textContent = `Hiện có ${adminPeople.length} nhân sự. Mã PIN được ẩn mặc định.`;
   }catch(e){
     if(handleApiError(e)) return;
     const errMsg = "Chưa tải được: " + cleanErr(e);
@@ -4450,26 +4823,38 @@ async function loadAdminData(forceMsg = true){
 $("#btnReloadAdmin1").addEventListener("click", () => loadAdminData(true));
 $("#btnReloadAdmin2").addEventListener("click", () => loadAdminData(true));
 $("#btnTogglePastSwaps").addEventListener("click", () => { adminShowPastSwaps = !adminShowPastSwaps; renderSwapList(); });
+$("#swapFilterPerson").addEventListener("change", renderSwapList);
+$("#swapFilterType").addEventListener("change", renderSwapList);
 
 $("#btnAddSwap").addEventListener("click", async () => {
   const st = $("#swapStatus"), btn = $("#btnAddSwap");
-  const ngay = $("#swapDate").value, caIndex = Number($("#swapShift").value), vang = $("#swapAbsent").value, the = $("#swapSub").value;
   st.classList.remove("err");
-  if(!ngay || !vang || !the){
-    const errMsg = "Vui lòng chọn đầy đủ Ngày, Người vắng và Người thế.";
-    st.textContent = errMsg; st.classList.add("err"); showToast(errMsg, true); return;
-  }
   btn.disabled = true;
-  st.textContent = editingSwap ? "Đang cập nhật lịch thế ca…" : "Đang lưu lịch thế ca…";
   try{
-    const d = editingSwap
-      ? await api("apiAdminUpdateSwap", { origSig: editingSwap.sig, ngay, caIndex, vang, the })
-      : await api("apiAdminAddSwap", { ngay, caIndex, vang, the });
-    const wasEdit = !!editingSwap;
-    editingSwap = null;
+    let d, okMsg;
+    if(editingSwap){
+      const ngay = $("#swapDate").value, caIndex = Number($("#swapShift").value), vang = $("#swapAbsent").value, the = $("#swapSub").value, loai = $("#swapEditType").value;
+      if(!ngay || !vang || !the) throw new Error("Vui lòng chọn đầy đủ Ngày, Người nghỉ và Người thay.");
+      st.textContent = "Đang cập nhật lịch…";
+      d = await api("apiAdminUpdateSwap", { origSig: editingSwap.sig, ngay, caIndex, vang, the, loai });
+      editingSwap = null;
+      okMsg = "Đã cập nhật lịch vào dữ liệu.";
+    } else if(swapMode === "exchange"){
+      const ngay1 = $("#exDate1").value, ca1 = Number($("#exShift1").value), person1 = $("#exPerson1").value;
+      const ngay2 = $("#exDate2").value, ca2 = Number($("#exShift2").value), person2 = $("#exPerson2").value;
+      if(!ngay1 || !ngay2 || !person1 || !person2) throw new Error("Vui lòng chọn đủ 2 người và 2 ngày đổi ca.");
+      st.textContent = "Đang lưu cặp đổi ca…";
+      d = await api("apiAdminAddSwap", { mode: "exchange", ngay1, ca1, person1, ngay2, ca2, person2 });
+      okMsg = `Đã lưu cặp đổi ca giữa ${person1} và ${person2}.`;
+    } else {
+      const ngay = $("#swapDate").value, caIndex = Number($("#swapShift").value), vang = $("#swapAbsent").value, the = $("#swapSub").value;
+      if(!ngay || !vang || !the) throw new Error("Vui lòng chọn đầy đủ Ngày, Người nghỉ và Người thay.");
+      st.textContent = "Đang lưu lịch điều ca…";
+      d = await api("apiAdminAddSwap", { mode: "assign", ngay, caIndex, vang, the, loai: "Điều ca" });
+      okMsg = `Đã lưu lịch điều ca ngày ${vnDate(ngay)}: ${the} thay ${vang}.`;
+    }
     applyAdminPayload(d);
     exitSwapEditMode();
-    const okMsg = wasEdit ? "Đã cập nhật lịch thế ca vào dữ liệu." : `Đã lưu lịch thế ca ngày ${vnDate(ngay)}: ${the} thế cho ${vang}.`;
     st.textContent = okMsg;
     showToast("✓ " + okMsg);
   }catch(e){
@@ -4492,16 +4877,16 @@ $("#swapList").addEventListener("click", async (e) => {
   if(!delBtn) return;
   const sig = delBtn.dataset.delSwap;
   const item = adminSwaps.find(s => s.sig === sig);
-  const label = item ? `Ca ${item.caName} ngày ${vnDate(item.ngay)} (${item.the} thế ${item.vang})` : "dòng này";
-  if(!confirm(`Xóa lịch thế ca ${label}?`)) return;
+  const label = item ? `Ca ${item.caName} ngày ${vnDate(item.ngay)} (${item.the} thay ${item.vang})` : "dòng này";
+  if(!confirm(`Xóa lịch ${label}?`)) return;
   const st = $("#swapStatus");
-  st.classList.remove("err"); st.textContent = "Đang xóa lịch thế ca…";
+  st.classList.remove("err"); st.textContent = "Đang xóa lịch…";
   delBtn.disabled = true;
   try{
     if(editingSwap && editingSwap.sig === sig) exitSwapEditMode();
     applyAdminPayload(await api("apiAdminDeleteSwap", { sig }));
-    st.textContent = "Đã xóa lịch thế ca khỏi dữ liệu.";
-    showToast("✓ Đã xóa lịch thế ca khỏi dữ liệu");
+    st.textContent = "Đã xóa lịch khỏi dữ liệu.";
+    showToast("✓ Đã xóa lịch khỏi dữ liệu");
   }catch(e){
     if(handleApiError(e)) return;
     const errMsg = "Chưa xóa được: " + cleanErr(e);
@@ -4511,24 +4896,91 @@ $("#swapList").addEventListener("click", async (e) => {
   }
 });
 
+function computeSwapStatsData(){
+  const ym = $("#swapStatsMonth").value || (adminTodayIso || todayISO()).slice(0, 7);
+  const caFlt = $("#swapStatsCa") ? $("#swapStatsCa").value : "";
+  const typeFlt = $("#swapStatsType") ? $("#swapStatsType").value : "";
+  let inMonth = adminSwaps.filter(s => String(s.ngay || "").startsWith(ym));
+  if(caFlt !== "") inMonth = inMonth.filter(s => String(s.ca) === caFlt);
+  if(typeFlt) inMonth = inMonth.filter(s => (s.loai || "Điều ca") === typeFlt);
+
+  const counts = {};
+  const ensure = name => (counts[name] ||= { ten: name, dieuIn: [0,0,0], dieuOut: [0,0,0], doiIn: 0, doiOut: 0 });
+  inMonth.forEach(s => {
+    const isEx = s.loai === "Đổi ca";
+    const c = (s.ca >= 0 && s.ca <= 2) ? s.ca : 0;
+    if(isEx){
+      if(s.the) ensure(s.the).doiIn++;
+      if(s.vang) ensure(s.vang).doiOut++;
+    } else {
+      if(s.the) ensure(s.the).dieuIn[c]++;
+      if(s.vang) ensure(s.vang).dieuOut[c]++;
+    }
+  });
+  const rows = Object.values(counts).map(r => {
+    const tIn = r.dieuIn[0] + r.dieuIn[1] + r.dieuIn[2];
+    const tOut = r.dieuOut[0] + r.dieuOut[1] + r.dieuOut[2];
+    const net = tIn - tOut;
+    return Object.assign(r, { tIn, tOut, net, total: tIn + tOut + r.doiIn + r.doiOut });
+  }).sort((a, b) => b.total - a.total || a.ten.localeCompare(b.ten, "vi"));
+  return { ym, rows };
+}
+
+function fmtShiftBreakdown(arr){
+  const p = [];
+  if(arr[0]) p.push(`${arr[0]} Sáng`);
+  if(arr[1]) p.push(`${arr[1]} Chiều`);
+  if(arr[2]) p.push(`${arr[2]} Khuya`);
+  return p.length ? ` (${p.join(" · ")})` : "";
+}
+
 function renderSwapStats(){
   const listEl = $("#swapStatsList");
   if(!listEl) return;
-  const ym = $("#swapStatsMonth").value || (adminTodayIso || todayISO()).slice(0, 7);
-  const inMonth = adminSwaps.filter(s => String(s.ngay || "").startsWith(ym));
-  if(!inMonth.length){ listEl.innerHTML = `<div class="entry-empty">Tháng ${escapeHtml(ym.split("-").reverse().join("/"))} chưa có lịch thế ca nào.</div>`; return; }
-  const counts = {};
-  const ensure = name => (counts[name] ||= { ten: name, vang: 0, the: 0 });
-  inMonth.forEach(s => { if(s.vang) ensure(s.vang).vang++; if(s.the) ensure(s.the).the++; });
-  const rows = Object.values(counts).sort((a, b) => (b.the + b.vang) - (a.the + a.vang) || a.ten.localeCompare(b.ten, "vi"));
+  const { ym, rows } = computeSwapStatsData();
+  if(!rows.length){
+    listEl.innerHTML = `<div class="entry-empty">Tháng ${escapeHtml(ym.split("-").reverse().join("/"))} chưa có dữ liệu khớp bộ lọc.</div>`;
+    return;
+  }
   listEl.innerHTML = rows.map(r => {
     const parts = [];
-    if(r.the) parts.push(`Đi thế: <strong>${r.the} ca</strong>`);
-    if(r.vang) parts.push(`Nghỉ/vắng: <strong>${r.vang} ca</strong>`);
-    return `<div class="admin-row"><div class="admin-row-body"><div class="admin-row-title">${escapeHtml(r.ten)}</div><div class="admin-row-sub">${parts.join(" · ")}</div></div></div>`;
+    if(r.tIn) parts.push(`Đi điều ca: <strong>+${r.tIn}</strong>${fmtShiftBreakdown(r.dieuIn)}`);
+    if(r.tOut) parts.push(`Nghỉ/vắng: <strong>-${r.tOut}</strong>${fmtShiftBreakdown(r.dieuOut)}`);
+    if(r.doiIn || r.doiOut) parts.push(`Đổi ca: <strong>${Math.max(r.doiIn, r.doiOut)} ca</strong> (đều công)`);
+    const netBadge = r.net !== 0 ? `<span class="badge-kip" style="margin-left:6px">${r.net > 0 ? "+" + r.net : r.net} công</span>` : "";
+    return `<div class="admin-row"><div class="admin-row-body"><div class="admin-row-title">${escapeHtml(r.ten)}${netBadge}</div><div class="admin-row-sub">${parts.join(" · ")}</div></div></div>`;
   }).join("");
 }
 $("#swapStatsMonth").addEventListener("change", renderSwapStats);
+$("#swapStatsCa").addEventListener("change", renderSwapStats);
+$("#swapStatsType").addEventListener("change", renderSwapStats);
+
+$("#btnCopySwapStats").addEventListener("click", async () => {
+  const { ym, rows } = computeSwapStatsData();
+  if(!rows.length){ showToast("Không có dữ liệu thống kê để sao chép.", true); return; }
+  const lines = [`THỐNG KÊ ĐIỀU / ĐỔI CA THÁNG ${ym.split("-").reverse().join("/")}:`];
+  rows.forEach(r => {
+    const p = [];
+    if(r.tIn) p.push(`Điều ca +${r.tIn}${fmtShiftBreakdown(r.dieuIn)}`);
+    if(r.tOut) p.push(`Nghỉ -${r.tOut}${fmtShiftBreakdown(r.dieuOut)}`);
+    if(r.doiIn || r.doiOut) p.push(`Đổi ca ${Math.max(r.doiIn, r.doiOut)} ca`);
+    lines.push(`- ${r.ten}: ${p.join(" | ")} (Chênh lệch: ${r.net > 0 ? "+" + r.net : r.net})`);
+  });
+  let ok = false;
+  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(lines.join("\n")); ok = true; } }catch(e){}
+  showToast(ok ? "✓ Đã sao chép bảng thống kê tháng" : "Trình duyệt chặn tự sao chép", !ok);
+});
+
+$("#btnCsvSwapStats").addEventListener("click", () => {
+  const { ym, rows } = computeSwapStatsData();
+  if(!rows.length){ showToast("Không có dữ liệu để xuất CSV.", true); return; }
+  downloadCsv(
+    `thong-ke-ca-${ym}.csv`,
+    ["Họ và tên", "Điều ca Sáng", "Điều ca Chiều", "Điều ca Khuya", "Tổng điều ca (+)", "Nghỉ Sáng", "Nghỉ Chiều", "Nghỉ Khuya", "Tổng nghỉ (-)", "Đổi ca (đều công)", "Chênh lệch công"],
+    rows.map(r => [r.ten, r.dieuIn[0], r.dieuIn[1], r.dieuIn[2], r.tIn, r.dieuOut[0], r.dieuOut[1], r.dieuOut[2], r.tOut, Math.max(r.doiIn, r.doiOut), r.net])
+  );
+  showToast("✓ Đã tải file CSV thống kê tháng");
+});
 
 /* --- Nhân sự & PIN --- */
 function openPersonForm(person){
@@ -4549,11 +5001,34 @@ function openPersonForm(person){
 }
 $("#btnNewPerson").addEventListener("click", () => openPersonForm(null));
 $("#btnCancelPerson").addEventListener("click", () => { editingPerson = null; $("#personFormCard").classList.add("hidden"); });
-$("#peopleList").addEventListener("click", (e) => {
+$("#peopleList").addEventListener("click", async (e) => {
+  const tog = e.target.closest("button[data-toggle-pin]");
+  if(tog){
+    const r = Number(tog.dataset.togglePin);
+    revealedPinRows[r] = !revealedPinRows[r];
+    renderPeopleList();
+    return;
+  }
   const btn = e.target.closest("button[data-edit-person]");
-  if(!btn) return;
-  const p = adminPeople.find(x => x.row === Number(btn.dataset.editPerson));
-  if(p) openPersonForm(p);
+  if(btn){
+    const p = adminPeople.find(x => x.row === Number(btn.dataset.editPerson));
+    if(p) openPersonForm(p);
+    return;
+  }
+  const del = e.target.closest("button[data-del-person]");
+  if(del){
+    const p = adminPeople.find(x => x.row === Number(del.dataset.delPerson));
+    if(!p || !confirm(`Xóa nhân sự "${p.ten}" (Kíp ${p.kip}) khỏi danh sách?`)) return;
+    del.disabled = true;
+    try{
+      applyAdminPayload(await api("apiAdminDeletePerson", { row: p.row, origTen: p.ten }));
+      showToast(`✓ Đã xóa ${p.ten} khỏi danh sách nhân sự`);
+    }catch(err){
+      if(handleApiError(err)) return;
+      showToast(cleanErr(err), true);
+      del.disabled = false;
+    }
+  }
 });
 $("#btnSavePerson").addEventListener("click", async () => {
   const st = $("#personStatus"), btn = $("#btnSavePerson");
@@ -4586,15 +5061,12 @@ $("#btnSavePerson").addEventListener("click", async () => {
   btn.disabled = false;
 });
 
-/* --- Quản trị Khiếm khuyết (Có hộp thoại xác nhận khi tick/bỏ tick) --- */
-function renderAdminDefects(){
-  const listEl = $("#admDefectList"), titleEl = $("#admDefListTitle");
-  if(!listEl) return;
+/* --- Quản trị Khiếm khuyết (Chốt nhanh 1 chạm + đếm ngày tồn + Copy/CSV) --- */
+function getFilteredAdminDefects(){
   const kwTokens = stripVn($("#admDefSearch").value || "").split(/\s+/).filter(Boolean);
   const sysFilter = $("#admDefSysFilter").value || "";
   const stFilter = $("#admDefStatusFilter").value || "open";
-
-  const filtered = adminDefects.filter(d => {
+  return adminDefects.filter(d => {
     if(stFilter === "open" && d.isResolved) return false;
     if(stFilter === "resolved" && !d.isResolved) return false;
     if(sysFilter && d.he !== sysFilter) return false;
@@ -4604,23 +5076,40 @@ function renderAdminDefects(){
     }
     return true;
   });
+}
 
+function daysBetweenIso(isoA, isoB){
+  const a = String(isoA || "").split("-").map(Number), b = String(isoB || "").split("-").map(Number);
+  if(a.length !== 3 || b.length !== 3) return -1;
+  return Math.max(0, Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000));
+}
+
+function renderAdminDefects(){
+  const listEl = $("#admDefectList"), titleEl = $("#admDefListTitle");
+  if(!listEl) return;
+  const filtered = getFilteredAdminDefects();
+  const today = adminTodayIso || todayISO();
   const openCount = adminDefects.filter(d => !d.isResolved).length;
-  titleEl.textContent = `Danh sách khiếm khuyết (${filtered.length} hiển thị · ${openCount} đang tồn tại)`;
+  titleEl.textContent = `Danh sách khiếm khuyết (${filtered.length} · ${openCount} tồn tại)`;
   if(!filtered.length){ listEl.innerHTML = `<div class="entry-empty">Không có khiếm khuyết nào khớp bộ lọc.</div>`; return; }
 
   listEl.innerHTML = filtered.map(d => {
+    const daysOpen = !d.isResolved ? daysBetweenIso(d.ngay, today) : -1;
     const badge = d.isResolved
       ? `<span class="badge-resolved">Đã xử lý${d.ngayXuLy ? " " + escapeHtml(vnDate(d.ngayXuLy)) : ""}</span>`
-      : `<span class="badge-open">Tồn tại</span>`;
+      : `<span class="badge-open">Tồn tại${daysOpen >= 0 ? " · " + daysOpen + " ngày" : ""}</span>`;
     const meta = [vnDate(d.ngay), d.he, d.ghiChu].filter(Boolean).join(" · ");
     const isEditing = editingAdminDefect && editingAdminDefect.row === d.row && editingAdminDefect.sig === d.sig;
+    const quickBtn = !d.isResolved
+      ? `<button type="button" class="entry-btn ok" data-resolve-def="${escapeAttr(d.sig)}" data-row="${d.row}">✓ Xong</button>`
+      : "";
     return `<div class="admin-row${d.isResolved ? " resolved" : ""}${isEditing ? " is-editing" : ""}">
       <div class="admin-row-body">
         <div class="admin-row-title">${badge}${escapeHtml(capitalizeFirst(d.nd))}</div>
         <div class="admin-row-sub">${escapeHtml(meta)}</div>
       </div>
       <div class="entry-actions">
+        ${quickBtn}
         <button type="button" class="entry-btn edit" data-edit-def="${escapeAttr(d.sig)}" data-row="${d.row}">Sửa</button>
         <button type="button" class="entry-btn del" data-del-def="${escapeAttr(d.sig)}" data-row="${d.row}">Xóa</button>
       </div>
@@ -4633,6 +5122,7 @@ function applyAdminDefectsPayload(d){
   adminDefectsLoaded = true;
   renderAdminDefects();
   if(Array.isArray(d.activeDefects)) applyDefects(d.activeDefects);
+  renderAdminDash();
 }
 async function loadAdminDefects(forceMsg = true){
   const st = $("#admDefStatus");
@@ -4656,6 +5146,26 @@ $("#btnReloadAdminDefects").addEventListener("click", () => loadAdminDefects(tru
 $("#admDefSearch").addEventListener("input", renderAdminDefects);
 $("#admDefSysFilter").addEventListener("change", renderAdminDefects);
 $("#admDefStatusFilter").addEventListener("change", renderAdminDefects);
+
+$("#btnCopyDefects").addEventListener("click", async () => {
+  const list = getFilteredAdminDefects();
+  if(!list.length){ showToast("Không có khiếm khuyết để sao chép.", true); return; }
+  const text = list.map(d => `- [${d.he} · ${vnDate(d.ngay)}] ${capitalizeFirst(d.nd)} (${d.isResolved ? "Đã xử lý " + vnDate(d.ngayXuLy) : "Tồn tại"})`).join("\n");
+  let ok = false;
+  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); ok = true; } }catch(e){}
+  showToast(ok ? `✓ Đã sao chép ${list.length} khiếm khuyết` : "Trình duyệt chặn tự sao chép", !ok);
+});
+
+$("#btnCsvDefects").addEventListener("click", () => {
+  const list = getFilteredAdminDefects();
+  if(!list.length){ showToast("Không có khiếm khuyết để xuất CSV.", true); return; }
+  downloadCsv(
+    `khiem-khuyet-${todayISO()}.csv`,
+    ["Ngày phát hiện", "Hệ thống", "Nội dung", "Trạng thái", "Ngày xử lý", "Ghi chú"],
+    list.map(d => [vnDate(d.ngay), d.he, capitalizeFirst(d.nd), d.status, d.ngayXuLy ? vnDate(d.ngayXuLy) : "", d.ghiChu])
+  );
+  showToast("✓ Đã tải file CSV khiếm khuyết");
+});
 
 function syncAdminDefectResolvedUI(){
   const isRes = $("#admDefStatusEdit").value === "Đã xử lý";
@@ -4727,6 +5237,27 @@ $("#btnAddAdminDefect").addEventListener("click", async () => {
 });
 
 $("#admDefectList").addEventListener("click", async (e) => {
+  const resBtn = e.target.closest("button[data-resolve-def]");
+  if(resBtn){
+    const sig = resBtn.dataset.resolveDef, row = Number(resBtn.dataset.row);
+    const item = adminDefects.find(x => x.row === row && x.sig === sig) || adminDefects.find(x => x.sig === sig);
+    if(!confirm(`Xác nhận đã xử lý xong "${item ? item.nd : "khiếm khuyết này"}" hôm nay?`)) return;
+    const st = $("#admDefStatus");
+    st.classList.remove("err"); st.textContent = "Đang chốt đã xử lý…";
+    resBtn.disabled = true;
+    try{
+      applyAdminDefectsPayload(await api("apiAdminToggleDefect", { row, origSig: sig, resolved: true }));
+      st.textContent = "Đã chốt xử lý khiếm khuyết.";
+      showToast("✓ Đã chốt xử lý khiếm khuyết");
+    }catch(err){
+      if(handleApiError(err)) return;
+      const errMsg = "Chưa chốt được: " + cleanErr(err);
+      st.textContent = errMsg; st.classList.add("err");
+      showToast(errMsg, true);
+      resBtn.disabled = false;
+    }
+    return;
+  }
   const editBtn = e.target.closest("button[data-edit-def]");
   if(editBtn){
     const sig = editBtn.dataset.editDef, row = Number(editBtn.dataset.row);
@@ -4756,7 +5287,7 @@ $("#admDefectList").addEventListener("click", async (e) => {
   }
 });
 
-/* --- Copy Zalo: giao diện thẻ gọn như tab Trong ca, bấm Sửa mới xổ ô nhập --- */
+/* --- Nhập Zalo --- */
 function renderZaloPreview(){
   const wrap = $("#zaloPreviewWrap"), list = $("#zaloPreviewList"), countEl = $("#zaloPreviewCount");
   if(!zaloDraftRows.length){ wrap.classList.add("hidden"); list.innerHTML = ""; return; }
@@ -4813,14 +5344,29 @@ function getExpectedKipForShift(dateIso, caIdx){
   const d = (((dayNum - anchorNum) % 10) + 10) % 10;
   return (shiftCycle[d] || [])[caIdx] || "";
 }
+function checkZaloKipWarn(){
+  const warn = $("#zaloKipWarn");
+  if(!warn) return;
+  const caIdx = Math.max(0, SHIFT_ORDER.indexOf($("#zaloShift").value));
+  const exp = getExpectedKipForShift($("#zaloDate").value, caIdx);
+  const cur = $("#zaloKip").value;
+  if(exp && cur && exp !== cur){
+    warn.textContent = `Lưu ý: Ngày ${vnDate($("#zaloDate").value)} Ca ${SHIFT_SHORT_NAMES[caIdx]} theo lịch là Kíp ${exp} (đang chọn Kíp ${cur}).`;
+    warn.classList.remove("hidden");
+  } else {
+    warn.classList.add("hidden");
+  }
+}
 function syncZaloKip(){
   const caIdx = Math.max(0, SHIFT_ORDER.indexOf($("#zaloShift").value));
   const kip = getExpectedKipForShift($("#zaloDate").value, caIdx);
   if(kip) $("#zaloKip").value = kip;
+  checkZaloKipWarn();
 }
 $("#zaloText").addEventListener("input", rebuildZaloPreview);
 $("#zaloDate").addEventListener("change", () => { syncZaloKip(); rebuildZaloPreview(); });
 $("#zaloShift").addEventListener("change", () => { syncZaloKip(); rebuildZaloPreview(); });
+$("#zaloKip").addEventListener("change", checkZaloKipWarn);
 $("#zaloPreviewList").addEventListener("input", (e) => {
   const card = e.target.closest("[data-zidx]");
   if(!card) return;
@@ -4870,6 +5416,8 @@ function initAdminTab(){
   $("#zaloShift").value = cur.shift;
   if(!$("#swapDate").value) $("#swapDate").value = cur.date;
   $("#swapShift").value = String(Math.max(0, SHIFT_ORDER.indexOf(cur.shift)));
+  if(!$("#exDate1").value) $("#exDate1").value = cur.date;
+  if(!$("#exDate2").value) $("#exDate2").value = addDaysISO(cur.date, 1);
   if(!$("#swapStatsMonth").value) $("#swapStatsMonth").value = today.slice(0, 7);
   if(!$("#admDefDate").value) $("#admDefDate").value = today;
   if(!$("#searchTo").value) $("#searchTo").value = today;
@@ -4981,7 +5529,7 @@ function switchTab(targetTab){
   }
   if(targetTab === "prev") loadPrevShiftFromServer(false);
   if(targetTab === "during" && !queueRunning) refreshState();
-  if(targetTab === "admin" && !adminLoaded) loadAdminData(false);
+  if(targetTab === "admin"){ renderAdminDash(); if(!adminLoaded) loadAdminData(false); }
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
