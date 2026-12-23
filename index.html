@@ -1302,7 +1302,7 @@ input:disabled, select:disabled, textarea:disabled{
     </div>
   </section>
 
-  <!-- TRANG TRA CỨU DỮ LIỆU (MỞ CHO TẤT CẢ MỌI NGƯỜI QUA NÚT 🔍 TRA CỨU) -->
+  <!-- TRANG TRA CỨU DỮ LIỆU (CHỈ ADMIN) -->
   <section data-page="search" class="hidden">
     <div class="card">
       <div class="card-head">
@@ -1823,6 +1823,7 @@ let savingHandover = false;
 let localUpdatedAtMs = 0;
 let finalizedTime = "";
 let expiresAt = 0;
+let handoverExpiresAt = 0;
 let networkOffline = false;
 let lastVisibilityCheckMs = 0;
 let clockSkewMs = 0;
@@ -2164,16 +2165,25 @@ function markDirty(){
   syncTimer = setTimeout(() => { syncDraftToServer(false, false); }, SYNC_DEBOUNCE_MS);
 }
 
-function syncReceiveToHandover(){
+function syncReceiveToHandover(changedEl){
   const srcEls = $$("input, select", receivePhase);
   const dstEls = $$("input, select", handoverPhase);
-  srcEls.forEach((s, i) => {
-    const d = dstEls[i];
-    if(!d) return;
-    if(["cwpAmp","level","dis","hp","temp","ppm","tankA","tankB","naoh","washPressure"].includes(d.dataset.f)) return;
+  const skipFields = ["cwpAmp","level","dis","hp","temp","ppm","tankA","tankB","naoh","washPressure"];
+  const copyOne = (s, d) => {
+    if(!s || !d || skipFields.includes(d.dataset.f)) return;
     if(s.type === "checkbox") d.checked = s.checked;
     else d.value = s.value;
-  });
+  };
+  if(changedEl){
+    if(changedEl.dataset && changedEl.dataset.f === "booster"){
+      srcEls.forEach((s, i) => { if(s.dataset.f === "booster") copyOne(s, dstEls[i]); });
+    } else {
+      const idx = srcEls.indexOf(changedEl);
+      if(idx >= 0) copyOne(srcEls[idx], dstEls[idx]);
+    }
+  } else {
+    srcEls.forEach((s, i) => copyOne(s, dstEls[i]));
+  }
   updateCheckboxVisuals(handoverPhase);
   updatePanelVisibility(handoverPhase);
   saveDraft();
@@ -2181,9 +2191,10 @@ function syncReceiveToHandover(){
 
 function setupDynamicPhaseEvents(box, isReceive=false){
   ["screen","washState","chlorineState","neutral","returnPump"].forEach(f=>{
-    $(`[data-f="${f}"]`,box).addEventListener("change",()=>{
+    const sel = $(`[data-f="${f}"]`,box);
+    sel.addEventListener("change",()=>{
       updatePanelVisibility(box);
-      if(isReceive) syncReceiveToHandover();
+      if(isReceive) syncReceiveToHandover(sel);
       markDirty();
       saveDraft();
     });
@@ -2198,7 +2209,7 @@ function setupDynamicPhaseEvents(box, isReceive=false){
       if(none) none.checked=false;
     }
     updateCheckboxVisuals(box);
-    if(isReceive) syncReceiveToHandover();
+    if(isReceive) syncReceiveToHandover(el);
     markDirty();
     saveDraft();
   }));
@@ -2207,7 +2218,7 @@ function setupDynamicPhaseEvents(box, isReceive=false){
     cb.addEventListener("change", () => {
       updateCheckboxVisuals(box);
       if(cb.dataset.f === "cwp") updatePanelVisibility(box);
-      if(isReceive) syncReceiveToHandover();
+      if(isReceive) syncReceiveToHandover(cb);
       markDirty();
       saveDraft();
     });
@@ -2215,7 +2226,7 @@ function setupDynamicPhaseEvents(box, isReceive=false){
 
   $$('select', box).forEach(sel => {
     sel.addEventListener("change", () => {
-      if(isReceive) syncReceiveToHandover();
+      if(isReceive) syncReceiveToHandover(sel);
       markDirty();
       saveDraft();
     });
@@ -2405,7 +2416,7 @@ function buildEndLineText(body){
     { re: /\b(chạy|chay)(?:\s+(?:định\s+k[ìỳ]|dinh\s+k[iy]))?\b/i, rep: "dừng" },
     { re: /\b(châm|cham)\b/i, rep: "dừng châm" },
     { re: /\b(bật|bat)\b/i, rep: "tắt" },
-    { re: /\b(mở|mo)\b/i, rep: "đóng" }
+    { re: /(^|\s)(mở|mo)(?=\s|$|[,.;:])/i, rep: "$1đóng" }
   ];
   for(const rule of opReplacements){
     if(rule.re.test(cleanBody)){
@@ -3447,6 +3458,7 @@ function setBoot(b, full){
   if(b) networkOffline = false;
   if(b && b.serverNowMs) clockSkewMs = b.serverNowMs - Date.now();
   expiresAt = (b && b.eligible && b.windowEnd && b.serverNowMs) ? Date.now() + (b.windowEnd - b.serverNowMs) : 0;
+  handoverExpiresAt = (b && b.eligible && b.handoverEnd && b.serverNowMs) ? Date.now() + (b.handoverEnd - b.serverNowMs) : expiresAt;
   if(b && b.appVersion && b.appVersion !== APP_VERSION){
     $("#updateBar").classList.remove("hidden");
   }
@@ -3473,7 +3485,13 @@ function applyEditLock(){
     if(el.readOnly) return;
     el.disabled = !st.ok;
   });
-  ["btnLoadHandover", "btnHandover", "btnCancelEdit"].forEach(id => { const el = $("#" + id); if(el) el.disabled = !st.ok; });
+  ["btnLoadHandover", "btnCancelEdit"].forEach(id => { const el = $("#" + id); if(el) el.disabled = !st.ok; });
+  const btnHo = $("#btnHandover");
+  if(btnHo){
+    const b = session.boot;
+    const canHoLate = !!(b && b.eligible && draftIsCurrentShift(b) && (!b.writer || b.writer === b.person.ten) && handoverExpiresAt && Date.now() <= handoverExpiresAt);
+    btnHo.disabled = !(st.ok || canHoLate);
+  }
   if(!st.ok){
     $("#btnJobSave").disabled = true;
     if(editingEntry) exitEditMode(false);
@@ -4430,7 +4448,7 @@ async function startup(){
   }
 }
 
-/* ====== TRA CỨU DỮ LIỆU (MỞ CHO TẤT CẢ MỌI NGƯỜI) ====== */
+/* ====== TRA CỨU DỮ LIỆU (CHỈ ADMIN) ====== */
 function populateSearchFilters(){
   const areaSel = $("#searchArea"), typeSel = $("#searchType");
   if(!areaSel || !typeSel) return;
