@@ -4804,15 +4804,18 @@ function rebuildZaloPreview(){
   zaloDraftRows = parseSmartItems($("#zaloText").value, workDate, caIndex, { requireTime: false });
   renderZaloPreview();
 }
-function syncZaloKip(){
-  if(!shiftCycle.length) return;
-  const p = String($("#zaloDate").value || "").split("-").map(Number);
-  if(p.length !== 3) return;
+function getExpectedKipForShift(dateIso, caIdx){
+  if(!shiftCycle.length) return "";
+  const p = String(dateIso || "").split("-").map(Number);
+  if(p.length !== 3) return "";
   const dayNum = Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000);
   const anchorNum = Math.floor(Date.UTC(2026, 11, 1) / 86400000);
   const d = (((dayNum - anchorNum) % 10) + 10) % 10;
+  return (shiftCycle[d] || [])[caIdx] || "";
+}
+function syncZaloKip(){
   const caIdx = Math.max(0, SHIFT_ORDER.indexOf($("#zaloShift").value));
-  const kip = (shiftCycle[d] || [])[caIdx] || "";
+  const kip = getExpectedKipForShift($("#zaloDate").value, caIdx);
   if(kip) $("#zaloKip").value = kip;
 }
 $("#zaloText").addEventListener("input", rebuildZaloPreview);
@@ -4823,7 +4826,17 @@ $("#zaloPreviewList").addEventListener("input", (e) => {
   if(!card) return;
   const row = zaloDraftRows[Number(card.dataset.zidx)];
   if(!row) return;
-  if(e.target.classList.contains("z-gio")) row.gio = e.target.value.trim();
+  if(e.target.classList.contains("z-gio")){
+    row.gio = e.target.value.trim();
+    const gm = row.gio.match(/^(\d{1,2})\s*[hHgG:]\s*(\d{1,2})?$/);
+    if(gm && Number(gm[1]) <= 23 && Number(gm[2] || 0) <= 59){
+      row.hh = Number(gm[1]);
+      row.mm = Number(gm[2] || 0);
+    } else {
+      row.hh = -1;
+      row.mm = -1;
+    }
+  }
   if(e.target.classList.contains("z-text")) row.text = e.target.value;
 });
 $("#zaloPreviewList").addEventListener("change", (e) => {
@@ -4884,14 +4897,32 @@ $("#btnPushZalo").addEventListener("click", async () => {
     .filter(r => r.text);
 
   if(!items.length){ st.textContent = "Chưa có dòng nào hợp lệ để đẩy."; st.classList.add("err"); showToast("Chưa có dòng nào hợp lệ để đẩy.", true); return; }
-  const badRow = zaloDraftRows.find(r => r.hh >= 0 && validateTimeInShift(caIndex, r.hh, r.mm, r.gio, 1));
-  if(badRow){
-    const goiY = badRow.hh >= 7 && badRow.hh < 15 ? "Ca Sáng" : (badRow.hh >= 15 && badRow.hh < 23 ? "Ca Chiều" : "Ca Khuya");
-    const errMsg = `Không khớp ca: Giờ ${badRow.gio} thuộc ${goiY}, không phải Ca ${shiftName}. Hãy đổi Loại ca ở trên sang ${goiY} (hoặc sửa lại giờ) rồi đẩy lại!`;
+  const expectedKip = getExpectedKipForShift(workDate, caIndex);
+  if(expectedKip && kip !== expectedKip){
+    const errMsg = `Sai kíp trực: Ngày ${vnDate(workDate)} Ca ${shiftName} là Kíp ${expectedKip}, không phải Kíp ${kip}. Không thể đẩy lên — hãy chọn đúng Kíp hoặc Loại ca!`;
     st.textContent = errMsg;
     st.classList.add("err");
     showToast(errMsg, true);
     return;
+  }
+  for(let i = 0; i < zaloDraftRows.length; i++){
+    const r = zaloDraftRows[i];
+    if(!String(r.text || "").trim()) continue;
+    const gioStr = String(r.gio || "").trim();
+    if(gioStr){
+      const gm = gioStr.match(/^(\d{1,2})\s*[hHgG:]\s*(\d{1,2})?$/);
+      const hh = gm ? Number(gm[1]) : r.hh;
+      const mm = gm ? Number(gm[2] || 0) : r.mm;
+      if(!gm || hh < 0 || hh > 23 || mm < 0 || mm > 59){
+        const errMsg = `Dòng ${i + 1}: giờ "${gioStr}" không hợp lệ. Hãy sửa lại (ví dụ 08h30) rồi đẩy lại!`;
+        st.textContent = errMsg; st.classList.add("err"); showToast(errMsg, true); return;
+      }
+      if(validateTimeInShift(caIndex, hh, mm, gioStr, i + 1)){
+        const goiY = hh >= 7 && hh < 15 ? "Ca Sáng" : (hh >= 15 && hh < 23 ? "Ca Chiều" : "Ca Khuya");
+        const errMsg = `Không khớp ca: Giờ ${gioStr} thuộc ${goiY}, không phải Ca ${shiftName}. Hãy đổi Loại ca ở trên sang ${goiY} (hoặc sửa lại giờ) rồi đẩy lại!`;
+        st.textContent = errMsg; st.classList.add("err"); showToast(errMsg, true); return;
+      }
+    }
   }
   btn.disabled = true;
   st.textContent = `Đang đẩy ${items.length} dòng vào dữ liệu…`;
