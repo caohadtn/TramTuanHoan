@@ -717,6 +717,18 @@ input:disabled, select:disabled, textarea:disabled{
   background:var(--surface-alt);color:var(--muted);border:1px solid var(--border);
 }
 .handover-badge.done{background:var(--ok-soft);color:var(--ok-text);border-color:transparent}
+.mail-remind{
+  margin-top:10px;
+  padding:9px 12px;
+  border-radius:10px;
+  background:var(--warn-soft);
+  border:1px solid var(--warn-border);
+  color:var(--warn-text);
+  font-size:13px;
+  font-weight:600;
+  text-align:center;
+  line-height:1.4;
+}
 .hidden{display:none!important}
 .report{min-height:460px;font-family:inherit;line-height:1.5}
 .report-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -1071,6 +1083,7 @@ input:disabled, select:disabled, textarea:disabled{
       <button class="nav-btn tab" type="button" data-tab="report">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         <span>Báo cáo</span>
+        <span class="nav-badge is-zero" data-badge="mailRemind" title="Chưa sao chép BC Mail">!</span>
       </button>
       <button class="nav-btn tab hidden" type="button" data-tab="admin" id="tabAdminBtnSide">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1280,6 +1293,7 @@ input:disabled, select:disabled, textarea:disabled{
         <button class="btn danger btn-reset-span" type="button" id="btnHandover">Ấn để giao ca</button>
       </div>
       <div class="handover-badge-wrap"><span id="handoverBadge" class="handover-badge">Chưa giao ca</span></div>
+      <div id="mailRemindBanner" class="mail-remind hidden">Đã giao ca — nhớ bấm <strong>BC Mail</strong> để copy và gửi mail.</div>
     </div>
 
     <div class="card" data-hist-box>
@@ -1714,6 +1728,7 @@ input:disabled, select:disabled, textarea:disabled{
       <button class="bnav-btn tab" type="button" data-tab="report">
         <span class="bnav-ic">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="bnav-badge is-zero" data-badge="mailRemind" title="Chưa sao chép BC Mail">!</span>
         </span>
         <span class="bnav-label">Báo cáo</span>
       </button>
@@ -1830,6 +1845,7 @@ let lastSyncMs = 0;
 let savingHandover = false;
 let localUpdatedAtMs = 0;
 let finalizedTime = "";
+let mailCopied = false;
 let expiresAt = 0;
 let handoverExpiresAt = 0;
 let networkOffline = false;
@@ -3338,6 +3354,8 @@ $("#copyMailReport").addEventListener("click",async()=>{
   const content = buildMailReport();
   $("#reportTitle").textContent = "BC Mail";
   $("#reportText").value = content;
+  mailCopied = true;
+  updateHandoverBadge();
   await copyText(content, "Đã sao chép BC Mail." + pendingReportNote(), $("#copyMailReport"));
 });
 
@@ -3545,8 +3563,17 @@ function applyLists(b){
 
 function updateHandoverBadge(){
   const badge = $("#handoverBadge");
-  if(finalizedTime){ badge.textContent = `Đã giao ca lúc ${finalizedTime}`; badge.classList.add("done"); }
-  else { badge.textContent = "Chưa giao ca"; badge.classList.remove("done"); }
+  const needMail = !!finalizedTime && !mailCopied;
+  if(finalizedTime){
+    badge.textContent = mailCopied ? `Đã giao ca lúc ${finalizedTime} · Đã chép BC Mail` : `Đã giao ca lúc ${finalizedTime}`;
+    badge.classList.add("done");
+  } else {
+    badge.textContent = "Chưa giao ca";
+    badge.classList.remove("done");
+  }
+  const remind = $("#mailRemindBanner");
+  if(remind) remind.classList.toggle("hidden", !needMail);
+  $$('[data-badge="mailRemind"]').forEach(el => el.classList.toggle("is-zero", !needMail));
 }
 
 function renderWriterBox(b){
@@ -4441,7 +4468,7 @@ function resetForm(){
   curShiftEntries = []; curShiftDefects = [];
   exitEditMode(true);
   $("#jobStatus").textContent = ""; $("#status").textContent = "";
-  finalizedTime = ""; localUpdatedAtMs = 0; updateHandoverBadge();
+  finalizedTime = ""; mailCopied = false; localUpdatedAtMs = 0; updateHandoverBadge();
   draftSavedRev = draftRev; lastSyncMs = 0;
   $("#receivePeople").value = ""; pendingSig = ""; pendingReqId = ""; lastAppendSubmitSig = ""; lastAppendSubmitMs = 0;
   [receivePhase, handoverPhase].forEach(p => { updateCheckboxVisuals(p); updatePanelVisibility(p); });
@@ -5727,7 +5754,7 @@ function saveDraft(){
       staff:$("#staff").value, prevShiftOps, prevShiftJobs, prevShiftDefects, currentDefects,
       curShiftEntries, curShiftDefects, jobText:$("#jobText").value,
       handoverPeople:$("#handoverPeople").value, receivePeople:$("#receivePeople").value,
-      finalizedTime, localUpdatedAtMs,
+      finalizedTime, mailCopied, localUpdatedAtMs,
       receive:serializePhase(receivePhase), handover:serializePhase(handoverPhase)
     }));
   }catch(e){}
@@ -5752,6 +5779,7 @@ function loadDraft(){
     if(d.handoverPeople) $("#handoverPeople").value=d.handoverPeople;
     if(d.receivePeople) $("#receivePeople").value=d.receivePeople;
     if(d.finalizedTime) finalizedTime = d.finalizedTime;
+    mailCopied = !!d.mailCopied;
     if(d.localUpdatedAtMs) localUpdatedAtMs = Number(d.localUpdatedAtMs) || 0;
     restorePhase(receivePhase,d.receive);
     restorePhase(handoverPhase,d.handover);
