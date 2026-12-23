@@ -637,6 +637,14 @@ input:focus,select:focus,textarea:focus{
   border-color:var(--primary);
   box-shadow:0 0 0 3px rgba(234,88,12,0.16);
 }
+.field-missing{
+  border-color:var(--danger)!important;
+  box-shadow:0 0 0 3px rgba(220,38,38,0.22)!important;
+  background:var(--danger-soft)!important;
+}
+.checks.field-missing{
+  padding:6px;border-radius:10px;border:1.5px solid var(--danger)!important;
+}
 textarea{min-height:105px;resize:vertical;line-height:1.45}
 textarea[readonly]{background:var(--surface-alt);color:var(--text-sub)}
 textarea.tall{min-height:220px}
@@ -2080,6 +2088,13 @@ return `
           <label class="choice"><input type="checkbox" data-f="neutralFan" value="A">Quạt A</label>
           <label class="choice"><input type="checkbox" data-f="neutralFan" value="B">Quạt B</label>
         </div>
+        <div style="margin-top:8px">
+          <label class="field">Bơm tuần hoàn NaOH</label>
+          <div class="checks">
+            <label class="choice"><input type="checkbox" data-f="neutralPump" value="A">Bơm A</label>
+            <label class="choice"><input type="checkbox" data-f="neutralPump" value="B">Bơm B</label>
+          </div>
+        </div>
       </div>
     </div>
     <div><label class="field">Khối lượng NaOH trong bể chứa (mm)</label><input inputmode="text" data-f="naoh" placeholder="Mức NaOH (mm)"></div>
@@ -2216,6 +2231,8 @@ function setupDynamicPhaseEvents(box, isReceive=false){
 
   $$('input[type="checkbox"]', box).forEach(cb => {
     cb.addEventListener("change", () => {
+      const grp = cb.closest(".checks");
+      if(grp) grp.classList.remove("field-missing");
       updateCheckboxVisuals(box);
       if(cb.dataset.f === "cwp") updatePanelVisibility(box);
       if(isReceive) syncReceiveToHandover(cb);
@@ -2226,6 +2243,7 @@ function setupDynamicPhaseEvents(box, isReceive=false){
 
   $$('select', box).forEach(sel => {
     sel.addEventListener("change", () => {
+      sel.classList.remove("field-missing");
       if(isReceive) syncReceiveToHandover(sel);
       markDirty();
       saveDraft();
@@ -2233,8 +2251,9 @@ function setupDynamicPhaseEvents(box, isReceive=false){
   });
 
   $$('input:not([type="checkbox"])', box).forEach(el => {
-    el.addEventListener("input", () => { markDirty(); saveDraft(); });
+    el.addEventListener("input", () => { el.classList.remove("field-missing"); markDirty(); saveDraft(); });
     el.addEventListener("change", () => {
+      el.classList.remove("field-missing");
       if(el.hasAttribute("data-decimal")) el.value = normalizeDotDecimal(el.value);
       markDirty();
       saveDraft();
@@ -2875,7 +2894,11 @@ function washText(p){
 function neutralText(p){
   if(val(p,"neutral")!=="run") return "Dừng / Không hoạt động";
   const fans=checked(p,"neutralFan");
-  return "Đang chạy" + (fans.length ? ` quạt ${fans.join(", ")}` : "");
+  const pumps=checked(p,"neutralPump");
+  const parts=[];
+  if(fans.length) parts.push(`quạt ${fans.join(", ")}`);
+  if(pumps.length) parts.push(`bơm tuần hoàn NaOH ${pumps.join(", ")}`);
+  return "Đang chạy" + (parts.length ? " " + parts.join(", ") : "");
 }
 function returnPumpText(p){
   if(val(p,"returnPump")!=="run") return "Ngừng";
@@ -2955,7 +2978,7 @@ function phaseText(p, isGroup=false){
 
 function hasPhaseData(obj){
   if(!obj || typeof obj !== "object") return false;
-  for(const k of ["cwp","screenUnit","washPump","meter","channel","booster","seaFilter","neutralFan","returnPumpUnit","hclPump"]){
+  for(const k of ["cwp","screenUnit","washPump","meter","channel","booster","seaFilter","neutralFan","neutralPump","returnPumpUnit","hclPump"]){
     if(Array.isArray(obj[k]) && obj[k].length) return true;
   }
   for(const k of ["cwpAmp","level","dis","hp","temp","oil","ppm"]){
@@ -3044,7 +3067,10 @@ function phaseObjText(obj, isGroup=false){
     lines.push(`- Hệ thống nhà clo: Dừng`);
   }
 
-  const neutralStr = str("neutral", "stop") !== "run" ? "Dừng / Không hoạt động" : ("Đang chạy" + (arr("neutralFan").length ? ` quạt ${arr("neutralFan").join(", ")}` : ""));
+  const neutralParts = [];
+  if(arr("neutralFan").length) neutralParts.push(`quạt ${arr("neutralFan").join(", ")}`);
+  if(arr("neutralPump").length) neutralParts.push(`bơm tuần hoàn NaOH ${arr("neutralPump").join(", ")}`);
+  const neutralStr = str("neutral", "stop") !== "run" ? "Dừng / Không hoạt động" : ("Đang chạy" + (neutralParts.length ? " " + neutralParts.join(", ") : ""));
   const returnStr = !isReturnRun ? "Ngừng" : ("Đang chạy" + (arr("returnPumpUnit").length ? ` bơm ${arr("returnPumpUnit").join(", ")}` : ""));
   const hclStr = arr("hclPump").length ? `Đang chạy bơm ${arr("hclPump").join(", ")}` : "Không hoạt động";
 
@@ -3182,8 +3208,111 @@ function confirmCopy(){
   return true;
 }
 
+function clearMissingHighlights(){
+  $$(".field-missing").forEach(el => el.classList.remove("field-missing"));
+}
+
+function validatePhaseComplete(box, label, tabName){
+  const missing = [];
+  const checkMulti = (f, title) => {
+    const els = $$(`[data-f="${f}"]`, box);
+    els.forEach((el, idx) => {
+      if(!String(el.value || "").trim()){
+        missing.push({ el, msg: `${title} (${U[idx] || (idx + 1)})` });
+      }
+    });
+  };
+  const checkSingle = (f, title) => {
+    const el = $(`[data-f="${f}"]`, box);
+    if(el && !String(el.value || "").trim()) missing.push({ el, msg: title });
+  };
+  const checkChecks = (f, title) => {
+    if(!checked(box, f).length){
+      const first = $(`input[data-f="${f}"]`, box);
+      const wrap = first ? (first.closest(".checks") || first) : null;
+      missing.push({ el: wrap, msg: title });
+    }
+  };
+
+  // Bơm CWP đang chạy -> bắt buộc nhập dòng điện
+  checked(box, "cwp").forEach(u => {
+    const inp = $(`input[data-f="cwpAmp"][data-unit="${u}"]`, box);
+    if(inp && !String(inp.value || "").trim()) missing.push({ el: inp, msg: `Dòng điện CWP ${u}` });
+  });
+
+  // Các thông số luôn bắt buộc
+  checkMulti("level", "Mức nước đầu kênh");
+  if(val(box, "screen") === "run") checkChecks("screenUnit", "Lưới quay đang hoạt động");
+  if(val(box, "washState") === "run"){
+    checkChecks("washPump", "Bơm rửa lưới đang chạy");
+    checkSingle("washPressure", "Áp suất bơm rửa lưới");
+  }
+  checkMulti("dis", "Áp suất đầu đẩy CWP");
+  checkMulti("hp", "Áp suất dầu CNRV");
+  checkMulti("temp", "Nhiệt độ dầu CNRV");
+  checkMulti("oil", "Mức dầu CNRV");
+
+  if(val(box, "chlorineState") === "run"){
+    checkSingle("chlorineSupply", "Clo cấp nhánh");
+    checkChecks("meter", "Bộ định lượng Clo");
+    checkChecks("channel", "Kênh xả Clo");
+    checkChecks("booster", "Bơm tăng áp nước biển");
+    checkMulti("ppm", "Nồng độ châm Clo");
+  }
+  checkSingle("totalCylinder", "Tổng số bình Clo");
+  checkSingle("remainingCylinder", "Tổng số bình Clo khả dụng");
+  if(val(box, "neutral") === "run"){
+    checkChecks("neutralFan", "Quạt hút trung hòa");
+    checkChecks("neutralPump", "Bơm tuần hoàn NaOH");
+  }
+  checkSingle("naoh", "Khối lượng NaOH");
+  if(val(box, "returnPump") === "run") checkChecks("returnPumpUnit", "Bơm nước hồi đang chạy");
+  checkSingle("tankA", "Mức nước bể A");
+  checkSingle("tankB", "Mức nước bể B");
+
+  return { ok: missing.length === 0, missing, label, tabName };
+}
+
+function validateBeforeReport(requireHandover, requireFinalized){
+  clearMissingHighlights();
+  const checks = [validatePhaseComplete(receivePhase, "Nhận ca (Đầu ca)", "general")];
+  if(requireHandover) checks.push(validatePhaseComplete(handoverPhase, "Giao ca", "handover"));
+
+  for(const res of checks){
+    if(!res.ok){
+      res.missing.forEach(m => { if(m.el) m.el.classList.add("field-missing"); });
+      const first = res.missing[0];
+      const more = res.missing.length > 1 ? ` (và ${res.missing.length - 1} mục khác)` : "";
+      const errMsg = `Chưa điền đủ ${res.label}: thiếu ${first.msg}${more}.`;
+      $("#status").classList.add("err");
+      $("#status").textContent = errMsg;
+      showToast(errMsg, true);
+      switchTab(res.tabName);
+      if(first.el){
+        setTimeout(() => {
+          first.el.scrollIntoView({ behavior: "smooth", block: "center" });
+          if(typeof first.el.focus === "function" && !first.el.disabled) first.el.focus();
+        }, 120);
+      }
+      return false;
+    }
+  }
+
+  if(requireFinalized && !finalizedTime){
+    const errMsg = 'Phải bấm nút "Ấn để giao ca" xong mới được sao chép BC Mail.';
+    $("#status").classList.add("err");
+    $("#status").textContent = errMsg;
+    showToast(errMsg, true);
+    const btnHo = $("#btnHandover");
+    if(btnHo) btnHo.scrollIntoView({ behavior: "smooth", block: "center" });
+    return false;
+  }
+  return true;
+}
+
 $("#copyGroupReport").addEventListener("click",async()=>{
   if(!confirmCopy()) return;
+  if(!validateBeforeReport(false, false)) return;
   await ensurePrevShiftLoaded();
   const content = buildGroupReport();
   $("#reportTitle").textContent = "BC đầu ca";
@@ -3196,6 +3325,7 @@ function pendingReportNote(){
 }
 $("#copyDuringReport").addEventListener("click",async()=>{
   if(!confirmCopy()) return;
+  if(!validateBeforeReport(true, false)) return;
   const content = buildDuringReport();
   $("#reportTitle").textContent = "BC cuối ca";
   $("#reportText").value = content;
@@ -3203,6 +3333,7 @@ $("#copyDuringReport").addEventListener("click",async()=>{
 });
 $("#copyMailReport").addEventListener("click",async()=>{
   if(!confirmCopy()) return;
+  if(!validateBeforeReport(true, true)) return;
   await ensurePrevShiftLoaded();
   const content = buildMailReport();
   $("#reportTitle").textContent = "BC Mail";
@@ -4181,6 +4312,7 @@ $("#btnJobSave").addEventListener("click", async () => {
 
 $("#btnHandover").addEventListener("click", async () => {
   if(savingHandover) return;
+  if(!validateBeforeReport(true, false)) return;
   const st = $("#status"), btn = $("#btnHandover");
   st.classList.remove("err");
   st.textContent = "Đang lưu giao ca vào dữ liệu…";
