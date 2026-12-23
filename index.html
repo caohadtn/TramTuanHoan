@@ -4605,10 +4605,10 @@ function renderWeekSchedule(){
       const active = baseNames.filter(n => !absent.includes(n));
       const tags = sws.map(s => {
         const isEx = s.loai === "Đổi ca";
-        return `<div class="sched-swap-tag${isEx ? " ex" : ""}">${isEx ? "Đổi" : "Điều"}: ${escapeHtml(s.the.split(" ").slice(-2).join(" "))}</div>`;
+        return `<div class="sched-swap-tag${isEx ? " ex" : ""}">${isEx ? "Đổi" : "Điều"}: ${escapeHtml(s.the)}</div>`;
       }).join("");
-      const shortNames = active.map(n => n.split(" ").slice(-2).join(" ")).join(", ");
-      return `<td><div class="sched-kip">Kíp ${escapeHtml(kip)}</div><div>${escapeHtml(shortNames)}</div>${tags}</td>`;
+      const namesHtml = active.map(n => `<div>${escapeHtml(n)}</div>`).join("");
+      return `<td><div class="sched-kip">Kíp ${escapeHtml(kip)}</div>${namesHtml}${tags}</td>`;
     }).join("");
     rowsHtml.push(`<tr class="${offset === 0 ? "is-today" : ""}"><td class="sched-day">${dow}<br>${escapeHtml(vnDate(iso).slice(0, 5))}</td>${cells}</tr>`);
   }
