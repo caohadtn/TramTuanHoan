@@ -1589,7 +1589,7 @@ input:not([type="checkbox"]), select, textarea,
         <h2 class="card-title" id="searchResultTitle">Kết quả tra cứu</h2>
         <span style="display:flex;gap:6px">
           <button class="btn sm success" type="button" id="btnCopySearch">Sao chép</button>
-          <button class="btn sm info" type="button" id="btnCsvSearch">Xuất CSV</button>
+          <button class="btn sm info" type="button" id="btnCsvSearch">Xuất Excel</button>
         </span>
       </div>
       <div id="searchResultList" class="admin-list"></div>
@@ -1824,7 +1824,7 @@ input:not([type="checkbox"]), select, textarea,
           <h2 class="card-title" id="admDefListTitle">Danh sách khiếm khuyết</h2>
           <span style="display:flex;gap:6px">
             <button class="btn sm success" type="button" id="btnCopyDefects">Copy</button>
-            <button class="btn sm info" type="button" id="btnCsvDefects">CSV</button>
+            <button class="btn sm info" type="button" id="btnCsvDefects">Excel</button>
             <button class="btn sm" type="button" id="btnReloadAdminDefects"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
           </span>
         </div>
@@ -4943,20 +4943,68 @@ $("#btnCopySearch").addEventListener("click", async () => {
 });
 
 function downloadCsv(filename, headers, rows){
-  const esc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""').replace(/\r?\n/g, " ") + '"';
-  const tsv = [headers.map(esc).join("\t")].concat(rows.map(r => r.map(esc).join("\t"))).join("\r\n");
-  const buf = new Uint8Array(2 + tsv.length * 2);
-  buf[0] = 0xFF; buf[1] = 0xFE;
-  for(let i = 0; i < tsv.length; i++){
-    const c = tsv.charCodeAt(i);
-    buf[2 + i * 2] = c & 0xFF;
-    buf[3 + i * 2] = c >> 8;
-  }
-  const blob = new Blob([buf], { type: "text/csv;charset=utf-16le;" });
+  const esc = v => String(v == null ? "" : v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+  // Tự tính độ rộng cột theo nội dung dài nhất (giới hạn 90px–420px để cột Nội dung tự xuống dòng đẹp khi in)
+  const colWidths = headers.map((h, ci) => {
+    let maxLen = String(h || "").length;
+    rows.forEach(r => {
+      const s = String(r[ci] == null ? "" : r[ci]);
+      s.split(/\r?\n/).forEach(line => {
+        if(line.length > maxLen) maxLen = line.length;
+      });
+    });
+    return Math.min(420, Math.max(90, Math.round(maxLen * 8.2 + 24)));
+  });
+
+  const colgroup = "<colgroup>" + colWidths.map(w => `<col style="width:${w}px">`).join("") + "</colgroup>";
+
+  const thead = "<thead><tr>" + headers.map(h =>
+    `<th style="background:#1e293b;color:#ffffff;font-weight:bold;text-align:center;vertical-align:middle;border:1px solid #94a3b8;padding:8px 6px;height:28pt">${esc(h)}</th>`
+  ).join("") + "</tr></thead>";
+
+  const tbody = "<tbody>" + rows.map((r, ri) => {
+    const bg = ri % 2 === 1 ? "#f8fafc" : "#ffffff";
+    const tds = headers.map((_, ci) => {
+      const val = r[ci];
+      const isNum = typeof val === "number" && isFinite(val);
+      const align = isNum ? "center" : "left";
+      const fmt = isNum ? "" : "mso-number-format:'\\@';";
+      const cellText = esc(val).replace(/\r?\n/g, "<br>");
+      return `<td style="background:${bg};color:#0f172a;text-align:${align};vertical-align:middle;border:1px solid #cbd5e1;padding:6px;white-space:normal;word-wrap:break-word;${fmt}">${cellText}</td>`;
+    }).join("");
+    return `<tr>${tds}</tr>`;
+  }).join("") + "</tbody>";
+
+  const doc = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A4 landscape; margin: 1cm; }
+  body { font-family: Arial, sans-serif; font-size: 10.5pt; }
+  table { border-collapse: collapse; width: 100%; }
+  thead { display: table-header-group; }
+</style>
+</head>
+<body>
+  <table>${colgroup}${thead}${tbody}</table>
+</body>
+</html>`;
+
+  const xlsName = String(filename || "du-lieu.xls").replace(/\.csv$/i, ".xls");
+  const blob = new Blob(["\uFEFF" + doc], { type: "application/vnd.ms-excel;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
+  a.href = url;
+  a.download = xlsName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
@@ -4977,7 +5025,7 @@ $("#btnCsvSearch").addEventListener("click", () => {
     ["Ngày", "Giờ", "Ca", "Kíp", "Hệ thống", "Phân loại", "Nội dung"],
     adminSearchResults.map(it => [vnDate(it.ngay), it.gio, it.ca, it.kip, it.area, it.type, it.text])
   );
-  showToast("✓ Đã tải file CSV tra cứu");
+  showToast("✓ Đã tải file Excel tra cứu");
 });
 
 $("#btnOpenSearch").addEventListener("click", () => {
@@ -5597,7 +5645,7 @@ $("#btnCsvDefects").addEventListener("click", () => {
     ["Ngày phát hiện", "Hệ thống", "Nội dung", "Trạng thái", "Ngày xử lý", "Ghi chú"],
     list.map(d => [vnDate(d.ngay), d.he, capitalizeFirst(d.nd), d.status, d.ngayXuLy ? vnDate(d.ngayXuLy) : "", d.ghiChu])
   );
-  showToast("✓ Đã tải file CSV khiếm khuyết");
+  showToast("✓ Đã tải file Excel khiếm khuyết");
 });
 
 function syncAdminDefectResolvedUI(){
