@@ -3694,7 +3694,7 @@ $("#btnFetchHistMail").addEventListener("click", async () => {
   if(!session.pin){ st.textContent = "Chưa đăng nhập."; st.classList.add("err"); showToast("Chưa đăng nhập.", true); return; }
   if(!ngayCa){ st.textContent = "Chưa chọn ngày bắt đầu ca."; st.classList.add("err"); showToast("Chưa chọn ngày bắt đầu ca.", true); return; }
   setBtnLoading(btn, true);
-  st.textContent = "Đang truy xuất dữ liệu…";
+  st.textContent = "";
   try{
     const d = await api("apiShiftMailReport", { ngayCa, caIndex });
     histMailData = d;
@@ -4597,7 +4597,7 @@ $("#btnHandover").addEventListener("click", async () => {
   if(!validateBeforeReport(true, false)) return;
   const st = $("#status"), btn = $("#btnHandover");
   st.classList.remove("err");
-  st.textContent = "Đang lưu giao ca vào dữ liệu…";
+  st.textContent = "";
   setBtnLoading(btn, true);
   savingHandover = true;
   updateSyncUI();
@@ -4681,7 +4681,7 @@ async function doLogin(){
   const pin = appPin.value.trim();
   if(!pin){ loginMsg.textContent = "Chưa nhập PIN."; return; }
   setBtnLoading(btnLogin, true);
-  loginMsg.textContent = "Đang kiểm tra…";
+  loginMsg.textContent = "";
   const oldPin = session.pin;
   session.pin = pin;
   try{
@@ -4903,7 +4903,7 @@ async function runSearch(){
   const st = $("#searchStatus"), btn = $("#btnRunSearch");
   st.classList.remove("err");
   setBtnLoading(btn, true);
-  st.textContent = "Đang tra cứu dữ liệu…";
+  st.textContent = "";
   try{
     const r = await api("apiAdminSearchLog", {
       keyword: $("#searchKeyword").value.trim(),
@@ -5267,7 +5267,7 @@ $("#btnAddSwap").addEventListener("click", async () => {
     if(editingSwap){
       const ngay = $("#swapDate").value, caIndex = Number($("#swapShift").value), vang = $("#swapAbsent").value, the = $("#swapSub").value, loai = $("#swapEditType").value;
       if(!ngay || !vang || !the) throw new Error("Vui lòng chọn đầy đủ Ngày, Người nghỉ và Người thay.");
-      st.textContent = "Đang cập nhật lịch…";
+      st.textContent = "";
       d = await api("apiAdminUpdateSwap", { origSig: editingSwap.sig, ngay, caIndex, vang, the, loai });
       editingSwap = null;
       okMsg = "Đã cập nhật lịch vào dữ liệu.";
@@ -5275,13 +5275,13 @@ $("#btnAddSwap").addEventListener("click", async () => {
       const ngay1 = $("#exDate1").value, ca1 = Number($("#exShift1").value), person1 = $("#exPerson1").value;
       const ngay2 = $("#exDate2").value, ca2 = Number($("#exShift2").value), person2 = $("#exPerson2").value;
       if(!ngay1 || !ngay2 || !person1 || !person2) throw new Error("Vui lòng chọn đủ 2 người và 2 ngày đổi ca.");
-      st.textContent = "Đang lưu cặp đổi ca…";
+      st.textContent = "";
       d = await api("apiAdminAddSwap", { mode: "exchange", ngay1, ca1, person1, ngay2, ca2, person2 });
       okMsg = `Đã lưu cặp đổi ca giữa ${person1} và ${person2}.`;
     } else {
       const ngay = $("#swapDate").value, caIndex = Number($("#swapShift").value), vang = $("#swapAbsent").value, the = $("#swapSub").value;
       if(!ngay || !vang || !the) throw new Error("Vui lòng chọn đầy đủ Ngày, Người nghỉ và Người thay.");
-      st.textContent = "Đang lưu lịch điều ca…";
+      st.textContent = "";
       d = await api("apiAdminAddSwap", { mode: "assign", ngay, caIndex, vang, the, loai: "Điều ca" });
       okMsg = `Đã lưu lịch điều ca ngày ${vnDate(ngay)}: ${the} thay ${vang}.`;
     }
@@ -5468,7 +5468,7 @@ $("#btnSavePerson").addEventListener("click", async () => {
   st.classList.remove("err");
   if(!ten){ st.textContent = "Chưa nhập họ tên."; st.classList.add("err"); showToast("Chưa nhập họ tên.", true); return; }
   if(!/^\d{4,6}$/.test(pin)){ st.textContent = "Mã PIN phải gồm từ 4 đến 6 chữ số."; st.classList.add("err"); showToast("Mã PIN phải gồm từ 4 đến 6 chữ số.", true); return; }
-  setBtnLoading(btn, true); st.textContent = "Đang lưu vào dữ liệu…";
+  setBtnLoading(btn, true); st.textContent = "";
   try{
     const d = await api("apiAdminSavePerson", { row: editingPerson ? editingPerson.row : 0, origTen: editingPerson ? editingPerson.ten : "", ten, kip, personPin: pin, isAdmin });
     if(d.selfPinChanged && d.newPin){ session.pin = d.newPin; try{ localStorage.setItem(PIN_KEY, d.newPin); }catch(ex){} }
@@ -5635,7 +5635,7 @@ $("#btnAddAdminDefect").addEventListener("click", async () => {
   const ngay = $("#admDefDate").value || todayISO(), he = $("#admDefSys").value, nd = $("#admDefText").value.trim();
   st.classList.remove("err");
   if(!nd){ st.textContent = "Chưa nhập nội dung khiếm khuyết."; st.classList.add("err"); showToast("Chưa nhập nội dung khiếm khuyết.", true); return; }
-  setBtnLoading(btn, true); st.textContent = editingAdminDefect ? "Đang cập nhật dữ liệu…" : "Đang lưu vào dữ liệu…";
+  setBtnLoading(btn, true); st.textContent = "";
   try{
     const d = editingAdminDefect
       ? await api("apiAdminUpdateDefect", {
@@ -5923,7 +5923,7 @@ $("#btnPushZalo").addEventListener("click", async () => {
     }
   }
   setBtnLoading(btn, true);
-  st.textContent = `Đang đẩy ${items.length} dòng vào dữ liệu…`;
+  st.textContent = "";
   try{
     const res = await api("apiZaloSync", { ngayCa: workDate, caIndex, caLabel: "Ca " + shiftName, kip, items });
     if(res && Array.isArray(res.defects)) applyDefects(res.defects);
