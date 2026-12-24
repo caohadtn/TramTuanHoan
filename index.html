@@ -4943,9 +4943,16 @@ $("#btnCopySearch").addEventListener("click", async () => {
 });
 
 function downloadCsv(filename, headers, rows){
-  const esc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-  const csv = "\uFEFF" + [headers.map(esc).join(",")].concat(rows.map(r => r.map(esc).join(","))).join("\r\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const esc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""').replace(/\r?\n/g, " ") + '"';
+  const tsv = [headers.map(esc).join("\t")].concat(rows.map(r => r.map(esc).join("\t"))).join("\r\n");
+  const buf = new Uint8Array(2 + tsv.length * 2);
+  buf[0] = 0xFF; buf[1] = 0xFE;
+  for(let i = 0; i < tsv.length; i++){
+    const c = tsv.charCodeAt(i);
+    buf[2 + i * 2] = c & 0xFF;
+    buf[3 + i * 2] = c >> 8;
+  }
+  const blob = new Blob([buf], { type: "text/csv;charset=utf-16le;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename;
