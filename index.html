@@ -1228,6 +1228,330 @@ input:not([type="checkbox"]), select, textarea,
   .zalo-edit-grid .z-cat,
   .zalo-edit-grid .z-grp{grid-column:1 / -1}
 }
+
+/* ================= TRA CỨU & THỐNG KÊ NÂNG CAO ================= */
+.quick-pills .pill-btn.active{
+  background:var(--primary);
+  border-color:var(--primary);
+  color:#ffffff;
+}
+.search-kw-pills{
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+  margin-top:6px;
+}
+.kw-chip{
+  border:1px solid var(--border);
+  background:var(--surface-alt);
+  color:var(--text-sub);
+  border-radius:8px;
+  padding:4px 9px;
+  font-size:12px;
+  font-weight:700;
+  min-height:28px;
+  transition:all .14s;
+}
+.kw-chip:active{transform:scale(0.97)}
+.kw-chip.active{
+  background:var(--primary-soft);
+  border-color:var(--primary);
+  color:var(--primary);
+}
+.search-btn-row{
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+}
+.search-btn-row .btn.primary{flex:1}
+
+.srch-kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:12px;
+}
+@media(min-width:720px){
+  .srch-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.srch-kpi{
+  background:var(--surface-alt);
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:10px 11px;
+  min-width:0;
+}
+.srch-kpi-lbl{
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.03em;
+}
+.srch-kpi-val{
+  font-size:17px;
+  font-weight:800;
+  color:var(--text);
+  margin-top:2px;
+  line-height:1.25;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.srch-kpi-val.sm{font-size:14.5px}
+.srch-kpi-val.ok{color:var(--ok)}
+.srch-kpi-val.warn{color:var(--danger)}
+.srch-kpi-val.info{color:var(--info)}
+.srch-kpi-sub{
+  font-size:11.5px;
+  color:var(--muted);
+  margin-top:2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.srch-act-title{
+  font-size:12px;
+  font-weight:800;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  margin:4px 0 7px;
+}
+.srch-act-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  margin-bottom:12px;
+}
+@media(max-width:460px){
+  .srch-act-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.act-stat-btn{
+  border:1.5px solid var(--border);
+  background:var(--surface);
+  border-radius:10px;
+  padding:7px 9px;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  min-width:0;
+  transition:border-color .14s, background .14s, transform .1s;
+}
+.act-stat-btn:active{transform:scale(0.98)}
+.act-stat-btn.is-zero{opacity:0.55}
+.act-stat-btn.active{
+  border-color:var(--primary);
+  background:var(--primary-soft);
+  box-shadow:0 0 0 2px rgba(234,88,12,0.14);
+}
+.act-stat-left{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+.act-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+.act-dot.run{background:var(--ok)}
+.act-dot.stop{background:#64748b}
+.act-dot.wash{background:#0ea5e9}
+.act-dot.dose{background:#8b5cf6}
+.act-dot.sw{background:#f59e0b}
+.act-dot.fault{background:var(--danger)}
+.act-stat-lbl{
+  font-size:12px;
+  font-weight:700;
+  color:var(--text-sub);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.act-stat-cnt{
+  font-size:14px;
+  font-weight:800;
+  color:var(--text);
+  flex-shrink:0;
+}
+
+.srch-chart-bar{
+  margin-bottom:10px;
+}
+.srch-chart-wrap{
+  background:var(--surface-alt);
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:11px 12px;
+}
+.hbar-list{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.hbar-row{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  padding:5px 7px;
+  border-radius:8px;
+  border:1px solid transparent;
+  background:transparent;
+  width:100%;
+  text-align:left;
+  transition:background .14s, border-color .14s;
+}
+.hbar-row:hover{background:var(--surface)}
+.hbar-row.active{
+  background:var(--primary-soft);
+  border-color:var(--primary);
+}
+.hbar-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--text);
+}
+.hbar-name{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  min-width:0;
+}
+.hbar-meta{
+  flex-shrink:0;
+  font-size:12px;
+  font-weight:800;
+  color:var(--text-sub);
+}
+.hbar-pct{
+  font-weight:600;
+  color:var(--muted);
+  margin-left:3px;
+}
+.hbar-track{
+  width:100%;
+  height:7px;
+  border-radius:999px;
+  background:var(--border);
+  overflow:hidden;
+}
+.hbar-fill{
+  height:100%;
+  border-radius:999px;
+  background:var(--primary);
+  transition:width .25s ease;
+}
+.hbar-fill.c-info{background:var(--info)}
+.hbar-fill.c-ok{background:var(--ok)}
+.hbar-fill.c-warn{background:#f59e0b}
+.hbar-fill.c-danger{background:var(--danger)}
+.hbar-fill.c-purple{background:#8b5cf6}
+.hbar-fill.c-slate{background:#64748b}
+
+.srch-split-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+@media(max-width:600px){
+  .srch-split-grid{grid-template-columns:1fr}
+}
+.srch-sub-head{
+  font-size:11.5px;
+  font-weight:800;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+
+.vbar-scroll{
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:4px;
+}
+.vbar-chart{
+  display:flex;
+  align-items:flex-end;
+  gap:6px;
+  min-height:132px;
+  padding:16px 4px 2px;
+}
+.vbar-col{
+  flex:1 0 34px;
+  max-width:52px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  border:1px solid transparent;
+  background:transparent;
+  padding:4px 2px;
+  border-radius:8px;
+  transition:background .14s, border-color .14s;
+}
+.vbar-col:hover{background:var(--surface)}
+.vbar-col.active{
+  background:var(--primary-soft);
+  border-color:var(--primary);
+}
+.vbar-cnt{
+  font-size:11px;
+  font-weight:800;
+  color:var(--text-sub);
+  line-height:1;
+}
+.vbar-stem{
+  width:18px;
+  border-radius:5px 5px 2px 2px;
+  background:var(--info);
+  min-height:4px;
+  transition:height .25s ease;
+}
+.vbar-col.is-peak .vbar-stem{background:var(--primary)}
+.vbar-col.active .vbar-stem{background:var(--primary)}
+.vbar-lbl{
+  font-size:10.5px;
+  font-weight:700;
+  color:var(--muted);
+  white-space:nowrap;
+}
+
+.srch-drill-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  background:var(--primary-soft);
+  border:1px solid var(--primary-border);
+  color:var(--primary);
+  border-radius:10px;
+  padding:7px 11px;
+  margin-bottom:10px;
+  font-size:13px;
+  font-weight:700;
+}
+mark.hl{
+  background:#fde047;
+  color:#0f172a;
+  padding:0 2px;
+  border-radius:4px;
+  font-weight:800;
+}
+[data-theme="dark"] mark.hl{
+  background:rgba(250,204,21,0.32);
+  color:#fef08a;
+}
 </style>
 <script>try{if(localStorage.getItem("qt_shift_theme_v1")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
 </head>
@@ -1541,21 +1865,33 @@ input:not([type="checkbox"]), select, textarea,
     </div>
   </section>
 
-  <!-- TRANG TRA CỨU DỮ LIỆU (CHỈ ADMIN) -->
+  <!-- TRANG TRA CỨU DỮ LIỆU & THỐNG KÊ (CHỈ ADMIN) -->
   <section data-page="search" class="hidden">
     <div class="card">
       <div class="card-head">
-        <h2 class="card-title">Tra cứu dữ liệu</h2>
+        <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Tra cứu &amp; Thống kê dữ liệu</span></h2>
         <button class="btn sm" type="button" id="btnCloseSearch">Quay lại</button>
       </div>
       <div class="metric" style="margin-top:0">
-        <label class="field">Từ khóa (không cần dấu: nội dung, thiết bị, kíp...)</label>
-        <input id="searchKeyword" type="text" placeholder="Ví dụ: CWP, cao rac, quay rac, cham shock...">
+        <label class="field">Từ khóa (không cần dấu: thiết bị, thao tác, sự cố...)</label>
+        <input id="searchKeyword" type="text" placeholder="Ví dụ: CWP, rua luoi, cao rac, quay rac, cham shock...">
+        <div class="search-kw-pills" id="searchQuickKw">
+          <button type="button" class="kw-chip" data-kw="cham shock">Châm shock</button>
+          <button type="button" class="kw-chip" data-kw="luoi quay">Lưới quay</button>
+          <button type="button" class="kw-chip" data-kw="rua">Rửa lưới/lọc</button>
+          <button type="button" class="kw-chip" data-kw="cao rac">Cào rác</button>
+          <button type="button" class="kw-chip" data-kw="CWP">CWP</button>
+          <button type="button" class="kw-chip" data-kw="bom hoi">Bơm hồi</button>
+          <button type="button" class="kw-chip" data-kw="ve sinh">Vệ sinh</button>
+        </div>
       </div>
       <div class="quick-pills" id="searchQuickDates">
+        <button type="button" class="pill-btn" data-qdays="0">Hôm nay</button>
         <button type="button" class="pill-btn" data-qdays="7">7 ngày</button>
         <button type="button" class="pill-btn" data-qdays="30">30 ngày</button>
         <button type="button" class="pill-btn" data-qdays="month">Tháng này</button>
+        <button type="button" class="pill-btn" data-qdays="prevMonth">Tháng trước</button>
+        <button type="button" class="pill-btn" data-qdays="all">Tất cả</button>
       </div>
       <div class="grid2-row metric">
         <div><label class="field">Từ ngày</label><input id="searchFrom" type="date"></div>
@@ -1580,17 +1916,48 @@ input:not([type="checkbox"]), select, textarea,
         <div><label class="field">Hệ thống</label><select id="searchArea"></select></div>
         <div><label class="field">Phân loại</label><select id="searchType"></select></div>
       </div>
-      <button class="btn primary" type="button" id="btnRunSearch" style="width:100%;margin-top:10px">Tra cứu dữ liệu</button>
+      <div class="search-btn-row">
+        <button class="btn primary" type="button" id="btnRunSearch">Tra cứu dữ liệu</button>
+        <button class="btn" type="button" id="btnResetSearch">Đặt lại</button>
+      </div>
       <div id="searchStatus" class="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card hidden" id="searchStatsCard">
+      <div class="card-head">
+        <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Thống kê &amp; Phân tích</span></h2>
+        <span style="display:flex;gap:6px">
+          <button class="btn sm success" type="button" id="btnCopySearchStats">Copy thống kê</button>
+          <button class="btn sm" type="button" id="btnToggleSearchStats">Thu gọn</button>
+        </span>
+      </div>
+      <div id="searchStatsBody">
+        <div class="srch-kpi-grid" id="searchKpiGrid"></div>
+        <div class="srch-act-title">Đếm nhanh theo hành động (chạm để lọc danh sách)</div>
+        <div class="srch-act-grid" id="searchActGrid"></div>
+        <div class="seg-bar scroll-bar srch-chart-bar" id="searchChartTabs">
+          <button class="seg-btn active" type="button" data-schart="area">Hệ thống</button>
+          <button class="seg-btn" type="button" data-schart="type">Phân loại</button>
+          <button class="seg-btn" type="button" data-schart="shift">Kíp &amp; Ca</button>
+          <button class="seg-btn" type="button" data-schart="day">Theo ngày</button>
+          <button class="seg-btn" type="button" data-schart="month">Theo tháng</button>
+        </div>
+        <div class="srch-chart-wrap" id="searchChartWrap"></div>
+      </div>
     </div>
 
     <div class="card hidden" id="searchResultCard">
       <div class="card-head">
         <h2 class="card-title" id="searchResultTitle">Kết quả tra cứu</h2>
-        <span style="display:flex;gap:6px">
+        <span style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sm" type="button" id="btnSortSearch" title="Đổi thứ tự thời gian">↓ Mới nhất</button>
           <button class="btn sm success" type="button" id="btnCopySearch">Sao chép</button>
           <button class="btn sm info" type="button" id="btnCsvSearch">Xuất Excel</button>
         </span>
+      </div>
+      <div id="searchDrillBar" class="srch-drill-bar hidden">
+        <span id="searchDrillText"></span>
+        <button class="btn sm" type="button" id="btnClearDrill" style="min-height:30px;padding:3px 9px">✕ Bỏ lọc</button>
       </div>
       <div id="searchResultList" class="admin-list"></div>
     </div>
@@ -1757,7 +2124,7 @@ input:not([type="checkbox"]), select, textarea,
           <h2 class="card-title">Thống kê tháng</h2>
           <span style="display:flex;gap:6px">
             <button class="btn sm success" type="button" id="btnCopySwapStats">Copy</button>
-            <button class="btn sm info" type="button" id="btnCsvSwapStats">CSV</button>
+            <button class="btn sm info" type="button" id="btnCsvSwapStats">Excel</button>
           </span>
         </div>
         <div class="grid3">
@@ -4863,7 +5230,342 @@ async function startup(){
   }
 }
 
-/* ====== TRA CỨU DỮ LIỆU (CHỈ ADMIN) ====== */
+/* ====== TRA CỨU DỮ LIỆU & THỐNG KÊ (CHỈ ADMIN) ====== */
+let searchChartMode = "area";
+let searchDrill = null; // { kind: "act"|"area"|"type"|"kip"|"ca"|"day"|"month", value: string, label: string }
+let searchSortAsc = false;
+let searchStatsCache = null;
+
+const SEARCH_ACTIONS = [
+  { key: "run",   label: "Chạy / Khởi động", dot: "run",   re: /(?:^|[\s,.;:()\-/])(chay|khoi dong|bat|dong dien|dua vao)(?=$|[\s,.;:()\-/])/ },
+  { key: "stop",  label: "Dừng / Ngừng",     dot: "stop",  re: /(?:^|[\s,.;:()\-/])(dung|ngung|tat|cat dien|co lap)(?=$|[\s,.;:()\-/])/ },
+  { key: "wash",  label: "Rửa / Vệ sinh",    dot: "wash",  re: /(?:^|[\s,.;:()\-/])(rua|ve sinh|xa can|thong loc|bom rua|xa day|xit rua)(?=$|[\s,.;:()\-/])/ },
+  { key: "dose",  label: "Châm Clo / Axit",  dot: "dose",  re: /cham|shock|axit|hcl|naoh|dinh luong|nhap.*binh/ },
+  { key: "sw",    label: "Chuyển / Đóng mở", dot: "sw",    re: /(?:^|[\s,.;:()\-/])(chuyen|doi|mo|dong)(?=$|[\s,.;:()\-/])/ },
+  { key: "fault", label: "Sửa chữa / Sự cố", dot: "fault", re: /sua chua|(?:^|[\s,.;:()\-/])(sua|su co|loi|hong|ket|trip|xi)(?=$|[\s,.;:()\-/])|ro ri|qua tai|khac phuc|khiem khuyet/ }
+];
+
+function getItemActionKeys(it){
+  const s = stripVn(it.text || "");
+  const t = stripVn(it.type || "");
+  const out = [];
+  SEARCH_ACTIONS.forEach(a => {
+    if(a.key === "fault"){
+      if(/sua chua|su co/.test(t) || a.re.test(s)) out.push("fault");
+    } else if(a.re.test(s)){
+      out.push(a.key);
+    }
+  });
+  return out;
+}
+
+function normKipShort(k){
+  const m = String(k || "").toUpperCase().match(/[A-E]/);
+  return m ? ("Kíp " + m[0]) : "Khác";
+}
+function normCaShort(c){
+  const s = stripVn(c || "");
+  if(s.includes("sang")) return "Ca Sáng";
+  if(s.includes("chieu")) return "Ca Chiều";
+  if(s.includes("khuya")) return "Ca Khuya";
+  return "Khác";
+}
+
+function computeSearchStats(items){
+  const total = items.length;
+  const byArea = {}, byType = {}, byKip = {}, byCa = {}, byDay = {}, byMonth = {};
+  const actCounts = { run: 0, stop: 0, wash: 0, dose: 0, sw: 0, fault: 0 };
+  let opsCount = 0, faultCount = 0;
+
+  items.forEach(it => {
+    const area = it.area || "Khác";
+    const type = it.type || "Khác";
+    const kip = normKipShort(it.kip);
+    const ca = normCaShort(it.ca);
+    const day = it.ngay || "";
+    const month = day ? day.slice(0, 7) : "";
+
+    byArea[area] = (byArea[area] || 0) + 1;
+    byType[type] = (byType[type] || 0) + 1;
+    byKip[kip] = (byKip[kip] || 0) + 1;
+    byCa[ca] = (byCa[ca] || 0) + 1;
+    if(day) byDay[day] = (byDay[day] || 0) + 1;
+    if(month){
+      const mb = (byMonth[month] ||= { total: 0, ops: 0, fault: 0, wash: 0 });
+      mb.total++;
+      if(isOpsTypeName(type)) mb.ops++;
+      if(/sua chua|su co/.test(stripVn(type))) mb.fault++;
+    }
+
+    if(isOpsTypeName(type)) opsCount++;
+    if(/sua chua|su co/.test(stripVn(type))) faultCount++;
+
+    const acts = getItemActionKeys(it);
+    acts.forEach(k => { actCounts[k] = (actCounts[k] || 0) + 1; });
+    if(month && acts.includes("wash")) byMonth[month].wash++;
+  });
+
+  const sortDesc = obj => Object.entries(obj).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "vi"));
+  const areas = sortDesc(byArea);
+  const types = sortDesc(byType);
+  const kips = ["Kíp A","Kíp B","Kíp C","Kíp D","Kíp E"].map(k => [k, byKip[k] || 0]);
+  if(byKip["Khác"]) kips.push(["Khác", byKip["Khác"]]);
+  const cas = ["Ca Sáng","Ca Chiều","Ca Khuya"].map(c => [c, byCa[c] || 0]);
+  if(byCa["Khác"]) cas.push(["Khác", byCa["Khác"]]);
+  const days = Object.entries(byDay).sort((a, b) => a[0].localeCompare(b[0]));
+  const months = Object.entries(byMonth).sort((a, b) => b[0].localeCompare(a[0]));
+
+  const activeDays = days.length;
+  const avgPerDay = activeDays ? (total / activeDays).toFixed(1) : "0";
+  const latest = items.length ? items[0] : null;
+  const topArea = areas.length ? areas[0] : null;
+  const peakDay = days.reduce((best, cur) => (!best || cur[1] > best[1] ? cur : best), null);
+
+  return {
+    total, activeDays, avgPerDay, opsCount, faultCount,
+    actCounts, areas, types, kips, cas, days, months, latest, topArea, peakDay
+  };
+}
+
+function getFilteredSearchItems(){
+  let arr = adminSearchResults.slice();
+  if(searchDrill){
+    const { kind, value } = searchDrill;
+    arr = arr.filter(it => {
+      if(kind === "act") return getItemActionKeys(it).includes(value);
+      if(kind === "area") return (it.area || "Khác") === value;
+      if(kind === "type") return (it.type || "Khác") === value;
+      if(kind === "kip") return normKipShort(it.kip) === value;
+      if(kind === "ca") return normCaShort(it.ca) === value;
+      if(kind === "day") return (it.ngay || "") === value;
+      if(kind === "month") return String(it.ngay || "").startsWith(value);
+      return true;
+    });
+  }
+  if(searchSortAsc) arr.reverse();
+  return arr;
+}
+
+function barColorForType(typeName){
+  const s = stripVn(typeName || "");
+  if(/sua chua|su co/.test(s)) return "c-danger";
+  if(/bao duong|bao tri|ve sinh/.test(s)) return "c-warn";
+  if(/kiem tra|thi nghiem|thu nghiem/.test(s)) return "c-ok";
+  if(/van hanh|thao tac/.test(s)) return "c-info";
+  return "";
+}
+
+function renderSearchChart(){
+  const wrap = $("#searchChartWrap");
+  const st = searchStatsCache;
+  if(!wrap || !st || !st.total) return;
+
+  $$("#searchChartTabs [data-schart]").forEach(b => b.classList.toggle("active", b.dataset.schart === searchChartMode));
+
+  const pct = n => st.total ? Math.round((n * 100) / st.total) : 0;
+  const isAct = (kind, val) => !!(searchDrill && searchDrill.kind === kind && searchDrill.value === val);
+
+  if(searchChartMode === "area"){
+    const maxV = Math.max(1, ...st.areas.map(x => x[1]));
+    wrap.innerHTML = `<div class="hbar-list">${st.areas.map(([name, cnt]) => {
+      const w = Math.max(4, Math.round((cnt * 100) / maxV));
+      return `<button type="button" class="hbar-row${isAct("area", name) ? " active" : ""}" data-drill-kind="area" data-drill-val="${escapeAttr(name)}" data-drill-lbl="Hệ thống: ${escapeAttr(name)}">
+        <div class="hbar-top"><span class="hbar-name">${escapeHtml(name)}</span><span class="hbar-meta">${cnt} lượt<span class="hbar-pct">(${pct(cnt)}%)</span></span></div>
+        <div class="hbar-track"><div class="hbar-fill" style="width:${w}%"></div></div>
+      </button>`;
+    }).join("")}</div>`;
+    return;
+  }
+
+  if(searchChartMode === "type"){
+    const maxV = Math.max(1, ...st.types.map(x => x[1]));
+    wrap.innerHTML = `<div class="hbar-list">${st.types.map(([name, cnt]) => {
+      const w = Math.max(4, Math.round((cnt * 100) / maxV));
+      const cls = barColorForType(name);
+      return `<button type="button" class="hbar-row${isAct("type", name) ? " active" : ""}" data-drill-kind="type" data-drill-val="${escapeAttr(name)}" data-drill-lbl="Phân loại: ${escapeAttr(name)}">
+        <div class="hbar-top"><span class="hbar-name">${escapeHtml(name)}</span><span class="hbar-meta">${cnt} lượt<span class="hbar-pct">(${pct(cnt)}%)</span></span></div>
+        <div class="hbar-track"><div class="hbar-fill ${cls}" style="width:${w}%"></div></div>
+      </button>`;
+    }).join("")}</div>`;
+    return;
+  }
+
+  if(searchChartMode === "shift"){
+    const maxK = Math.max(1, ...st.kips.map(x => x[1]));
+    const maxC = Math.max(1, ...st.cas.map(x => x[1]));
+    const kipHtml = st.kips.map(([name, cnt]) => {
+      const w = cnt ? Math.max(4, Math.round((cnt * 100) / maxK)) : 0;
+      return `<button type="button" class="hbar-row${isAct("kip", name) ? " active" : ""}" data-drill-kind="kip" data-drill-val="${escapeAttr(name)}" data-drill-lbl="${escapeAttr(name)}">
+        <div class="hbar-top"><span class="hbar-name">${escapeHtml(name)}</span><span class="hbar-meta">${cnt}<span class="hbar-pct">(${pct(cnt)}%)</span></span></div>
+        <div class="hbar-track"><div class="hbar-fill c-info" style="width:${w}%"></div></div>
+      </button>`;
+    }).join("");
+    const caColors = { "Ca Sáng": "c-ok", "Ca Chiều": "c-warn", "Ca Khuya": "c-purple" };
+    const caHtml = st.cas.map(([name, cnt]) => {
+      const w = cnt ? Math.max(4, Math.round((cnt * 100) / maxC)) : 0;
+      return `<button type="button" class="hbar-row${isAct("ca", name) ? " active" : ""}" data-drill-kind="ca" data-drill-val="${escapeAttr(name)}" data-drill-lbl="${escapeAttr(name)}">
+        <div class="hbar-top"><span class="hbar-name">${escapeHtml(name)}</span><span class="hbar-meta">${cnt}<span class="hbar-pct">(${pct(cnt)}%)</span></span></div>
+        <div class="hbar-track"><div class="hbar-fill ${caColors[name] || "c-slate"}" style="width:${w}%"></div></div>
+      </button>`;
+    }).join("");
+    wrap.innerHTML = `<div class="srch-split-grid">
+      <div><div class="srch-sub-head">Theo kíp trực</div><div class="hbar-list">${kipHtml}</div></div>
+      <div><div class="srch-sub-head">Theo ca trực</div><div class="hbar-list">${caHtml}</div></div>
+    </div>`;
+    return;
+  }
+
+  if(searchChartMode === "day"){
+    const shownDays = st.days.slice(-31);
+    const maxD = Math.max(1, ...shownDays.map(x => x[1]));
+    const peakVal = Math.max(...shownDays.map(x => x[1]));
+    const note = st.days.length > shownDays.length ? `<div class="srch-sub-head">31 ngày gần nhất (cao điểm: ${vnDate(st.peakDay[0])} · ${st.peakDay[1]} lượt)</div>` : (st.peakDay ? `<div class="srch-sub-head">Cao điểm: ${vnDate(st.peakDay[0])} (${st.peakDay[1]} lượt) · Chạm cột để lọc</div>` : "");
+    wrap.innerHTML = `${note}<div class="vbar-scroll"><div class="vbar-chart">${shownDays.map(([iso, cnt]) => {
+      const hPx = Math.max(6, Math.round((cnt * 84) / maxD));
+      const shortD = vnDate(iso).slice(0, 5);
+      const cls = `${cnt === peakVal ? " is-peak" : ""}${isAct("day", iso) ? " active" : ""}`;
+      return `<button type="button" class="vbar-col${cls}" data-drill-kind="day" data-drill-val="${escapeAttr(iso)}" data-drill-lbl="Ngày ${escapeAttr(vnDate(iso))}" title="${escapeAttr(vnDate(iso))}: ${cnt} lượt">
+        <span class="vbar-cnt">${cnt}</span>
+        <span class="vbar-stem" style="height:${hPx}px"></span>
+        <span class="vbar-lbl">${escapeHtml(shortD)}</span>
+      </button>`;
+    }).join("")}</div></div>`;
+    return;
+  }
+
+  if(searchChartMode === "month"){
+    const maxM = Math.max(1, ...st.months.map(x => x[1].total));
+    wrap.innerHTML = `<div class="hbar-list">${st.months.map(([ym, info]) => {
+      const w = Math.max(4, Math.round((info.total * 100) / maxM));
+      const lbl = "Tháng " + ym.split("-").reverse().join("/");
+      const subParts = [`VH: ${info.ops}`];
+      if(info.wash) subParts.push(`Rửa/VS: ${info.wash}`);
+      if(info.fault) subParts.push(`SC: ${info.fault}`);
+      return `<button type="button" class="hbar-row${isAct("month", ym) ? " active" : ""}" data-drill-kind="month" data-drill-val="${escapeAttr(ym)}" data-drill-lbl="${escapeAttr(lbl)}">
+        <div class="hbar-top"><span class="hbar-name">${escapeHtml(lbl)} <span class="hbar-pct">(${subParts.join(" · ")})</span></span><span class="hbar-meta">${info.total} lượt<span class="hbar-pct">(${pct(info.total)}%)</span></span></div>
+        <div class="hbar-track"><div class="hbar-fill c-purple" style="width:${w}%"></div></div>
+      </button>`;
+    }).join("")}</div>`;
+  }
+}
+
+function renderSearchStats(){
+  const card = $("#searchStatsCard");
+  if(!adminSearchResults.length){
+    card.classList.add("hidden");
+    searchStatsCache = null;
+    return;
+  }
+  const st = computeSearchStats(adminSearchResults);
+  searchStatsCache = st;
+  card.classList.remove("hidden");
+
+  const opsPct = st.total ? Math.round((st.opsCount * 100) / st.total) : 0;
+  const faultPct = st.total ? Math.round((st.faultCount * 100) / st.total) : 0;
+  const topAreaName = st.topArea ? st.topArea[0] : "--";
+  const topAreaSub = st.topArea ? `${st.topArea[1]} lượt (${Math.round((st.topArea[1] * 100) / st.total)}%)` : "";
+  const latestVal = st.latest ? `${vnDate(st.latest.ngay).slice(0, 5)}${st.latest.gio ? " · " + st.latest.gio : ""}` : "--";
+  const latestSub = st.latest ? [st.latest.kip, normCaShort(st.latest.ca)].filter(Boolean).join(" · ") : "";
+
+  $("#searchKpiGrid").innerHTML = `
+    <div class="srch-kpi">
+      <div class="srch-kpi-lbl">Tổng lượt</div>
+      <div class="srch-kpi-val info">${st.total}</div>
+      <div class="srch-kpi-sub">${st.activeDays} ngày · ~${st.avgPerDay}/ngày</div>
+    </div>
+    <div class="srch-kpi">
+      <div class="srch-kpi-lbl">Vận hành / Sự cố</div>
+      <div class="srch-kpi-val${st.faultCount > 0 ? " warn" : " ok"}">${st.opsCount} / ${st.faultCount}</div>
+      <div class="srch-kpi-sub">VH ${opsPct}% · SC ${faultPct}%</div>
+    </div>
+    <div class="srch-kpi">
+      <div class="srch-kpi-lbl">Hệ thống nhiều nhất</div>
+      <div class="srch-kpi-val sm" title="${escapeAttr(topAreaName)}">${escapeHtml(topAreaName)}</div>
+      <div class="srch-kpi-sub">${escapeHtml(topAreaSub)}</div>
+    </div>
+    <div class="srch-kpi">
+      <div class="srch-kpi-lbl">Gần nhất</div>
+      <div class="srch-kpi-val sm">${escapeHtml(latestVal)}</div>
+      <div class="srch-kpi-sub">${escapeHtml(latestSub)}</div>
+    </div>`;
+
+  $("#searchActGrid").innerHTML = SEARCH_ACTIONS.map(a => {
+    const cnt = st.actCounts[a.key] || 0;
+    const active = searchDrill && searchDrill.kind === "act" && searchDrill.value === a.key;
+    return `<button type="button" class="act-stat-btn${cnt === 0 ? " is-zero" : ""}${active ? " active" : ""}" data-drill-kind="act" data-drill-val="${a.key}" data-drill-lbl="Hành động: ${escapeAttr(a.label)}">
+      <span class="act-stat-left"><span class="act-dot ${a.dot}"></span><span class="act-stat-lbl">${escapeHtml(a.label)}</span></span>
+      <span class="act-stat-cnt">${cnt}</span>
+    </button>`;
+  }).join("");
+
+  renderSearchChart();
+}
+
+function highlightSearchText(text, kwRaw){
+  const str = String(text || "");
+  const tokens = stripVn(kwRaw || "").split(/\s+/).filter(Boolean);
+  if(!tokens.length) return escapeHtml(str);
+
+  const chars = [...str];
+  let flat = "";
+  const idxMap = [];
+  chars.forEach((ch, ci) => {
+    const normCh = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase();
+    for(let k = 0; k < normCh.length; k++){
+      flat += normCh[k];
+      idxMap.push(ci);
+    }
+  });
+
+  const mark = new Uint8Array(chars.length);
+  tokens.forEach(tk => {
+    let pos = 0;
+    while((pos = flat.indexOf(tk, pos)) !== -1){
+      const startOrig = idxMap[pos];
+      const endOrig = idxMap[pos + tk.length - 1];
+      for(let i = startOrig; i <= endOrig; i++) mark[i] = 1;
+      pos += tk.length;
+    }
+  });
+
+  let out = "", inMark = false;
+  for(let i = 0; i < chars.length; i++){
+    if(mark[i] && !inMark){ out += '<mark class="hl">'; inMark = true; }
+    else if(!mark[i] && inMark){ out += '</mark>'; inMark = false; }
+    out += escapeHtml(chars[i]);
+  }
+  if(inMark) out += '</mark>';
+  return out;
+}
+
+function buildSearchSummaryText(){
+  const st = searchStatsCache;
+  if(!st || !st.total) return "";
+  const kw = $("#searchKeyword").value.trim();
+  const f = $("#searchFrom").value, t = $("#searchTo").value;
+  const rangeStr = (f || t) ? `${f ? vnDate(f) : "đầu"} → ${t ? vnDate(t) : "nay"}` : "Toàn bộ thời gian";
+  const lines = [
+    `THỐNG KÊ TRA CỨU DỮ LIỆU (${rangeStr})`,
+    ...(kw ? [`Từ khóa: "${kw}"`] : []),
+    `- Tổng lượt: ${st.total} (${st.activeDays} ngày · trung bình ${st.avgPerDay} lượt/ngày)`,
+    `- Vận hành: ${st.opsCount} (${Math.round(st.opsCount * 100 / st.total)}%) | Sửa chữa/Sự cố: ${st.faultCount} (${Math.round(st.faultCount * 100 / st.total)}%)`,
+    `- Hành động: Chạy ${st.actCounts.run} · Dừng ${st.actCounts.stop} · Rửa/VS ${st.actCounts.wash} · Châm Clo/Axit ${st.actCounts.dose} · Chuyển đổi ${st.actCounts.sw} · Sự cố/SC ${st.actCounts.fault}`
+  ];
+  if(st.areas.length){
+    lines.push("- Theo hệ thống: " + st.areas.map(([n, c]) => `${n} (${c})`).join(", "));
+  }
+  if(st.kips.some(x => x[1] > 0)){
+    lines.push("- Theo kíp: " + st.kips.filter(x => x[1] > 0).map(([n, c]) => `${n} (${c})`).join(", "));
+  }
+  if(st.cas.some(x => x[1] > 0)){
+    lines.push("- Theo ca: " + st.cas.filter(x => x[1] > 0).map(([n, c]) => `${n} (${c})`).join(", "));
+  }
+  if(st.peakDay){
+    lines.push(`- Ngày cao điểm: ${vnDate(st.peakDay[0])} (${st.peakDay[1]} lượt)`);
+  }
+  return lines.join("\n");
+}
+
 function populateSearchFilters(){
   const areaSel = $("#searchArea"), typeSel = $("#searchType");
   if(!areaSel || !typeSel) return;
@@ -4879,24 +5581,64 @@ function populateSearchFilters(){
   if(keepT && [...typeSel.options].some(o => o.value === keepT)) typeSel.value = keepT;
 }
 
-function renderSearchResults(items, totalMatched){
+function renderSearchResults(){
   const card = $("#searchResultCard"), titleEl = $("#searchResultTitle"), listEl = $("#searchResultList");
+  const drillBar = $("#searchDrillBar"), drillText = $("#searchDrillText");
   card.classList.remove("hidden");
-  const shown = items.slice(0, 300);
+
+  const filtered = getFilteredSearchItems();
+  const totalMatched = filtered.length;
+  const shown = filtered.slice(0, 300);
+  const kwRaw = $("#searchKeyword").value.trim();
+
+  if(searchDrill){
+    drillBar.classList.remove("hidden");
+    drillText.textContent = `Đang lọc nhanh: ${searchDrill.label} (${totalMatched}/${adminSearchResults.length} dòng)`;
+  } else {
+    drillBar.classList.add("hidden");
+  }
+
   titleEl.textContent = totalMatched > shown.length
-    ? `Hiển thị ${shown.length}/${totalMatched} dòng gần nhất (Sao chép lấy đủ ${totalMatched})`
+    ? `Hiển thị ${shown.length}/${totalMatched} dòng (Sao chép/Excel lấy đủ ${totalMatched})`
     : `Kết quả tra cứu (${totalMatched} dòng)`;
-  if(!shown.length){ listEl.innerHTML = `<div class="entry-empty">Không tìm thấy dữ liệu khớp điều kiện.</div>`; return; }
+
+  if(!shown.length){
+    listEl.innerHTML = `<div class="entry-empty">Không tìm thấy dữ liệu khớp điều kiện.</div>`;
+    return;
+  }
+
   listEl.innerHTML = shown.map(it => {
+    const isOps = isOpsTypeName(it.type);
+    const isFault = /sua chua|su co/.test(stripVn(it.type || ""));
+    const grp = isFault ? "defect" : (isOps ? "ops" : "job");
     const headTag = [vnDate(it.ngay), it.gio, it.kip].filter(Boolean).join(" · ");
-    const meta = [it.ca, it.area, it.type].filter(Boolean).join(" · ");
-    return `<div class="admin-row">
-      <div class="admin-row-body">
-        <div class="admin-row-title"><span class="badge-kip">${escapeHtml(headTag)}</span>${escapeHtml(it.text)}</div>
-        <div class="admin-row-sub">${escapeHtml(meta)}</div>
+    const acts = getItemActionKeys(it);
+    const washChip = acts.includes("wash") ? `<span class="tag-chip tag-ops">Rửa/VS</span>` : "";
+    return `<div class="entry-card grp-${grp}">
+      <div class="entry-body">
+        <div class="entry-top"><span class="entry-time">${escapeHtml(headTag)}</span><span>${highlightSearchText(it.text, kwRaw)}</span></div>
+        <div class="entry-tags">
+          ${it.ca ? `<span class="tag-chip tag-area">${escapeHtml(normCaShort(it.ca))}</span>` : ""}
+          ${it.area ? `<span class="tag-chip tag-area">${escapeHtml(it.area)}</span>` : ""}
+          ${it.type ? `<span class="tag-chip ${tagClassForType(grp, it.type)}">${escapeHtml(it.type)}</span>` : ""}
+          ${washChip}
+        </div>
       </div>
     </div>`;
   }).join("");
+}
+
+function toggleSearchDrill(kind, value, label){
+  if(searchDrill && searchDrill.kind === kind && searchDrill.value === value){
+    searchDrill = null;
+  } else {
+    searchDrill = { kind, value, label };
+  }
+  renderSearchStats();
+  renderSearchResults();
+  if(searchDrill){
+    $("#searchResultCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 }
 
 async function runSearch(){
@@ -4915,7 +5657,9 @@ async function runSearch(){
       type: $("#searchType").value
     });
     adminSearchResults = Array.isArray(r.items) ? r.items : [];
-    renderSearchResults(adminSearchResults, Number(r.totalMatched || adminSearchResults.length));
+    searchDrill = null;
+    renderSearchStats();
+    renderSearchResults();
     const okMsg = adminSearchResults.length ? `Tìm thấy ${r.totalMatched} dòng khớp.` : "Không có dữ liệu khớp điều kiện.";
     st.textContent = okMsg;
     showToast(adminSearchResults.length ? "✓ " + okMsg : okMsg);
@@ -4930,19 +5674,93 @@ async function runSearch(){
 
 $("#btnRunSearch").addEventListener("click", runSearch);
 $("#searchKeyword").addEventListener("keydown", (e) => { if(e.key === "Enter"){ e.preventDefault(); runSearch(); } });
+$("#searchKeyword").addEventListener("input", () => {
+  const cur = stripVn($("#searchKeyword").value);
+  $$("#searchQuickKw [data-kw]").forEach(b => b.classList.toggle("active", cur === stripVn(b.dataset.kw)));
+});
+
+$("#searchQuickKw").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-kw]");
+  if(!btn) return;
+  const kw = btn.dataset.kw;
+  const inp = $("#searchKeyword");
+  const same = stripVn(inp.value) === stripVn(kw);
+  inp.value = same ? "" : kw;
+  $$("#searchQuickKw [data-kw]").forEach(b => b.classList.toggle("active", !same && b === btn));
+  runSearch();
+});
+
+$("#btnResetSearch").addEventListener("click", () => {
+  const today = todayISO();
+  $("#searchKeyword").value = "";
+  $("#searchFrom").value = addDaysISO(today, -30);
+  $("#searchTo").value = today;
+  $("#searchKip").value = "";
+  $("#searchCa").value = "";
+  $("#searchArea").value = "";
+  $("#searchType").value = "";
+  $$("#searchQuickKw [data-kw]").forEach(b => b.classList.remove("active"));
+  $$("#searchQuickDates [data-qdays]").forEach(b => b.classList.toggle("active", b.dataset.qdays === "30"));
+  searchDrill = null;
+  $("#searchStatus").textContent = "";
+  $("#searchStatus").classList.remove("err");
+  $("#searchKeyword").focus();
+});
+
+$("#searchChartTabs").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-schart]");
+  if(!btn) return;
+  searchChartMode = btn.dataset.schart;
+  renderSearchChart();
+});
+
+$("#searchStatsBody").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-drill-kind]");
+  if(!btn) return;
+  toggleSearchDrill(btn.dataset.drillKind, btn.dataset.drillVal, btn.dataset.drillLbl || btn.dataset.drillVal);
+});
+
+$("#btnClearDrill").addEventListener("click", () => {
+  searchDrill = null;
+  renderSearchStats();
+  renderSearchResults();
+});
+
+$("#btnToggleSearchStats").addEventListener("click", () => {
+  const body = $("#searchStatsBody"), btn = $("#btnToggleSearchStats");
+  const hid = body.classList.toggle("hidden");
+  btn.textContent = hid ? "Mở rộng" : "Thu gọn";
+});
+
+$("#btnCopySearchStats").addEventListener("click", async () => {
+  const text = buildSearchSummaryText();
+  if(!text) return;
+  let ok = false;
+  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); ok = true; } }catch(e){}
+  showToast(ok ? "✓ Đã sao chép bảng thống kê tra cứu" : "Trình duyệt chặn tự sao chép", !ok);
+});
+
+$("#btnSortSearch").addEventListener("click", () => {
+  searchSortAsc = !searchSortAsc;
+  $("#btnSortSearch").textContent = searchSortAsc ? "↑ Cũ nhất" : "↓ Mới nhất";
+  renderSearchResults();
+});
+
 $("#btnCopySearch").addEventListener("click", async () => {
   const st = $("#searchStatus");
-  if(!adminSearchResults.length) return;
-  const lines = adminSearchResults.map(it => `- ${vnDate(it.ngay)} ${it.gio ? it.gio + " " : ""}[${it.kip || it.ca}${it.area ? " - " + it.area : ""}]: ${it.text}`).join("\n");
+  const list = getFilteredSearchItems();
+  if(!list.length) return;
+  const header = searchDrill ? `KẾT QUẢ LỌC (${searchDrill.label} · ${list.length} dòng):\n` : "";
+  const lines = header + list.map(it => `- ${vnDate(it.ngay)} ${it.gio ? it.gio + " " : ""}[${it.kip || it.ca}${it.area ? " - " + it.area : ""}]: ${it.text}`).join("\n");
   let ok = false;
   try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(lines); ok = true; } }catch(e){}
   st.classList.remove("err");
-  const msg = ok ? `Đã sao chép ${adminSearchResults.length} dòng kết quả.` : "Trình duyệt chặn tự sao chép.";
+  const msg = ok ? `Đã sao chép ${list.length} dòng kết quả.` : "Trình duyệt chặn tự sao chép.";
   st.textContent = msg;
   showToast(msg, !ok);
 });
 
-function downloadCsv(filename, headers, rows){
+function downloadCsv(filename, headers, rows, metaInfo){
   const esc = v => String(v == null ? "" : v)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -4963,7 +5781,19 @@ function downloadCsv(filename, headers, rows){
 
   const colgroup = "<colgroup>" + colWidths.map(w => `<col style="width:${w}px">`).join("") + "</colgroup>";
 
-  const thead = "<thead><tr>" + headers.map(h =>
+  let metaHtml = "";
+  if(metaInfo && (metaInfo.title || (Array.isArray(metaInfo.lines) && metaInfo.lines.length))){
+    const span = headers.length;
+    if(metaInfo.title){
+      metaHtml += `<tr><td colspan="${span}" style="font-size:13pt;font-weight:bold;color:#0f172a;padding:6px 4px;border:none">${esc(metaInfo.title)}</td></tr>`;
+    }
+    (metaInfo.lines || []).forEach(ln => {
+      metaHtml += `<tr><td colspan="${span}" style="font-size:9.5pt;color:#334155;padding:3px 4px;border:none">${esc(ln)}</td></tr>`;
+    });
+    metaHtml += `<tr><td colspan="${span}" style="height:6pt;border:none"></td></tr>`;
+  }
+
+  const thead = "<thead>" + metaHtml + "<tr>" + headers.map(h =>
     `<th style="background:#1e293b;color:#ffffff;font-weight:bold;text-align:center;vertical-align:middle;border:1px solid #94a3b8;padding:8px 6px;height:28pt">${esc(h)}</th>`
   ).join("") + "</tr></thead>";
 
@@ -5012,20 +5842,48 @@ $("#searchQuickDates").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-qdays]");
   if(!btn) return;
   const today = todayISO();
-  $("#searchTo").value = today;
   const v = btn.dataset.qdays;
-  if(v === "month") $("#searchFrom").value = today.slice(0, 8) + "01";
-  else $("#searchFrom").value = addDaysISO(today, -Number(v));
+  $$("#searchQuickDates [data-qdays]").forEach(b => b.classList.toggle("active", b === btn));
+  if(v === "all"){
+    $("#searchFrom").value = "";
+    $("#searchTo").value = "";
+  } else if(v === "0"){
+    $("#searchFrom").value = today;
+    $("#searchTo").value = today;
+  } else if(v === "month"){
+    $("#searchFrom").value = today.slice(0, 8) + "01";
+    $("#searchTo").value = today;
+  } else if(v === "prevMonth"){
+    const [y, m] = today.split("-").map(Number);
+    const firstPrev = new Date(y, m - 2, 1);
+    const lastPrev = new Date(y, m - 1, 0);
+    const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    $("#searchFrom").value = fmt(firstPrev);
+    $("#searchTo").value = fmt(lastPrev);
+  } else {
+    $("#searchFrom").value = addDaysISO(today, -Number(v));
+    $("#searchTo").value = today;
+  }
 });
 
 $("#btnCsvSearch").addEventListener("click", () => {
-  if(!adminSearchResults.length) return;
+  const list = getFilteredSearchItems();
+  if(!list.length) return;
+  const st = computeSearchStats(list);
+  const kw = $("#searchKeyword").value.trim();
+  const f = $("#searchFrom").value, t = $("#searchTo").value;
+  const rangeStr = (f || t) ? `${f ? vnDate(f) : "đầu"} → ${t ? vnDate(t) : "nay"}` : "Toàn bộ thời gian";
+  const metaLines = [
+    `Thời gian: ${rangeStr}` + (kw ? ` | Từ khóa: "${kw}"` : "") + (searchDrill ? ` | Lọc nhanh: ${searchDrill.label}` : ""),
+    `Tổng: ${st.total} lượt (${st.activeDays} ngày) | Vận hành: ${st.opsCount} | Sự cố/Sửa chữa: ${st.faultCount} | Chạy: ${st.actCounts.run} · Dừng: ${st.actCounts.stop} · Rửa/VS: ${st.actCounts.wash} · Châm Clo/Axit: ${st.actCounts.dose}`
+  ];
   downloadCsv(
-    `tra-cuu-${todayISO()}.csv`,
+    `tra-cuu-${todayISO()}.xls`,
     ["Ngày", "Giờ", "Ca", "Kíp", "Hệ thống", "Phân loại", "Nội dung"],
-    adminSearchResults.map(it => [vnDate(it.ngay), it.gio, it.ca, it.kip, it.area, it.type, it.text])
+    list.map(it => [vnDate(it.ngay), it.gio, it.ca, it.kip, it.area, it.type, it.text]),
+    { title: "BÁO CÁO TRA CỨU & THỐNG KÊ VẬN HÀNH TRẠM TUẦN HOÀN - CLO", lines: metaLines }
   );
-  showToast("✓ Đã tải file Excel tra cứu");
+  showToast(`✓ Đã tải file Excel (${list.length} dòng kèm thống kê)`);
 });
 
 $("#btnOpenSearch").addEventListener("click", () => {
@@ -5460,13 +6318,13 @@ $("#btnCopySwapStats").addEventListener("click", async () => {
 
 $("#btnCsvSwapStats").addEventListener("click", () => {
   const { ym, rows } = computeSwapStatsData();
-  if(!rows.length){ showToast("Không có dữ liệu để xuất CSV.", true); return; }
+  if(!rows.length){ showToast("Không có dữ liệu để xuất Excel.", true); return; }
   downloadCsv(
     `thong-ke-ca-${ym}.csv`,
     ["Họ và tên", "Điều ca Sáng", "Điều ca Chiều", "Điều ca Khuya", "Tổng điều ca (+)", "Nghỉ Sáng", "Nghỉ Chiều", "Nghỉ Khuya", "Tổng nghỉ (-)", "Đổi ca (đều công)", "Chênh lệch công"],
     rows.map(r => [r.ten, r.dieuIn[0], r.dieuIn[1], r.dieuIn[2], r.tIn, r.dieuOut[0], r.dieuOut[1], r.dieuOut[2], r.tOut, Math.max(r.doiIn, r.doiOut), r.net])
   );
-  showToast("✓ Đã tải file CSV thống kê tháng");
+  showToast("✓ Đã tải file Excel thống kê tháng");
 });
 
 /* --- Nhân sự & PIN --- */
@@ -5639,7 +6497,7 @@ $("#btnCopyDefects").addEventListener("click", async () => {
 
 $("#btnCsvDefects").addEventListener("click", () => {
   const list = getFilteredAdminDefects();
-  if(!list.length){ showToast("Không có khiếm khuyết để xuất CSV.", true); return; }
+  if(!list.length){ showToast("Không có khiếm khuyết để xuất Excel.", true); return; }
   downloadCsv(
     `khiem-khuyet-${todayISO()}.csv`,
     ["Ngày phát hiện", "Hệ thống", "Nội dung", "Trạng thái", "Ngày xử lý", "Ghi chú"],
