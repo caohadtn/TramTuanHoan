@@ -5746,9 +5746,9 @@ function renderZaloPreview(){
     const isDef = row.group === "defect";
     if(zaloEditingIdx === idx){
       const grpOpts = [
-        ["ops", "Nhóm: Thao tác"],
-        ["job", "Nhóm: Công tác"],
-        ["defect", "Nhóm: Khiếm khuyết"]
+        ["ops", "Thao tác"],
+        ["job", "Công tác"],
+        ["defect", "Khiếm khuyết"]
       ].map(([v, lbl]) => `<option value="${v}"${row.group === v ? " selected" : ""}>${lbl}</option>`).join("");
       const areaChoices = isDef ? DEFECT_SYSTEMS : areas;
       const areaOpts = areaChoices.map(a => `<option value="${escapeAttr(a)}"${a === row.area ? " selected" : ""}>${escapeAttr(a)}</option>`).join("");
