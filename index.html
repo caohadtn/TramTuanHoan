@@ -1785,7 +1785,6 @@ input:not([type="checkbox"]), select, textarea,
       <div class="card">
         <div class="card-head">
           <h2 class="card-title" id="admDefFormTitle">Thêm khiếm khuyết mới</h2>
-          <button class="btn sm" type="button" id="btnReloadAdminDefects"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
         </div>
         <div class="grid2-row">
           <div><label class="field">Ngày phát hiện</label><input id="admDefDate" type="date"></div>
@@ -1826,6 +1825,7 @@ input:not([type="checkbox"]), select, textarea,
           <span style="display:flex;gap:6px">
             <button class="btn sm success" type="button" id="btnCopyDefects">Copy</button>
             <button class="btn sm info" type="button" id="btnCsvDefects">CSV</button>
+            <button class="btn sm" type="button" id="btnReloadAdminDefects"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
           </span>
         </div>
         <div class="grid3">
@@ -2202,11 +2202,7 @@ function syncBusyEl(el){
   el.classList.toggle("is-busy", !isErr && BUSY_TEXT_RE.test(txt));
 }
 function initBusySpinners(){
-  const ids = [
-    "status","histStatus","searchStatus","swapStatus","personStatus",
-    "admDefStatus","zaloStatus","prevShiftHint","defectHint",
-    "handoverHint","serverShift","writerText","peopleHint","loginMsg"
-  ];
+  const ids = ["prevShiftHint", "serverShift", "writerText"];
   const obs = new MutationObserver((muts) => {
     const seen = new Set();
     muts.forEach(m => {
@@ -4039,7 +4035,6 @@ function applyDefects(list){
 
 $("#btnReloadDefects").addEventListener("click", () => runWithBtn($("#btnReloadDefects"), async () => {
   const hint = $("#defectHint");
-  hint.textContent = "Đang tải…";
   try{
     const r = await api("apiDefects", {});
     applyDefects(r.defects);
@@ -4068,7 +4063,6 @@ function applyPrevHandover(ph){
 
 $("#btnLoadHandover").addEventListener("click", () => runWithBtn($("#btnLoadHandover"), async () => {
   const hint = $("#handoverHint");
-  hint.textContent = "Đang tải giao ca của ca trước…";
   try{
     const r = await api("apiPrevHandover", { ngayCa: $("#workDate").value, caIndex: getShiftIndex() });
     if(!r.found){
@@ -4177,10 +4171,11 @@ async function loadPrevShiftFromServer(force = false){
   const key = currentShiftKey();
   if(!force && prevShiftLoadedKey === key) return;
   if(prevShiftLoadingPromise) return prevShiftLoadingPromise;
-  hint.textContent = "Đang tải dữ liệu ca trước…";
+ if(!force) hint.textContent = "Đang tải dữ liệu ca trước…";
   prevShiftLoadingPromise = (async () => {
     try{
       applyPrevShiftData(await api("apiPrevShift", { ngayCa: $("#workDate").value, caIndex: getShiftIndex(), force: !!force }));
+      if(force) showToast("✓ Đã cập nhật dữ liệu ca trước");
     }catch(e){
       if(handleApiError(e)) return;
       networkOffline = true;
@@ -4289,16 +4284,12 @@ $("#btnCancelEdit").addEventListener("click", () => {
   $("#jobStatus").textContent = "Đã hủy sửa.";
   $("#jobStatus").classList.remove("err");
 });
-
 $("#btnReloadDuring").addEventListener("click", () => runWithBtn($("#btnReloadDuring"), async () => {
-  setJobStatus("Đang tải lại dữ liệu…", "pending");
   await fullRefresh();
   const rem = pendingQueueCountForShift(currentShiftKey());
   const msg = rem > 0 ? `Đã đồng bộ dữ liệu (còn ${rem} mục đang gửi/chưa lưu).` : "Đã đồng bộ dữ liệu mới nhất.";
-  setJobStatus(msg, rem > 0 ? "pending" : "ok");
   if(!networkOffline) showToast("✓ " + msg);
 }));
-
 function findEntryByMeta(sheet, row, sig){
   const list = sheet === "defect" ? curShiftDefects : curShiftEntries;
   return list.find(e => e.row === Number(row) && e.sig === sig) || list.find(e => e.sig === sig) || null;
@@ -5248,21 +5239,16 @@ function applyAdminPayload(d){
 }
 
 async function loadAdminData(forceMsg = true){
-  const stSwap = $("#swapStatus"), hintPpl = $("#peopleHint");
-  if(forceMsg){ stSwap.classList.remove("err"); stSwap.textContent = "Đang tải dữ liệu…"; hintPpl.textContent = "Đang tải danh sách nhân sự…"; }
+  const hintPpl = $("#peopleHint");
   try{
     applyAdminPayload(await api("apiAdminData", {}));
     if(forceMsg){
-      stSwap.textContent = "Đã cập nhật dữ liệu mới nhất.";
       showToast("✓ Đã cập nhật dữ liệu quản trị mới nhất");
     }
     hintPpl.textContent = `Hiện có ${adminPeople.length} nhân sự. Mã PIN được ẩn mặc định.`;
   }catch(e){
     if(handleApiError(e)) return;
-    const errMsg = "Chưa tải được: " + cleanErr(e);
-    stSwap.textContent = errMsg; stSwap.classList.add("err");
-    hintPpl.textContent = errMsg;
-    showToast(errMsg, true);
+    showToast("Chưa tải được: " + cleanErr(e), true);
   }
 }
 
@@ -5571,20 +5557,14 @@ function applyAdminDefectsPayload(d){
   renderAdminDash();
 }
 async function loadAdminDefects(forceMsg = true){
-  const st = $("#admDefStatus");
-  if(forceMsg){ st.classList.remove("err"); st.textContent = "Đang tải dữ liệu khiếm khuyết…"; }
   try{
     applyAdminDefectsPayload(await api("apiAdminDefects", {}));
     if(forceMsg){
-      const okMsg = `Đã tải ${adminDefects.length} dòng khiếm khuyết.`;
-      st.textContent = okMsg;
-      showToast("✓ " + okMsg);
+      showToast(`✓ Đã cập nhật ${adminDefects.length} dòng khiếm khuyết`);
     }
   }catch(e){
     if(handleApiError(e)) return;
-    const errMsg = "Chưa tải được: " + cleanErr(e);
-    st.textContent = errMsg; st.classList.add("err");
-    showToast(errMsg, true);
+    showToast("Chưa tải được: " + cleanErr(e), true);
   }
 }
 
