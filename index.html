@@ -1014,6 +1014,220 @@ input:disabled, select:disabled, textarea:disabled{
   .zalo-edit-grid{grid-template-columns:76px 1fr}
   .zalo-edit-grid .z-cat{grid-column:1/-1}
 }
+
+/* ================= BẢN NÂNG CẤP UI / UX / SCADA (2026.12.24) ================= */
+html, body, button, input, select, textarea, a, label{
+  touch-action:manipulation;
+}
+
+/* 1. Thanh tiêu đề & menu dưới tinh gọn */
+.topbar{height:56px}
+.bottom-nav-inner{height:58px}
+.bnav-btn svg{width:20px;height:20px}
+.user-dot.err + #whoami::after{
+  content:" · Mất mạng";
+  color:#fca5a5;
+  font-size:11.5px;
+  font-weight:700;
+}
+
+/* 2. Thanh menu con nền xám xanh nhạt (tách bạch hẳn khỏi thẻ trắng) */
+.receive-sub-bar,
+#adminSubBar{
+  background:rgba(226,232,240,0.96) !important;
+  border-color:#cbd5e1 !important;
+  box-shadow:0 4px 12px rgba(15,23,42,0.12) !important;
+}
+.receive-sub-bar .seg-btn,
+#adminSubBar .seg-btn{
+  color:#334155;
+}
+.receive-sub-bar .seg-btn.active,
+#adminSubBar .seg-btn.active{
+  color:#ffffff;
+}
+[data-theme="dark"] .receive-sub-bar,
+[data-theme="dark"] #adminSubBar{
+  background:rgba(30,41,59,0.96) !important;
+  border-color:#334155 !important;
+  box-shadow:0 4px 16px rgba(0,0,0,0.45) !important;
+}
+[data-theme="dark"] .receive-sub-bar .seg-btn,
+[data-theme="dark"] #adminSubBar .seg-btn{
+  color:#cbd5e1;
+}
+
+/* 3. Chấm ! nhắc sao chép BC Mail chuyển sang màu đỏ nổi bật */
+[data-badge="mailRemind"]{
+  background:var(--danger) !important;
+  color:#ffffff !important;
+}
+
+/* 4. Chống tự zoom & delay trên iPhone (mọi ô nhập/chọn >= 16px) */
+input:not([type="checkbox"]), select, textarea,
+.grid2-row input[type="date"],
+.shift-meta-row input, .shift-meta-row select,
+.num4 input,
+.zalo-edit-card input, .zalo-edit-card select,
+.zalo-meta-row input, .zalo-meta-row select{
+  font-size:16px !important;
+}
+.shift-meta-row{grid-template-columns:1.2fr 0.72fr 1.28fr;gap:6px}
+.shift-meta-row input, .shift-meta-row select{padding:8px 3px;letter-spacing:-0.02em}
+.zalo-meta-row{grid-template-columns:1.2fr 0.72fr 1.28fr;gap:6px}
+.zalo-meta-row input, .zalo-meta-row select{padding:8px 3px;letter-spacing:-0.02em}
+
+/* 5. Đơn vị đo (A, m, MPa, °C, lít, ppm, mm, bình) gọn gàng trong ô nhập */
+.u-field{
+  position:relative;
+  display:block;
+}
+.u-field::after{
+  content:attr(data-u);
+  position:absolute;
+  right:9px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--muted);
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .12s;
+}
+.u-field:has(input:not(:placeholder-shown))::after{
+  opacity:0.9;
+}
+.u-field:has(input:not(:placeholder-shown)) input{
+  padding-right:34px !important;
+}
+.u-field.u-wide:has(input:not(:placeholder-shown)) input{
+  padding-right:40px !important;
+}
+.num4 .u-field input::placeholder,
+.amp-item .u-field input::placeholder,
+.u-field input::placeholder{
+  color:var(--muted);
+  opacity:0.62;
+  font-size:13px;
+}
+/* Trên điện thoại hẹp <= 640px, 4 ô ngang .num4 ưu tiên không gian cho số đo (vẫn giữ placeholder đơn vị khi trống) */
+@media(max-width:640px){
+  .num4 .u-field::after{display:none}
+  .num4 .u-field input,
+  .num4 .u-field:has(input:not(:placeholder-shown)) input{
+    padding-left:2px !important;
+    padding-right:2px !important;
+  }
+}
+
+/* 6. Ô xem trước BC Mail: cỡ chữ 13px + thu gọn/mở rộng */
+.report{
+  font-size:13px !important;
+  line-height:1.52 !important;
+  min-height:460px;
+}
+.report.is-compact{
+  min-height:220px !important;
+  height:220px !important;
+}
+.report-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:10px;
+}
+.report-head .card-title{margin:0}
+
+/* 7. Vòng xoay động + khóa bấm đúp trên tất cả nút chờ mạng */
+.btn .btn-ic{
+  width:15px;
+  height:15px;
+  flex-shrink:0;
+  opacity:0.9;
+}
+.btn.sm .btn-ic{width:14px;height:14px}
+.btn.is-loading{
+  position:relative;
+  opacity:.82 !important;
+  pointer-events:none;
+}
+.btn.is-loading svg{display:none !important}
+.btn.is-loading::before{
+  content:"";
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  border:2px solid currentColor;
+  border-right-color:transparent;
+  flex-shrink:0;
+  animation:qtSpin .7s linear infinite;
+}
+
+/* 8. Icon nét mảnh cho tiêu đề thẻ & 4 thẻ tổng quan Quản trị */
+.title-ic{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+}
+.title-ic svg{
+  width:17px;
+  height:17px;
+  color:var(--primary);
+  flex-shrink:0;
+}
+.dash-card{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+}
+.dash-ic{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  margin-top:2px;
+}
+.dash-ic svg{width:18px;height:18px}
+.dash-ic.ok{background:var(--ok-soft);color:var(--ok-text)}
+.dash-ic.danger{background:var(--danger-soft);color:var(--danger-text)}
+.dash-ic.info{background:var(--info-soft);color:var(--info-text)}
+.dash-ic.warn{background:var(--warn-soft);color:var(--warn-text)}
+.dash-body{min-width:0;flex:1}
+
+/* 9. Phân màu nhãn & viền trái tab Trong ca & Nhập Zalo */
+.entry-card.grp-ops{border-left:3.5px solid var(--info)}
+.entry-card.grp-job{border-left:3.5px solid var(--primary)}
+.entry-card.grp-defect{border-left:3.5px solid var(--danger)}
+.entry-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.tag-chip{
+  display:inline-flex;
+  align-items:center;
+  font-size:11px;
+  font-weight:700;
+  padding:2px 7px;
+  border-radius:6px;
+  line-height:1.3;
+}
+.tag-area{background:var(--surface);border:1px solid var(--border);color:var(--text-sub)}
+.tag-ops{background:var(--info-soft);color:var(--info-text)}
+.tag-job{background:var(--primary-soft);color:var(--primary)}
+.tag-maint{background:var(--warn-soft);color:var(--warn-text)}
+.tag-check{background:var(--ok-soft);color:var(--ok-text)}
+.tag-defect{background:var(--danger-soft);color:var(--danger-text)}
+
+/* Khung sửa Nhập Zalo có thêm ô chọn Nhóm */
+.zalo-edit-grid{grid-template-columns:86px 1fr 1fr}
+.zalo-edit-grid .z-grp{grid-column:1 / -1}
+@media(max-width:640px){
+  .zalo-edit-grid{grid-template-columns:82px 1fr}
+  .zalo-edit-grid .z-cat,
+  .zalo-edit-grid .z-grp{grid-column:1 / -1}
+}
 </style>
 <script>try{if(localStorage.getItem("qt_shift_theme_v1")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
 </head>
@@ -1112,7 +1326,7 @@ input:disabled, select:disabled, textarea:disabled{
 
       <div id="updateBar" class="lockbar info-bar hidden">
         <span>Đã có phiên bản mới. Bấm Tải lại để cập nhật.</span>
-        <button class="btn sm primary" type="button" id="btnReloadApp">Tải lại</button>
+        <button class="btn sm primary" type="button" id="btnReloadApp"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
       </div>
 
       <div id="lockBar" class="lockbar hidden">
@@ -1132,7 +1346,7 @@ input:disabled, select:disabled, textarea:disabled{
   <!-- TAB 1: NHẬN CA -->
   <section data-page="general">
     <div class="card">
-      <h2 class="card-title">Thông tin ca</h2>
+      <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Thông tin ca</span></h2>
       <div class="shift-meta-row">
         <div>
           <label class="field">Ngày</label>
@@ -1163,8 +1377,8 @@ input:disabled, select:disabled, textarea:disabled{
 
     <div class="card">
       <div class="card-head">
-        <h2 class="card-title">Đầu ca từ giao ca trước</h2>
-        <button class="btn sm" type="button" id="btnLoadHandover">Tải lại từ giao ca trước</button>
+        <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>Đầu ca từ giao ca trước</span></h2>
+        <button class="btn sm" type="button" id="btnLoadHandover"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại từ giao ca trước</span></button>
       </div>
       <p class="hint" id="handoverHint">Chưa tải giao ca của ca trước.</p>
     </div>
@@ -1176,8 +1390,8 @@ input:disabled, select:disabled, textarea:disabled{
   <section data-page="prev" class="hidden">
     <div class="card">
       <div class="card-head">
-        <h2 class="card-title">Thao tác / Công tác ca trước</h2>
-        <button class="btn sm" type="button" id="btnReloadPrev">Tải lại</button>
+        <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Thao tác / Công tác ca trước</span></h2>
+        <button class="btn sm" type="button" id="btnReloadPrev"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
       </div>
       <p class="hint" id="prevShiftHint">Đang tự động lấy dữ liệu ca trước…</p>
       <div id="previousAbnormal" class="readonly-box"></div>
@@ -1188,8 +1402,8 @@ input:disabled, select:disabled, textarea:disabled{
   <section data-page="defect" class="hidden">
     <div class="card">
       <div class="card-head">
-        <h2 class="card-title">Tồn tại / Bất thường tồn đọng</h2>
-        <button class="btn sm" type="button" id="btnReloadDefects">Tải lại</button>
+        <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Tồn tại / Bất thường tồn đọng</span></h2>
+        <button class="btn sm" type="button" id="btnReloadDefects"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
       </div>
       <p class="hint" id="defectHint"></p>
       <div id="issues" class="readonly-box"></div>
@@ -1199,7 +1413,7 @@ input:disabled, select:disabled, textarea:disabled{
   <!-- TAB 4: TRONG CA (TỐI GIẢN: 1 Ô NHẬP, TỰ NHẬN DIỆN, HIỆN Ô CHỌN KHI BẤM SỬA) -->
   <section data-page="during" class="hidden">
     <div class="card">
-      <h2 class="card-title">Ghi diễn biến trong ca</h2>
+      <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Ghi diễn biến trong ca</span></h2>
       <p class="hint" id="serverShift">Đang lấy ca hiện tại từ máy chủ…</p>
       <div class="writer-box">
         <span id="writerText">Đang xác thực kíp trực…</span>
@@ -1232,7 +1446,7 @@ input:disabled, select:disabled, textarea:disabled{
       </div>
       <div id="editBanner" class="edit-banner hidden"></div>
       <div class="job-actions">
-        <button class="btn primary" type="button" id="btnJobSave">Lưu vào dữ liệu</button>
+        <button class="btn primary" type="button" id="btnJobSave"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span id="btnJobSaveLabel">Lưu vào dữ liệu</span></button>
         <button class="btn hidden" type="button" id="btnCancelEdit">Hủy sửa</button>
       </div>
       <div id="jobStatus" class="status" aria-live="polite"></div>
@@ -1240,8 +1454,8 @@ input:disabled, select:disabled, textarea:disabled{
 
     <div class="card">
       <div class="card-head">
-        <h2 class="card-title">Nội dung trong ca</h2>
-        <button class="btn sm" type="button" id="btnReloadDuring">Tải lại</button>
+        <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Nội dung trong ca</span></h2>
+        <button class="btn sm" type="button" id="btnReloadDuring"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
       </div>
       <p class="hint" style="margin-bottom:10px">Bấm <strong>Sửa</strong> hoặc <strong>Xóa</strong> trên từng dòng nếu cần điều chỉnh.</p>
 
@@ -1265,7 +1479,7 @@ input:disabled, select:disabled, textarea:disabled{
     <div id="handoverMount"></div>
 
     <div class="card">
-      <h2 class="card-title">Người giao / nhận ca</h2>
+      <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Người giao / nhận ca</span></h2>
       <div class="grid2">
         <div>
           <label class="field">Giao ca</label>
@@ -1282,22 +1496,25 @@ input:disabled, select:disabled, textarea:disabled{
   <!-- TAB 6: BÁO CÁO -->
   <section data-page="report" class="hidden">
     <div class="card">
-      <h2 class="card-title" style="margin:0 0 10px" id="reportTitle">Báo cáo hoàn chỉnh</h2>
-      <textarea id="reportText" class="report" readonly></textarea>
+      <div class="report-head">
+        <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg><span id="reportTitle">Báo cáo hoàn chỉnh</span></h2>
+        <button class="btn sm" type="button" id="btnToggleReport">Mở rộng</button>
+      </div>
+      <textarea id="reportText" class="report is-compact" readonly></textarea>
 
       <div id="status" class="status report-status" aria-live="polite"></div>
       <div class="report-actions">
         <button class="btn success" type="button" id="copyGroupReport">BC đầu ca</button>
         <button class="btn info" type="button" id="copyDuringReport">BC cuối ca</button>
         <button class="btn primary" type="button" id="copyMailReport">BC Mail</button>
-        <button class="btn danger btn-reset-span" type="button" id="btnHandover">Ấn để giao ca</button>
+        <button class="btn danger btn-reset-span" type="button" id="btnHandover"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Ấn để giao ca</span></button>
       </div>
       <div class="handover-badge-wrap"><span id="handoverBadge" class="handover-badge">Chưa giao ca</span></div>
       <div id="mailRemindBanner" class="mail-remind hidden">Đã giao ca — nhớ bấm <strong>BC Mail</strong> để copy và gửi mail.</div>
     </div>
 
     <div class="card" data-hist-box>
-      <h2 class="card-title">Truy xuất BC Mail ca đã trực</h2>
+      <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Truy xuất BC Mail ca đã trực</span></h2>
       <p class="hint" id="histPermHint">Dùng khi quên gửi mail cuối ca. Chỉ truy xuất được ca có tên bạn trực (tính cả thế ca). Không ảnh hưởng dữ liệu ca hiện tại.</p>
       <div class="grid2-row">
         <div><label class="field">Ngày</label><input id="histDate" type="date"></div>
@@ -1383,24 +1600,36 @@ input:disabled, select:disabled, textarea:disabled{
   <section data-page="admin" class="hidden">
     <div class="admin-dash" id="adminDash">
       <button type="button" class="dash-card" data-dash-go="week">
-        <div class="dash-label">Đang trực</div>
-        <div class="dash-val" id="dashShiftVal">--</div>
-        <div class="dash-sub" id="dashShiftSub">Đang tải…</div>
+        <span class="dash-ic ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+        <span class="dash-body">
+          <div class="dash-label">Đang trực</div>
+          <div class="dash-val" id="dashShiftVal">--</div>
+          <div class="dash-sub" id="dashShiftSub">Đang tải…</div>
+        </span>
       </button>
       <button type="button" class="dash-card" data-dash-go="defects">
-        <div class="dash-label">Khiếm khuyết</div>
-        <div class="dash-val" id="dashDefVal">0</div>
-        <div class="dash-sub">Đang tồn tại</div>
+        <span class="dash-ic danger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+        <span class="dash-body">
+          <div class="dash-label">Khiếm khuyết</div>
+          <div class="dash-val" id="dashDefVal">0</div>
+          <div class="dash-sub">Đang tồn tại</div>
+        </span>
       </button>
       <button type="button" class="dash-card" data-dash-go="swap">
-        <div class="dash-label">Điều/Đổi ca hôm nay</div>
-        <div class="dash-val" id="dashSwapVal">0</div>
-        <div class="dash-sub" id="dashSwapSub">Chưa có lịch</div>
+        <span class="dash-ic info" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
+        <span class="dash-body">
+          <div class="dash-label">Điều/Đổi ca hôm nay</div>
+          <div class="dash-val" id="dashSwapVal">0</div>
+          <div class="dash-sub" id="dashSwapSub">Chưa có lịch</div>
+        </span>
       </button>
       <button type="button" class="dash-card" data-dash-go="week">
-        <div class="dash-label">Ca chưa chốt (14 ngày)</div>
-        <div class="dash-val" id="dashUnfinVal">0</div>
-        <div class="dash-sub" id="dashUnfinSub">Đã chốt đủ</div>
+        <span class="dash-ic ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+        <span class="dash-body">
+          <div class="dash-label">Ca chưa chốt (14 ngày)</div>
+          <div class="dash-val" id="dashUnfinVal">0</div>
+          <div class="dash-sub" id="dashUnfinSub">Đã chốt đủ</div>
+        </span>
       </button>
     </div>
 
@@ -1416,8 +1645,8 @@ input:disabled, select:disabled, textarea:disabled{
     <div data-admin-panel="week">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Lịch trực 7 ngày tới (đã ghép Điều/Đổi ca)</h2>
-          <button class="btn sm" type="button" id="btnReloadAdminWeek">Tải lại</button>
+          <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Lịch trực 7 ngày tới (đã ghép Điều/Đổi ca)</span></h2>
+          <button class="btn sm" type="button" id="btnReloadAdminWeek"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
         </div>
         <div class="sched-wrap" id="weekScheduleWrap"></div>
       </div>
@@ -1436,7 +1665,7 @@ input:disabled, select:disabled, textarea:disabled{
       <div class="card">
         <div class="card-head">
           <h2 class="card-title" id="swapFormTitle">Thêm lịch điều/đổi ca</h2>
-          <button class="btn sm" type="button" id="btnReloadAdmin1">Tải lại</button>
+          <button class="btn sm" type="button" id="btnReloadAdmin1"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
         </div>
         <div class="seg-bar" id="swapModeBar" style="grid-template-columns:1fr 1fr">
           <button class="seg-btn active" type="button" data-swap-mode="assign">Điều ca</button>
@@ -1556,7 +1785,7 @@ input:disabled, select:disabled, textarea:disabled{
       <div class="card">
         <div class="card-head">
           <h2 class="card-title" id="admDefFormTitle">Thêm khiếm khuyết mới</h2>
-          <button class="btn sm" type="button" id="btnReloadAdminDefects">Tải lại</button>
+          <button class="btn sm" type="button" id="btnReloadAdminDefects"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
         </div>
         <div class="grid2-row">
           <div><label class="field">Ngày phát hiện</label><input id="admDefDate" type="date"></div>
@@ -1653,7 +1882,7 @@ input:disabled, select:disabled, textarea:disabled{
           <h2 class="card-title">Danh sách nhân sự &amp; PIN</h2>
           <span style="display:flex;gap:6px">
             <button class="btn sm primary" type="button" id="btnNewPerson">+ Thêm</button>
-            <button class="btn sm" type="button" id="btnReloadAdmin2">Tải lại</button>
+            <button class="btn sm" type="button" id="btnReloadAdmin2"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
           </span>
         </div>
         <p class="hint" id="peopleHint">Mã PIN được ẩn mặc định để bảo mật. Bấm <strong>Hiện</strong> để xem hoặc <strong>Sửa</strong> để đổi.</p>
@@ -1750,7 +1979,7 @@ const app = document.getElementById('app');
 
 const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxzAHygzgTbZlrT6JpiUbwhkxsStm6mEGEHvRLx2wsaepebPE91by16TVut512d21Db/exec";
 
-const APP_VERSION = "2026.12.17.2";
+const APP_VERSION = "2026.12.24.1";
 const QUEUE_KEY = "qt_shift_queue_v1";
 const PIN_KEY = "qt_shift_pin";
 const CID_KEY = "qt_shift_cid";
@@ -1860,6 +2089,22 @@ const $$ = (s, el=app) => [...el.querySelectorAll(s)];
 
 const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+
+function setBtnLoading(btn, on){
+  if(!btn) return;
+  btn.classList.toggle("is-loading", !!on);
+  btn.disabled = !!on;
+}
+async function runWithBtn(btn, fn){
+  if(!btn || btn.classList.contains("is-loading")) return;
+  setBtnLoading(btn, true);
+  try { return await fn(); }
+  finally {
+    btn.classList.remove("is-loading");
+    btn.disabled = false;
+    if(btn.id === "btnLoadHandover" || btn.id === "btnHandover") applyEditLock();
+  }
+}
 
 function showToast(msg, isErr = false){
   const el = $("#toast");
@@ -1980,21 +2225,24 @@ function initBusySpinners(){
 function phaseHTML(title){
 return `
 <div class="card phase">
-  <h2 class="card-title">${title}</h2>
+  <h2 class="card-title title-ic">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <span>${title}</span>
+  </h2>
 
   <div class="metric">
     <label class="field">Hệ thống bơm tuần hoàn</label>
     <div class="cwp-row">${U.map(u=>`<label class="choice-cwp"><input type="checkbox" data-f="cwp" value="${u}">CWP ${u}</label>`).join("")}</div>
     <div class="sub-panel hidden" data-cwp-amps>
-      <label class="field">Dòng điện làm việc của bơm tuần hoàn</label>
-      <div class="amp-grid">${U.map(u=>`<div class="amp-item hidden" data-amp-wrap="${u}"><label>CWP ${u}</label><input inputmode="decimal" data-decimal data-f="cwpAmp" data-unit="${u}"></div>`).join("")}</div>
+      <label class="field">Dòng điện làm việc của bơm tuần hoàn (A)</label>
+      <div class="amp-grid">${U.map(u=>`<div class="amp-item hidden" data-amp-wrap="${u}"><label>CWP ${u}</label><div class="u-field u-wide" data-u="A"><input inputmode="decimal" data-decimal data-f="cwpAmp" data-unit="${u}" placeholder="A"></div></div>`).join("")}</div>
     </div>
   </div>
 
   <div class="metric">
-    <label class="field">Mức nước đầu kênh CWP 1A/1B/2A/2B</label>
+    <label class="field">Mức nước đầu kênh CWP 1A/1B/2A/2B (m)</label>
     <div class="head4">${U.map(u=>`<span>CWP ${u}</span>`).join("")}</div>
-    <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="level">`).join("")}</div>
+    <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="m"><input inputmode="decimal" data-decimal data-f="level" placeholder="m"></div>`).join("")}</div>
   </div>
 
   <div class="section-label">Lưới quay rác</div>
@@ -2022,7 +2270,7 @@ return `
         </div>
         <div>
           <label class="field">Áp suất bơm rửa lưới (MPa)</label>
-          <input inputmode="decimal" data-decimal data-f="washPressure">
+          <div class="u-field u-wide" data-u="MPa"><input inputmode="decimal" data-decimal data-f="washPressure" placeholder="MPa"></div>
         </div>
       </div>
     </div>
@@ -2037,22 +2285,22 @@ return `
   <div class="metric">
     <label class="field">Áp suất đầu đẩy bơm tuần hoàn 1A/1B/2A/2B (MPa)</label>
     <div class="head4">${U.map(u=>`<span>CWP ${u}</span>`).join("")}</div>
-    <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="dis">`).join("")}</div>
+    <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="MPa"><input inputmode="decimal" data-decimal data-f="dis" placeholder="MPa"></div>`).join("")}</div>
   </div>
   <div class="metric">
     <label class="field">Áp suất dầu thủy lực van CNRV 1A/1B/2A/2B (MPa)</label>
     <div class="head4">${U.map(u=>`<span>CNRV ${u}</span>`).join("")}</div>
-    <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="hp">`).join("")}</div>
+    <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="MPa"><input inputmode="decimal" data-decimal data-f="hp" placeholder="MPa"></div>`).join("")}</div>
   </div>
   <div class="metric">
     <label class="field">Nhiệt độ dầu thủy lực van CNRV 1A/1B/2A/2B (°C)</label>
     <div class="head4">${U.map(u=>`<span>CNRV ${u}</span>`).join("")}</div>
-    <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="temp">`).join("")}</div>
+    <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="°C"><input inputmode="decimal" data-decimal data-f="temp" placeholder="°C"></div>`).join("")}</div>
   </div>
   <div class="metric">
-    <label class="field">Mức dầu hệ thống thủy lực van CNRV 1A/1B/2A/2B (Lít)</label>
+    <label class="field">Mức dầu hệ thống thủy lực van CNRV 1A/1B/2A/2B (lít)</label>
     <div class="head4">${U.map(u=>`<span>CNRV ${u}</span>`).join("")}</div>
-    <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="oil">`).join("")}</div>
+    <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="lít"><input inputmode="decimal" data-decimal data-f="oil" placeholder="lít"></div>`).join("")}</div>
   </div>
   <div class="metric">
     <label class="field">Bơm dầu thủy lực van CNRV 1A/1B/2A/2B</label>
@@ -2083,18 +2331,18 @@ return `
     <div class="metric">
       <label class="field">Nồng độ châm clo 1A/1B/2A/2B (ppm)</label>
       <div class="head4">${U.map(u=>`<span>${u}</span>`).join("")}</div>
-      <div class="grid4 num4">${U.map(()=>`<input inputmode="decimal" data-decimal data-f="ppm">`).join("")}</div>
+      <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="ppm"><input inputmode="decimal" data-decimal data-f="ppm" placeholder="ppm"></div>`).join("")}</div>
     </div>
   </div>
 
   <div class="metric">
     <div class="grid2">
-      <div><label class="field">Tổng số bình Clo</label><input inputmode="numeric" data-f="totalCylinder" placeholder="Tổng số bình"></div>
-      <div><label class="field">Tổng số bình Clo khả dụng</label><input inputmode="numeric" data-f="remainingCylinder" placeholder="Số bình khả dụng"></div>
+      <div><label class="field">Tổng số bình Clo</label><div class="u-field u-wide" data-u="bình"><input inputmode="numeric" data-f="totalCylinder" placeholder="bình"></div></div>
+      <div><label class="field">Tổng số bình Clo khả dụng</label><div class="u-field u-wide" data-u="bình"><input inputmode="numeric" data-f="remainingCylinder" placeholder="bình"></div></div>
     </div>
   </div>
 
- <div class="grid2 metric">
+  <div class="grid2 metric">
     <div>
       <label class="field">Hệ thống trung hòa clo</label>
       <select data-f="neutral"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
@@ -2113,7 +2361,7 @@ return `
         </div>
       </div>
     </div>
-    <div><label class="field">Khối lượng NaOH trong bể chứa (mm)</label><input inputmode="text" data-f="naoh" placeholder="Mức NaOH (mm)"></div>
+    <div><label class="field">Khối lượng NaOH trong bể chứa (mm)</label><div class="u-field u-wide" data-u="mm"><input inputmode="text" data-f="naoh" placeholder="mm"></div></div>
   </div>
 
   <div class="section-label">Hệ thống nước hồi</div>
@@ -2136,8 +2384,8 @@ return `
     </div>
   </div>
   <div class="grid2 metric">
-    <div><label class="field">Mức nước bể A (mm)</label><input inputmode="text" data-f="tankA" placeholder="Mức nước bể A (mm)"></div>
-    <div><label class="field">Mức nước bể B (mm)</label><input inputmode="text" data-f="tankB" placeholder="Mức nước bể B (mm)"></div>
+    <div><label class="field">Mức nước bể A (mm)</label><div class="u-field u-wide" data-u="mm"><input inputmode="text" data-f="tankA" placeholder="mm"></div></div>
+    <div><label class="field">Mức nước bể B (mm)</label><div class="u-field u-wide" data-u="mm"><input inputmode="text" data-f="tankB" placeholder="mm"></div></div>
   </div>
 </div>`;
 }
@@ -2433,7 +2681,7 @@ function guessCategory(text, group){
 function guessAutoGroup(text, sectionGroup){
   if(sectionGroup === "defect") return "defect";
   const s = stripVn(text);
-  const looksLikeDefect = /(?:phat hien|khiem khuyet|bi hong|bi ro ri|bi xi|bi ket|bi tham dot|mat tin hieu|mat tieng coi|qua tai|bao loi)/.test(s);
+  const looksLikeDefect = /(?:phat hien|khiem khuyet|bi hong|bi loi|bi ro ri|bi xi|bi ket|bi tham dot|mat tin hieu|mat tieng coi|qua tai|bao loi)/.test(s);
   const looksLikeWork = /(?:sua chua|\bsua\b|khac phuc|xu ly|thay the|\bthay\b|ve sinh|bao duong|kiem tra|thao |lap )/.test(s);
   if(looksLikeDefect && !looksLikeWork) return "defect";
   const cat = guessCategory(text, sectionGroup || "ops");
@@ -2785,6 +3033,16 @@ function formatDuringCombined(compact=false){
 function escapeHtml(v){ return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function escapeAttr(v){ return escapeHtml(v); }
 
+function tagClassForType(group, typeName){
+  if(group === "defect") return "tag-defect";
+  const s = stripVn(typeName || "");
+  if(/bao duong|bao tri|ve sinh/.test(s)) return "tag-maint";
+  if(/kiem tra|thi nghiem|thu nghiem/.test(s)) return "tag-check";
+  if(/sua chua|su co/.test(s)) return "tag-job";
+  if(group === "ops" || /van hanh|thao tac/.test(s)) return "tag-ops";
+  return "tag-job";
+}
+
 function renderEntryCardList(container, entries, emptyText, includeRoutine){
   if(!container) return;
   const canEdit = editState().ok;
@@ -2795,12 +3053,18 @@ function renderEntryCardList(container, entries, emptyText, includeRoutine){
     entries.forEach(e => {
       const syncState = e._syncState || "";
       const isEditing = !syncState && editingEntry && editingEntry.sheet === e.sheet && editingEntry.sig === e.sig && editingEntry.row === e.row;
-      const metaParts = [];
-      if(e.area) metaParts.push(e.area);
-      if(e.type && e.sheet === "log") metaParts.push(e.type);
+      const grp = e.sheet === "defect" ? "defect" : (e.group === "ops" ? "ops" : "job");
       const timeBadge = e.gio ? `<span class="entry-time">${escapeHtml(e.gio)}</span>` : "";
 
-      let cardCls = "entry-card";
+      const tagsHtml = [];
+      if(e.area) tagsHtml.push(`<span class="tag-chip tag-area">${escapeHtml(e.area)}</span>`);
+      if(e.sheet === "defect"){
+        tagsHtml.push(`<span class="tag-chip tag-defect">Khiếm khuyết</span>`);
+      } else if(e.type){
+        tagsHtml.push(`<span class="tag-chip ${tagClassForType(grp, e.type)}">${escapeHtml(e.type)}</span>`);
+      }
+
+      let cardCls = `entry-card grp-${grp}`;
       let stateHtml = "";
       let actionsHtml = "";
 
@@ -2835,7 +3099,7 @@ function renderEntryCardList(container, entries, emptyText, includeRoutine){
       parts.push(`<div class="${cardCls}">
         <div class="entry-body">
           <div class="entry-top">${timeBadge}<span class="entry-text">${escapeHtml(capitalizeFirst(e.text))}</span></div>
-          ${metaParts.length ? `<div class="entry-meta">${escapeHtml(metaParts.join(" · "))}</div>` : ""}
+          ${tagsHtml.length ? `<div class="entry-tags">${tagsHtml.join("")}</div>` : ""}
           ${stateHtml}
         </div>
         ${actionsHtml}
@@ -3433,7 +3697,7 @@ $("#btnFetchHistMail").addEventListener("click", async () => {
   st.classList.remove("err");
   if(!session.pin){ st.textContent = "Chưa đăng nhập."; st.classList.add("err"); showToast("Chưa đăng nhập.", true); return; }
   if(!ngayCa){ st.textContent = "Chưa chọn ngày bắt đầu ca."; st.classList.add("err"); showToast("Chưa chọn ngày bắt đầu ca.", true); return; }
-  btn.disabled = true;
+  setBtnLoading(btn, true);
   st.textContent = "Đang truy xuất dữ liệu…";
   try{
     const d = await api("apiShiftMailReport", { ngayCa, caIndex });
@@ -3456,7 +3720,7 @@ $("#btnFetchHistMail").addEventListener("click", async () => {
     st.textContent = errMsg; st.classList.add("err");
     showToast(errMsg, true);
   }
-  btn.disabled = false;
+  setBtnLoading(btn, false);
 });
 
 $("#btnCopyHistMail").addEventListener("click", async () => {
@@ -3621,7 +3885,7 @@ function setBoot(b, full){
     $("#updateBar").classList.remove("hidden");
   }
 }
-$("#btnReloadApp").addEventListener("click", () => { location.reload(); });
+$("#btnReloadApp").addEventListener("click", () => { setBtnLoading($("#btnReloadApp"), true); location.reload(); });
 function updateWriterUI(b){ renderWriterBox(b); applyEditLock(); }
 function draftIsCurrentShift(b){ return !!b && $("#workDate").value === b.ctx.ngayCa && getShiftIndex() === b.ctx.caIndex; }
 
@@ -3643,12 +3907,12 @@ function applyEditLock(){
     if(el.readOnly) return;
     el.disabled = !st.ok;
   });
-  ["btnLoadHandover", "btnCancelEdit"].forEach(id => { const el = $("#" + id); if(el) el.disabled = !st.ok; });
+  ["btnLoadHandover", "btnCancelEdit"].forEach(id => { const el = $("#" + id); if(el) el.disabled = !st.ok || el.classList.contains("is-loading"); });
   const btnHo = $("#btnHandover");
   if(btnHo){
     const b = session.boot;
     const canHoLate = !!(b && b.eligible && draftIsCurrentShift(b) && (!b.writer || b.writer === b.person.ten) && handoverExpiresAt && Date.now() <= handoverExpiresAt);
-    btnHo.disabled = !(st.ok || canHoLate);
+    btnHo.disabled = !(st.ok || canHoLate) || btnHo.classList.contains("is-loading");
   }
   if(!st.ok){
     $("#btnJobSave").disabled = true;
@@ -3758,9 +4022,9 @@ async function doClaim(){
     showToast(errMsg, true);
   }
 }
-$("#btnClaim").addEventListener("click", doClaim);
-$("#btnClaim2").addEventListener("click", doClaim);
-$("#btnRetryNet").addEventListener("click", fullRefresh);
+$("#btnClaim").addEventListener("click", () => runWithBtn($("#btnClaim"), doClaim));
+$("#btnClaim2").addEventListener("click", () => runWithBtn($("#btnClaim2"), doClaim));
+$("#btnRetryNet").addEventListener("click", () => runWithBtn($("#btnRetryNet"), fullRefresh));
 
 function applyDefects(list){
   if(!Array.isArray(list)) return;
@@ -3773,7 +4037,7 @@ function applyDefects(list){
   saveDraft();
 }
 
-$("#btnReloadDefects").addEventListener("click", async () => {
+$("#btnReloadDefects").addEventListener("click", () => runWithBtn($("#btnReloadDefects"), async () => {
   const hint = $("#defectHint");
   hint.textContent = "Đang tải…";
   try{
@@ -3788,7 +4052,7 @@ $("#btnReloadDefects").addEventListener("click", async () => {
     showToast(errMsg, true);
     applyEditLock();
   }
-});
+}));
 
 function formatPrevHandoverStatus(ph){
   return ph.isFinal === false
@@ -3802,7 +4066,7 @@ function applyPrevHandover(ph){
   $("#handoverHint").textContent = `Đã điền từ ${ph.caLabel} ngày ${vnDate(ph.ngayCa)} (Kíp ${ph.kip}, ${formatPrevHandoverStatus(ph)}). Kiểm tra lại số liệu thực tế trước khi dùng.`;
 }
 
-$("#btnLoadHandover").addEventListener("click", async () => {
+$("#btnLoadHandover").addEventListener("click", () => runWithBtn($("#btnLoadHandover"), async () => {
   const hint = $("#handoverHint");
   hint.textContent = "Đang tải giao ca của ca trước…";
   try{
@@ -3828,7 +4092,7 @@ $("#btnLoadHandover").addEventListener("click", async () => {
     showToast(errMsg, true);
     applyEditLock();
   }
-});
+}));
 
 function buildHandoverArchiveText(){
   const [shiftName, shiftHour] = $("#shift").value.split("|");
@@ -3926,7 +4190,7 @@ async function loadPrevShiftFromServer(force = false){
   })();
   return prevShiftLoadingPromise;
 }
-$("#btnReloadPrev").addEventListener("click", () => loadPrevShiftFromServer(true));
+$("#btnReloadPrev").addEventListener("click", () => runWithBtn($("#btnReloadPrev"), () => loadPrevShiftFromServer(true)));
 async function ensurePrevShiftLoaded(){
   if(prevShiftLoadedKey !== currentShiftKey()) await loadPrevShiftFromServer(false);
 }
@@ -3996,7 +4260,7 @@ function enterEditMode(entry){
 
   $("#duringEditControls").classList.remove("hidden");
   $("#jobText").value = (entry.gio ? entry.gio + " " : "") + capitalizeFirst(entry.text || "");
-  $("#btnJobSave").textContent = "Cập nhật dòng này";
+  $("#btnJobSaveLabel").textContent = "Cập nhật dòng này";
   $("#btnCancelEdit").classList.remove("hidden");
   $("#editBanner").textContent = `Đang sửa dòng ${entry.gio || ""} — có thể đổi nhóm, khu vực hoặc nội dung rồi bấm Cập nhật.`;
   $("#editBanner").classList.remove("hidden");
@@ -4009,7 +4273,7 @@ function enterEditMode(entry){
 function exitEditMode(clearText = true){
   editingEntry = null;
   $("#duringEditControls").classList.add("hidden");
-  $("#btnJobSave").textContent = "Lưu vào dữ liệu";
+  $("#btnJobSaveLabel").textContent = "Lưu vào dữ liệu";
   $("#btnCancelEdit").classList.add("hidden");
   $("#editBanner").classList.add("hidden");
   if(clearText){
@@ -4026,14 +4290,14 @@ $("#btnCancelEdit").addEventListener("click", () => {
   $("#jobStatus").classList.remove("err");
 });
 
-$("#btnReloadDuring").addEventListener("click", async () => {
+$("#btnReloadDuring").addEventListener("click", () => runWithBtn($("#btnReloadDuring"), async () => {
   setJobStatus("Đang tải lại dữ liệu…", "pending");
   await fullRefresh();
   const rem = pendingQueueCountForShift(currentShiftKey());
   const msg = rem > 0 ? `Đã đồng bộ dữ liệu (còn ${rem} mục đang gửi/chưa lưu).` : "Đã đồng bộ dữ liệu mới nhất.";
   setJobStatus(msg, rem > 0 ? "pending" : "ok");
   if(!networkOffline) showToast("✓ " + msg);
-});
+}));
 
 function findEntryByMeta(sheet, row, sig){
   const list = sheet === "defect" ? curShiftDefects : curShiftEntries;
@@ -4343,7 +4607,7 @@ $("#btnHandover").addEventListener("click", async () => {
   const st = $("#status"), btn = $("#btnHandover");
   st.classList.remove("err");
   st.textContent = "Đang lưu giao ca vào dữ liệu…";
-  btn.disabled = true;
+  setBtnLoading(btn, true);
   savingHandover = true;
   updateSyncUI();
   if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
@@ -4368,6 +4632,7 @@ $("#btnHandover").addEventListener("click", async () => {
     }
   }
   savingHandover = false;
+  btn.classList.remove("is-loading");
   applyEditLock();
 });
 
@@ -4424,7 +4689,7 @@ $("#btnSwitchUser").addEventListener("click", () => {
 async function doLogin(){
   const pin = appPin.value.trim();
   if(!pin){ loginMsg.textContent = "Chưa nhập PIN."; return; }
-  btnLogin.disabled = true;
+  setBtnLoading(btnLogin, true);
   loginMsg.textContent = "Đang kiểm tra…";
   const oldPin = session.pin;
   session.pin = pin;
@@ -4439,7 +4704,7 @@ async function doLogin(){
     loginMsg.textContent = cleanErr(e);
     appPin.value = ""; appPin.focus();
   }
-  btnLogin.disabled = false;
+  setBtnLoading(btnLogin, false);
 }
 btnLogin.addEventListener("click", doLogin);
 appPin.addEventListener("keydown", (e) => { if(e.key === "Enter") doLogin(); });
@@ -4646,7 +4911,7 @@ function renderSearchResults(items, totalMatched){
 async function runSearch(){
   const st = $("#searchStatus"), btn = $("#btnRunSearch");
   st.classList.remove("err");
-  btn.disabled = true;
+  setBtnLoading(btn, true);
   st.textContent = "Đang tra cứu dữ liệu…";
   try{
     const r = await api("apiAdminSearchLog", {
@@ -4669,7 +4934,7 @@ async function runSearch(){
     st.textContent = errMsg; st.classList.add("err");
     showToast(errMsg, true);
   }
-  btn.disabled = false;
+  setBtnLoading(btn, false);
 }
 
 $("#btnRunSearch").addEventListener("click", runSearch);
@@ -4823,7 +5088,7 @@ $("#adminSubBar").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-admin-sub]");
   if(btn) switchAdminSub(btn.dataset.adminSub);
 });
-$("#btnReloadAdminWeek").addEventListener("click", () => loadAdminData(true));
+$("#btnReloadAdminWeek").addEventListener("click", () => runWithBtn($("#btnReloadAdminWeek"), () => loadAdminData(true)));
 
 /* --- Điều / Đổi ca (Thêm / Sửa / Xóa / Lọc / Thống kê S-C-K) --- */
 function setSwapMode(mode){
@@ -5001,8 +5266,8 @@ async function loadAdminData(forceMsg = true){
   }
 }
 
-$("#btnReloadAdmin1").addEventListener("click", () => loadAdminData(true));
-$("#btnReloadAdmin2").addEventListener("click", () => loadAdminData(true));
+$("#btnReloadAdmin1").addEventListener("click", () => runWithBtn($("#btnReloadAdmin1"), () => loadAdminData(true)));
+$("#btnReloadAdmin2").addEventListener("click", () => runWithBtn($("#btnReloadAdmin2"), () => loadAdminData(true)));
 $("#btnTogglePastSwaps").addEventListener("click", () => { adminShowPastSwaps = !adminShowPastSwaps; renderSwapList(); });
 $("#swapFilterPerson").addEventListener("change", renderSwapList);
 $("#swapFilterType").addEventListener("change", renderSwapList);
@@ -5010,7 +5275,7 @@ $("#swapFilterType").addEventListener("change", renderSwapList);
 $("#btnAddSwap").addEventListener("click", async () => {
   const st = $("#swapStatus"), btn = $("#btnAddSwap");
   st.classList.remove("err");
-  btn.disabled = true;
+  setBtnLoading(btn, true);
   try{
     let d, okMsg;
     if(editingSwap){
@@ -5044,7 +5309,7 @@ $("#btnAddSwap").addEventListener("click", async () => {
     st.textContent = errMsg; st.classList.add("err");
     showToast(errMsg, true);
   }
-  btn.disabled = false;
+  setBtnLoading(btn, false);
 });
 
 $("#swapList").addEventListener("click", async (e) => {
@@ -5217,7 +5482,7 @@ $("#btnSavePerson").addEventListener("click", async () => {
   st.classList.remove("err");
   if(!ten){ st.textContent = "Chưa nhập họ tên."; st.classList.add("err"); showToast("Chưa nhập họ tên.", true); return; }
   if(!/^\d{4,6}$/.test(pin)){ st.textContent = "Mã PIN phải gồm từ 4 đến 6 chữ số."; st.classList.add("err"); showToast("Mã PIN phải gồm từ 4 đến 6 chữ số.", true); return; }
-  btn.disabled = true; st.textContent = "Đang lưu vào dữ liệu…";
+  setBtnLoading(btn, true); st.textContent = "Đang lưu vào dữ liệu…";
   try{
     const d = await api("apiAdminSavePerson", { row: editingPerson ? editingPerson.row : 0, origTen: editingPerson ? editingPerson.ten : "", ten, kip, personPin: pin, isAdmin });
     if(d.selfPinChanged && d.newPin){ session.pin = d.newPin; try{ localStorage.setItem(PIN_KEY, d.newPin); }catch(ex){} }
@@ -5239,7 +5504,7 @@ $("#btnSavePerson").addEventListener("click", async () => {
     st.textContent = errMsg; st.classList.add("err");
     showToast(errMsg, true);
   }
-  btn.disabled = false;
+  setBtnLoading(btn, false);
 });
 
 /* --- Quản trị Khiếm khuyết (Chốt nhanh 1 chạm + đếm ngày tồn + Copy/CSV) --- */
@@ -5323,7 +5588,7 @@ async function loadAdminDefects(forceMsg = true){
   }
 }
 
-$("#btnReloadAdminDefects").addEventListener("click", () => loadAdminDefects(true));
+$("#btnReloadAdminDefects").addEventListener("click", () => runWithBtn($("#btnReloadAdminDefects"), () => loadAdminDefects(true)));
 $("#admDefSearch").addEventListener("input", renderAdminDefects);
 $("#admDefSysFilter").addEventListener("change", renderAdminDefects);
 $("#admDefStatusFilter").addEventListener("change", renderAdminDefects);
@@ -5390,7 +5655,7 @@ $("#btnAddAdminDefect").addEventListener("click", async () => {
   const ngay = $("#admDefDate").value || todayISO(), he = $("#admDefSys").value, nd = $("#admDefText").value.trim();
   st.classList.remove("err");
   if(!nd){ st.textContent = "Chưa nhập nội dung khiếm khuyết."; st.classList.add("err"); showToast("Chưa nhập nội dung khiếm khuyết.", true); return; }
-  btn.disabled = true; st.textContent = editingAdminDefect ? "Đang cập nhật dữ liệu…" : "Đang lưu vào dữ liệu…";
+  setBtnLoading(btn, true); st.textContent = editingAdminDefect ? "Đang cập nhật dữ liệu…" : "Đang lưu vào dữ liệu…";
   try{
     const d = editingAdminDefect
       ? await api("apiAdminUpdateDefect", {
@@ -5414,7 +5679,7 @@ $("#btnAddAdminDefect").addEventListener("click", async () => {
     st.textContent = errMsg; st.classList.add("err");
     showToast(errMsg, true);
   }
-  btn.disabled = false;
+  setBtnLoading(btn, false);
 });
 
 $("#admDefectList").addEventListener("click", async (e) => {
@@ -5478,14 +5743,22 @@ function renderZaloPreview(){
   const areas = getAreaList(), cats = getCatList();
   list.innerHTML = zaloDraftRows.map((row, idx) => {
     const dayBadge = row.nextDay ? `<span class="zalo-badge">+1 ngày</span>` : "";
+    const isDef = row.group === "defect";
     if(zaloEditingIdx === idx){
-      const areaOpts = areas.map(a => `<option value="${escapeAttr(a)}"${a === row.area ? " selected" : ""}>${escapeAttr(a)}</option>`).join("");
+      const grpOpts = [
+        ["ops", "Nhóm: Thao tác"],
+        ["job", "Nhóm: Công tác"],
+        ["defect", "Nhóm: Khiếm khuyết"]
+      ].map(([v, lbl]) => `<option value="${v}"${row.group === v ? " selected" : ""}>${lbl}</option>`).join("");
+      const areaChoices = isDef ? DEFECT_SYSTEMS : areas;
+      const areaOpts = areaChoices.map(a => `<option value="${escapeAttr(a)}"${a === row.area ? " selected" : ""}>${escapeAttr(a)}</option>`).join("");
       const catOpts = `<option value="">-- Phân loại --</option>` + cats.map(c => `<option value="${escapeAttr(c)}"${c === row.category ? " selected" : ""}>${escapeAttr(c)}</option>`).join("");
       return `<div class="zalo-edit-card" data-zidx="${idx}">
         <div class="zalo-edit-grid">
+          <select class="z-grp">${grpOpts}</select>
           <input type="text" class="z-gio" value="${escapeAttr(row.gio)}" placeholder="HHhMM">
           <select class="z-area">${areaOpts}</select>
-          <select class="z-cat">${catOpts}</select>
+          ${isDef ? "" : `<select class="z-cat">${catOpts}</select>`}
         </div>
         <input type="text" class="z-text" value="${escapeAttr(row.text)}">
         <div class="zalo-edit-foot">
@@ -5495,11 +5768,13 @@ function renderZaloPreview(){
       </div>`;
     }
     const timeBadge = row.gio ? `<span class="entry-time">${escapeHtml(row.gio)}</span>` : "";
-    const meta = [row.area, row.category].filter(Boolean).join(" · ");
-    return `<div class="entry-card" data-zidx="${idx}">
+    const grpTag = isDef
+      ? `<span class="tag-chip tag-defect">Khiếm khuyết</span>`
+      : `<span class="tag-chip ${tagClassForType(row.group, row.category)}">${escapeHtml(row.category || (row.group === "ops" ? "Thao tác" : "Công tác"))}</span>`;
+    return `<div class="entry-card grp-${escapeAttr(row.group || "ops")}" data-zidx="${idx}">
       <div class="entry-body">
         <div class="entry-top">${timeBadge}<span>${escapeHtml(capitalizeFirst(row.text))}</span>${dayBadge}</div>
-        ${meta ? `<div class="entry-meta">${escapeHtml(meta)}</div>` : ""}
+        <div class="entry-tags">${row.area ? `<span class="tag-chip tag-area">${escapeHtml(row.area)}</span>` : ""}${grpTag}</div>
       </div>
       <div class="entry-actions">
         <button type="button" class="entry-btn edit" data-zact="edit">Sửa</button>
@@ -5571,6 +5846,20 @@ $("#zaloPreviewList").addEventListener("change", (e) => {
   if(!card) return;
   const row = zaloDraftRows[Number(card.dataset.zidx)];
   if(!row) return;
+  if(e.target.classList.contains("z-grp")){
+    const nextGrp = e.target.value;
+    row.group = nextGrp;
+    if(nextGrp === "defect"){
+      row.area = defectSystemName(row.area || guessArea(row.text));
+      row.category = "";
+    } else {
+      const areas = getAreaList();
+      if(!areas.includes(row.area)) row.area = guessArea(row.text);
+      if(!row.category) row.category = guessCategory(row.text, nextGrp);
+    }
+    renderZaloPreview();
+    return;
+  }
   if(e.target.classList.contains("z-area")) row.area = e.target.value;
   if(e.target.classList.contains("z-cat")) row.category = e.target.value;
 });
@@ -5653,15 +5942,18 @@ $("#btnPushZalo").addEventListener("click", async () => {
       }
     }
   }
-  btn.disabled = true;
+  setBtnLoading(btn, true);
   st.textContent = `Đang đẩy ${items.length} dòng vào dữ liệu…`;
   try{
     const res = await api("apiZaloSync", { ngayCa: workDate, caIndex, caLabel: "Ca " + shiftName, kip, items });
+    if(res && Array.isArray(res.defects)) applyDefects(res.defects);
     const added = res && typeof res.added === "number" ? res.added : items.length;
+    const addedDef = res && typeof res.addedDefect === "number" ? res.addedDefect : 0;
     const skipped = res && typeof res.skipped === "number" ? res.skipped : 0;
+    const defNote = addedDef > 0 ? ` (${addedDef} khiếm khuyết)` : "";
     const okMsg = skipped > 0
-      ? `Đã lưu ${added} dòng vào dữ liệu (bỏ qua ${skipped} dòng đã có).`
-      : `Đã lưu ${added} dòng vào dữ liệu.`;
+      ? `Đã lưu ${added} dòng vào dữ liệu${defNote} (bỏ qua ${skipped} dòng đã có).`
+      : `Đã lưu ${added} dòng vào dữ liệu${defNote}.`;
     st.textContent = okMsg;
     showToast("✓ " + okMsg);
     if(added > 0){ $("#zaloText").value = ""; zaloDraftRows = []; zaloEditingIdx = -1; renderZaloPreview(); }
@@ -5671,7 +5963,7 @@ $("#btnPushZalo").addEventListener("click", async () => {
     st.textContent = errMsg; st.classList.add("err");
     showToast(errMsg, true);
   }
-  btn.disabled = false;
+  setBtnLoading(btn, false);
 });
 
 const RECEIVE_GROUP_TABS = ["general", "prev", "defect"];
@@ -5818,6 +6110,14 @@ updateWriterUI(null);
 updateNavBadges();
 updateSyncUI();
 setInterval(applyEditLock, 30000);
+const btnToggleReport = $("#btnToggleReport");
+if(btnToggleReport){
+  btnToggleReport.addEventListener("click", () => {
+    const rt = $("#reportText");
+    const compact = rt.classList.toggle("is-compact");
+    btnToggleReport.textContent = compact ? "Mở rộng" : "Thu gọn";
+  });
+}
 startup();
 })();
 </script>
