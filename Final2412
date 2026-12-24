@@ -1873,9 +1873,8 @@ mark.hl{
         <button class="btn sm" type="button" id="btnCloseSearch">Quay lại</button>
       </div>
       <div class="metric" style="margin-top:0">
-        <label class="field">Từ khóa (không cần dấu: thiết bị, thao tác, sự cố...)</label>
         <input id="searchKeyword" type="text" placeholder="Ví dụ: CWP, rua luoi, cao rac, quay rac, cham shock...">
-        <div class="search-kw-pills" id="searchQuickKw">
+        <div class="search-kw-pills hidden" id="searchQuickKw">
           <button type="button" class="kw-chip" data-kw="cham shock">Châm shock</button>
           <button type="button" class="kw-chip" data-kw="luoi quay">Lưới quay</button>
           <button type="button" class="kw-chip" data-kw="rua">Rửa lưới/lọc</button>
@@ -1885,7 +1884,7 @@ mark.hl{
           <button type="button" class="kw-chip" data-kw="ve sinh">Vệ sinh</button>
         </div>
       </div>
-      <div class="quick-pills" id="searchQuickDates">
+      <div class="quick-pills hidden" id="searchQuickDates">
         <button type="button" class="pill-btn" data-qdays="0">Hôm nay</button>
         <button type="button" class="pill-btn" data-qdays="7">7 ngày</button>
         <button type="button" class="pill-btn" data-qdays="30">30 ngày</button>
@@ -5235,27 +5234,59 @@ let searchChartMode = "area";
 let searchDrill = null; // { kind: "act"|"area"|"type"|"kip"|"ca"|"day"|"month", value: string, label: string }
 let searchSortAsc = false;
 let searchStatsCache = null;
+let lastSearchQuery = { keyword: "", fromDate: "", toDate: "" };
 
 const SEARCH_ACTIONS = [
-  { key: "run",   label: "Chạy / Khởi động", dot: "run",   re: /(?:^|[\s,.;:()\-/])(chay|khoi dong|bat|dong dien|dua vao)(?=$|[\s,.;:()\-/])/ },
-  { key: "stop",  label: "Dừng / Ngừng",     dot: "stop",  re: /(?:^|[\s,.;:()\-/])(dung|ngung|tat|cat dien|co lap)(?=$|[\s,.;:()\-/])/ },
-  { key: "wash",  label: "Rửa / Vệ sinh",    dot: "wash",  re: /(?:^|[\s,.;:()\-/])(rua|ve sinh|xa can|thong loc|bom rua|xa day|xit rua)(?=$|[\s,.;:()\-/])/ },
-  { key: "dose",  label: "Châm Clo / Axit",  dot: "dose",  re: /cham|shock|axit|hcl|naoh|dinh luong|nhap.*binh/ },
-  { key: "sw",    label: "Chuyển / Đóng mở", dot: "sw",    re: /(?:^|[\s,.;:()\-/])(chuyen|doi|mo|dong)(?=$|[\s,.;:()\-/])/ },
-  { key: "fault", label: "Sửa chữa / Sự cố", dot: "fault", re: /sua chua|(?:^|[\s,.;:()\-/])(sua|su co|loi|hong|ket|trip|xi)(?=$|[\s,.;:()\-/])|ro ri|qua tai|khac phuc|khiem khuyet/ }
+  { key: "run",   label: "Chạy / Khởi động", dot: "run" },
+  { key: "stop",  label: "Dừng / Ngừng",     dot: "stop" },
+  { key: "wash",  label: "Rửa / Vệ sinh",    dot: "wash" },
+  { key: "dose",  label: "Châm Clo / Axit",  dot: "dose" },
+  { key: "sw",    label: "Chuyển / Đóng mở", dot: "sw" },
+  { key: "fault", label: "Sửa chữa / Sự cố", dot: "fault" }
 ];
 
 function getItemActionKeys(it){
+  const r = String(it.text || "").normalize("NFC").toLowerCase().trim();
   const s = stripVn(it.text || "");
   const t = stripVn(it.type || "");
   const out = [];
-  SEARCH_ACTIONS.forEach(a => {
-    if(a.key === "fault"){
-      if(/sua chua|su co/.test(t) || a.re.test(s)) out.push("fault");
-    } else if(a.re.test(s)){
-      out.push(a.key);
-    }
-  });
+
+  const isStop = /(?:^|[\s,.;:()\-/])(?:dừng|ngừng|tắt|cắt điện|cô lập)(?=$|[\s,.;:()\-/])/.test(r)
+    || /(?:^|[\s,.;:()\-/])(?:ngung|cat dien|co lap)(?=$|[\s,.;:()\-/])/.test(s)
+    || (!/sử dụng|đúng|xây dựng|dựng/.test(r) && /(?:^|[\s,.;:()\-/])dung\s+(?:bom|luoi|may|cham|quat|he thong|cwp|clo|cao rac|van)/.test(s));
+
+  const isRun = /(?:^|[\s,.;:()\-/])(?:chạy|khởi động|bật|đóng điện|đưa vào)(?=$|[\s,.;:()\-/])/.test(r)
+    || /(?:^|[\s,.;:()\-/])(?:chay|khoi dong|dua vao)(?=$|[\s,.;:()\-/])/.test(s);
+
+  const hasWash = /(?:^|[\s,.;:()\-/])(?:rửa|vệ sinh|xả cặn|thông lọc|xịt rửa)(?=$|[\s,.;:()\-/])/.test(r)
+    || /(?:^|[\s,.;:()\-/])(?:rua|ve sinh|xa can|thong loc|xit rua)(?=$|[\s,.;:()\-/])/.test(s)
+    || (!/đóng\s+van|dong\s+van/.test(r) && /(?:^|[\s,.;:()\-/])(?:xả đáy|xa day)(?=$|[\s,.;:()\-/])/.test(s));
+  const isStopWashOnly = isStop && !isRun && /(?:dung|ngung|tat)\s+(?:bom\s+)?rua/.test(s);
+  const isWash = hasWash && !isStopWashOnly;
+
+  const isDose = /châm|shock|axit|hcl|naoh|định lượng|nhập.*bình|cấp\s*clo|nhánh\s*clo/.test(r)
+    || /cham|shock|axit|hcl|naoh|dinh luong|nhap.*binh|cap\s*clo|nhanh\s*clo/.test(s);
+
+  let isSw = /(?:^|[\s,.;:()\-/])(?:chuyển|đổi|đóng|mở)(?=$|[\s,.;:()\-/])/.test(r)
+    || /(?:^|[\s,.;:()\-/])(?:chuyen|(?:dong|mo)\s+(?:van|cua|nhanh|kenh|ap|may cat|cb|aptomat)|doi\s+(?:bom|nhanh|kenh|loc|quat|ca|che do))(?=$|[\s,.;:()\-/])/.test(s);
+  if(/(?:^|[\s,.;:()\-/])đóng điện(?=$|[\s,.;:()\-/])/.test(r)
+    && !/(?:^|[\s,.;:()\-/])(?:chuyển|đổi|mở)(?=$|[\s,.;:()\-/])/.test(r)
+    && !/(?:^|[\s,.;:()\-/])đóng\s+(?!điện)/.test(r)){
+    isSw = false;
+  }
+
+  const isFault = /sua chua|su co/.test(t)
+    || /sửa chữa|sự cố|báo lỗi|bị lỗi|bị hỏng|rò rỉ|quá tải|khắc phục|khiếm khuyết|bị xì|xì hơi|xì nước|xì dầu|xì clo|xì phớt|xì khí|xì gas|rò xì/.test(r)
+    || /(?:^|[\s,.;:()\-/])(?:sửa|hỏng|kẹt|trip|lỗi)(?=$|[\s,.;:()\-/])/.test(r)
+    || /sua chua|su co|bi loi|bao loi|bi hong|ro ri|qua tai|khac phuc|khiem khuyet|bi xi|xi hoi|xi nuoc|xi dau|xi clo|xi phot|xi khi|xi gas|ro xi/.test(s)
+    || /(?:^|[\s,.;:()\-/])trip(?=$|[\s,.;:()\-/])/.test(s);
+
+  if(isRun) out.push("run");
+  if(isStop) out.push("stop");
+  if(isWash) out.push("wash");
+  if(isDose) out.push("dose");
+  if(isSw) out.push("sw");
+  if(isFault) out.push("fault");
   return out;
 }
 
@@ -5541,8 +5572,8 @@ function highlightSearchText(text, kwRaw){
 function buildSearchSummaryText(){
   const st = searchStatsCache;
   if(!st || !st.total) return "";
-  const kw = $("#searchKeyword").value.trim();
-  const f = $("#searchFrom").value, t = $("#searchTo").value;
+  const kw = lastSearchQuery.keyword;
+  const f = lastSearchQuery.fromDate, t = lastSearchQuery.toDate;
   const rangeStr = (f || t) ? `${f ? vnDate(f) : "đầu"} → ${t ? vnDate(t) : "nay"}` : "Toàn bộ thời gian";
   const lines = [
     `THỐNG KÊ TRA CỨU DỮ LIỆU (${rangeStr})`,
@@ -5589,7 +5620,7 @@ function renderSearchResults(){
   const filtered = getFilteredSearchItems();
   const totalMatched = filtered.length;
   const shown = filtered.slice(0, 300);
-  const kwRaw = $("#searchKeyword").value.trim();
+  const kwRaw = lastSearchQuery.keyword;
 
   if(searchDrill){
     drillBar.classList.remove("hidden");
@@ -5646,16 +5677,22 @@ async function runSearch(){
   st.classList.remove("err");
   setBtnLoading(btn, true);
   st.textContent = "";
+  const queryNow = {
+    keyword: $("#searchKeyword").value.trim(),
+    fromDate: $("#searchFrom").value,
+    toDate: $("#searchTo").value
+  };
   try{
     const r = await api("apiAdminSearchLog", {
-      keyword: $("#searchKeyword").value.trim(),
-      fromDate: $("#searchFrom").value,
-      toDate: $("#searchTo").value,
+      keyword: queryNow.keyword,
+      fromDate: queryNow.fromDate,
+      toDate: queryNow.toDate,
       kip: $("#searchKip").value,
       ca: $("#searchCa").value,
       area: $("#searchArea").value,
       type: $("#searchType").value
     });
+    lastSearchQuery = queryNow;
     adminSearchResults = Array.isArray(r.items) ? r.items : [];
     searchDrill = null;
     renderSearchStats();
@@ -5677,6 +5714,11 @@ $("#searchKeyword").addEventListener("keydown", (e) => { if(e.key === "Enter"){ 
 $("#searchKeyword").addEventListener("input", () => {
   const cur = stripVn($("#searchKeyword").value);
   $$("#searchQuickKw [data-kw]").forEach(b => b.classList.toggle("active", cur === stripVn(b.dataset.kw)));
+});
+["#searchFrom", "#searchTo"].forEach(sel => {
+  $(sel).addEventListener("change", () => {
+    $$("#searchQuickDates [data-qdays]").forEach(b => b.classList.remove("active"));
+  });
 });
 
 $("#searchQuickKw").addEventListener("click", (e) => {
@@ -5701,7 +5743,12 @@ $("#btnResetSearch").addEventListener("click", () => {
   $("#searchType").value = "";
   $$("#searchQuickKw [data-kw]").forEach(b => b.classList.remove("active"));
   $$("#searchQuickDates [data-qdays]").forEach(b => b.classList.toggle("active", b.dataset.qdays === "30"));
+  adminSearchResults = [];
+  searchStatsCache = null;
   searchDrill = null;
+  lastSearchQuery = { keyword: "", fromDate: "", toDate: "" };
+  $("#searchStatsCard").classList.add("hidden");
+  $("#searchResultCard").classList.add("hidden");
   $("#searchStatus").textContent = "";
   $("#searchStatus").classList.remove("err");
   $("#searchKeyword").focus();
@@ -5732,11 +5779,33 @@ $("#btnToggleSearchStats").addEventListener("click", () => {
   btn.textContent = hid ? "Mở rộng" : "Thu gọn";
 });
 
+async function copyPlainText(text){
+  if(!text) return false;
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  }catch(e){}
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, 999999);
+  let ok = false;
+  try{ ok = document.execCommand("copy"); }catch(e){}
+  ta.remove();
+  return ok;
+}
+
 $("#btnCopySearchStats").addEventListener("click", async () => {
   const text = buildSearchSummaryText();
   if(!text) return;
-  let ok = false;
-  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); ok = true; } }catch(e){}
+  const ok = await copyPlainText(text);
   showToast(ok ? "✓ Đã sao chép bảng thống kê tra cứu" : "Trình duyệt chặn tự sao chép", !ok);
 });
 
@@ -5752,14 +5821,12 @@ $("#btnCopySearch").addEventListener("click", async () => {
   if(!list.length) return;
   const header = searchDrill ? `KẾT QUẢ LỌC (${searchDrill.label} · ${list.length} dòng):\n` : "";
   const lines = header + list.map(it => `- ${vnDate(it.ngay)} ${it.gio ? it.gio + " " : ""}[${it.kip || it.ca}${it.area ? " - " + it.area : ""}]: ${it.text}`).join("\n");
-  let ok = false;
-  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(lines); ok = true; } }catch(e){}
+  const ok = await copyPlainText(lines);
   st.classList.remove("err");
   const msg = ok ? `Đã sao chép ${list.length} dòng kết quả.` : "Trình duyệt chặn tự sao chép.";
   st.textContent = msg;
   showToast(msg, !ok);
 });
-
 function downloadCsv(filename, headers, rows, metaInfo){
   const esc = v => String(v == null ? "" : v)
     .replace(/&/g, "&amp;")
@@ -5870,8 +5937,8 @@ $("#btnCsvSearch").addEventListener("click", () => {
   const list = getFilteredSearchItems();
   if(!list.length) return;
   const st = computeSearchStats(list);
-  const kw = $("#searchKeyword").value.trim();
-  const f = $("#searchFrom").value, t = $("#searchTo").value;
+  const kw = lastSearchQuery.keyword;
+  const f = lastSearchQuery.fromDate, t = lastSearchQuery.toDate;
   const rangeStr = (f || t) ? `${f ? vnDate(f) : "đầu"} → ${t ? vnDate(t) : "nay"}` : "Toàn bộ thời gian";
   const metaLines = [
     `Thời gian: ${rangeStr}` + (kw ? ` | Từ khóa: "${kw}"` : "") + (searchDrill ? ` | Lọc nhanh: ${searchDrill.label}` : ""),
