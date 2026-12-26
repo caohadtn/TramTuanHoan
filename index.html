@@ -632,7 +632,7 @@ input[type="date"], input[type="time"], input[type="month"]{
   display:block;
   -webkit-min-logical-width:calc(100% - 22px);
 }
-input[type="date"]::-webkit-date-and-time-value{text-align:left}
+input[type="date"]::-webkit-date-and-time-value,input[type="month"]::-webkit-date-and-time-value{text-align:left}
 input:focus,select:focus,textarea:focus{
   border-color:var(--primary);
   box-shadow:0 0 0 3px rgba(234,88,12,0.16);
@@ -1552,6 +1552,285 @@ mark.hl{
   background:rgba(250,204,21,0.32);
   color:#fef08a;
 }
+
+/* ================= LỊCH ĐI CA & LỊCH TUẦN (QUẢN TRỊ + LỐI TẮT CAO NIÊN HÀ) ================= */
+@media(max-width:860px){
+  .topbar-actions{gap:5px}
+  .icon-btn{padding:0 8px;height:34px}
+}
+.mycal-hero{
+  background:linear-gradient(135deg, #0f172a, #1e293b);
+  color:#ffffff;
+  border-radius:13px;
+  padding:13px 14px;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  border:1px solid rgba(255,255,255,0.08);
+}
+[data-theme="dark"] .mycal-hero{
+  background:linear-gradient(135deg, #1e293b, #0f172a);
+  border-color:var(--border);
+}
+.mycal-hero-lbl{
+  font-size:11px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:#fdba74;
+}
+.mycal-hero-main{
+  font-size:16px;
+  font-weight:800;
+  margin-top:2px;
+  line-height:1.3;
+}
+.mycal-hero-sub{
+  font-size:12.5px;
+  color:#cbd5e1;
+  margin-top:3px;
+}
+.mycal-hero-pill{
+  padding:5px 11px;
+  border-radius:999px;
+  background:rgba(249,115,22,0.22);
+  border:1px solid rgba(251,146,60,0.45);
+  color:#fed7aa;
+  font-size:12px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.mycal-hero-pill.live{
+  background:rgba(34,197,94,0.22);
+  border-color:rgba(74,222,128,0.5);
+  color:#bbf7d0;
+}
+
+.mycal-stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:6px;
+  margin-bottom:12px;
+}
+.mycal-stat{
+  background:var(--surface-alt);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:8px 6px;
+  text-align:center;
+}
+.mycal-stat-v{font-size:16px;font-weight:800;color:var(--text);line-height:1.2}
+.mycal-stat-v.s{color:var(--ok)}
+.mycal-stat-v.c{color:var(--primary)}
+.mycal-stat-v.k{color:#7e22ce}
+[data-theme="dark"] .mycal-stat-v.k{color:#c084fc}
+.mycal-stat-l{font-size:11px;font-weight:700;color:var(--muted);margin-top:2px}
+
+.mycal-nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  margin-bottom:10px;
+}
+.mycal-nav-title{
+  font-size:15.5px;
+  font-weight:800;
+  color:var(--text);
+  text-align:center;
+  flex:1;
+}
+
+.mycal-dow{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:4px;
+  margin-bottom:4px;
+  text-align:center;
+  font-size:11.5px;
+  font-weight:800;
+  color:var(--muted);
+}
+.mycal-grid{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:4px;
+}
+.mycal-cell{
+  min-height:66px;
+  border-radius:10px;
+  border:1.5px solid var(--border);
+  background:var(--surface);
+  padding:5px 4px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:flex-start;
+  text-align:left;
+  min-width:0;
+  transition:transform .1s, border-color .14s, box-shadow .14s;
+}
+.mycal-cell:active{transform:scale(0.97)}
+.mycal-cell.is-other{opacity:0.42}
+.mycal-cell.cal-s{background:#ecfdf5;border-color:#a7f3d0}
+.mycal-cell.cal-c{background:#fff7ed;border-color:#fed7aa}
+.mycal-cell.cal-k{background:#f5f3ff;border-color:#ddd6fe}
+.mycal-cell.cal-off{background:var(--surface-alt);border-color:var(--border)}
+
+[data-theme="dark"] .mycal-cell.cal-s{background:rgba(34,197,94,0.14);border-color:rgba(34,197,94,0.34)}
+[data-theme="dark"] .mycal-cell.cal-c{background:rgba(249,115,22,0.15);border-color:rgba(249,115,22,0.36)}
+[data-theme="dark"] .mycal-cell.cal-k{background:rgba(168,85,247,0.16);border-color:rgba(168,85,247,0.38)}
+[data-theme="dark"] .mycal-cell.cal-off{background:var(--surface-alt);border-color:var(--border)}
+
+.mycal-cell.is-today{
+  border-color:var(--info) !important;
+  box-shadow:0 0 0 1.5px var(--info);
+}
+.mycal-cell.is-selected{
+  border-color:var(--primary) !important;
+  box-shadow:0 0 0 2px rgba(234,88,12,0.28);
+}
+
+.mycal-cell-top{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:2px;
+}
+.mycal-num{font-size:13px;font-weight:800;color:var(--text);line-height:1.1}
+.mycal-today-dot{
+  font-size:9px;
+  font-weight:800;
+  padding:1px 4px;
+  border-radius:4px;
+  background:var(--primary);
+  color:#ffffff;
+  line-height:1.2;
+}
+.mycal-shift-lbl{
+  font-size:11.5px;
+  font-weight:800;
+  line-height:1.15;
+  margin-top:2px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+}
+.cal-s .mycal-shift-lbl{color:#15803d}
+.cal-c .mycal-shift-lbl{color:#c2410c}
+.cal-k .mycal-shift-lbl{color:#6d28d9}
+.cal-off .mycal-shift-lbl{color:var(--muted);font-weight:600}
+[data-theme="dark"] .cal-s .mycal-shift-lbl{color:#4ade80}
+[data-theme="dark"] .cal-c .mycal-shift-lbl{color:#fb923c}
+[data-theme="dark"] .cal-k .mycal-shift-lbl{color:#d8b4fe}
+
+.mycal-tag{
+  display:inline-block;
+  font-size:9.5px;
+  font-weight:800;
+  padding:1px 4px;
+  border-radius:4px;
+  line-height:1.2;
+  margin-top:2px;
+  max-width:100%;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.mycal-tag.assign{background:#f59e0b;color:#ffffff}
+.mycal-tag.ex{background:var(--info);color:#ffffff}
+.mycal-tag.extra{background:#0f172a;color:#ffffff}
+[data-theme="dark"] .mycal-tag.extra{background:#f1f5f9;color:#0f172a}
+
+.mycal-all-lines{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  margin-top:2px;
+}
+.mycal-all-ln{
+  font-size:10px;
+  font-weight:700;
+  color:var(--text-sub);
+  line-height:1.2;
+  padding:0 3px;
+  border-radius:4px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.mycal-all-ln.is-me{
+  background:var(--primary);
+  color:#ffffff;
+  font-weight:800;
+}
+
+.mycal-legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 12px;
+  margin-top:10px;
+  padding-top:9px;
+  border-top:1px solid var(--border);
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--muted);
+}
+.mycal-leg-item{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.mycal-leg-box{
+  width:11px;
+  height:11px;
+  border-radius:3px;
+  border:1px solid transparent;
+  flex-shrink:0;
+}
+.mycal-leg-box.s{background:#dcfce7;border-color:#86efac}
+.mycal-leg-box.c{background:#ffedd5;border-color:#fdba74}
+.mycal-leg-box.k{background:#ede9fe;border-color:#c4b5fd}
+.mycal-leg-box.off{background:var(--surface-alt);border-color:var(--line)}
+.mycal-leg-box.assign{background:#f59e0b}
+.mycal-leg-box.ex{background:var(--info)}
+
+.mycal-detail-list{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  margin-top:8px;
+}
+.mycal-detail-row{
+  background:var(--surface-alt);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:9px 11px;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:8px;
+}
+.mycal-detail-row.is-me{
+  border-color:var(--primary);
+  background:var(--primary-soft);
+}
+.mycal-detail-title{font-size:13.5px;font-weight:800;color:var(--text)}
+.mycal-detail-sub{font-size:12.5px;color:var(--text-sub);margin-top:2px;font-weight:600}
+.sched-me{color:var(--primary);font-weight:800}
+
+@media(max-width:420px){
+  .mycal-cell{min-height:60px;padding:4px 3px}
+  .mycal-num{font-size:12px}
+  .mycal-shift-lbl{font-size:10.5px}
+  .mycal-tag{font-size:8.5px;padding:1px 3px}
+}
 </style>
 <script>try{if(localStorage.getItem("qt_shift_theme_v1")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
 </head>
@@ -1580,6 +1859,10 @@ mark.hl{
     </div>
 
     <div class="topbar-actions">
+      <button class="icon-btn hidden" type="button" id="btnOpenMyCal" title="Lối tắt mở nhanh Lịch đi ca">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="btn-label">Lịch ca</span>
+      </button>
       <button class="icon-btn hidden" type="button" id="btnOpenSearch" title="Tra cứu dữ liệu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <span class="btn-label">Tra cứu</span>
@@ -2000,21 +2283,66 @@ mark.hl{
     </div>
 
     <div class="seg-bar scroll-bar" id="adminSubBar">
-      <button class="seg-btn active" type="button" data-admin-sub="week">Lịch tuần</button>
+      <button class="seg-btn active" type="button" data-admin-sub="week">Lịch ca</button>
       <button class="seg-btn" type="button" data-admin-sub="swap">Điều/Đổi ca</button>
       <button class="seg-btn" type="button" data-admin-sub="defects">Khiếm khuyết</button>
       <button class="seg-btn" type="button" data-admin-sub="people">Nhân sự</button>
       <button class="seg-btn" type="button" data-admin-sub="zalo">Nhập Zalo</button>
     </div>
 
-    <!-- MỤC CON 0: LỊCH TRỰC TUẦN & KIỂM SOÁT GIAO CA -->
+    <!-- MỤC CON 0: LỊCH CA (THÁNG / BẢNG 7 NGÀY) & KIỂM SOÁT GIAO CA -->
     <div data-admin-panel="week">
-      <div class="card">
+      <div class="card" id="adminCalCard">
         <div class="card-head">
-          <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Lịch trực 7 ngày tới (đã ghép Điều/Đổi ca)</span></h2>
+          <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span id="adminCalTitle">Lịch trực ca</span></h2>
           <button class="btn sm" type="button" id="btnReloadAdminWeek"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
         </div>
-        <div class="sched-wrap" id="weekScheduleWrap"></div>
+
+        <div class="seg-bar" id="myCalModeBar">
+          <button class="seg-btn active" type="button" data-cal-mode="mine" id="btnCalModeMine">Của tôi</button>
+          <button class="seg-btn" type="button" data-cal-mode="all">Cả 5 kíp</button>
+          <button class="seg-btn" type="button" data-cal-mode="week">Bảng 7 ngày</button>
+        </div>
+
+        <div id="myCalMonthView">
+          <div id="myCalHero" class="mycal-hero"></div>
+          <div id="myCalStats" class="mycal-stats"></div>
+
+          <div class="mycal-nav">
+            <button class="btn sm" type="button" id="btnMyCalPrev" aria-label="Tháng trước">◀</button>
+            <div class="mycal-nav-title" id="myCalMonthTitle">Tháng -- / ----</div>
+            <button class="btn sm" type="button" id="btnMyCalToday">Hôm nay</button>
+            <button class="btn sm" type="button" id="btnMyCalNext" aria-label="Tháng sau">▶</button>
+          </div>
+
+          <p class="hint" id="myCalHint" style="margin-bottom:8px"></p>
+
+          <div class="mycal-dow">
+            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+          </div>
+          <div id="myCalGrid" class="mycal-grid"></div>
+
+          <div class="mycal-legend">
+            <span class="mycal-leg-item"><span class="mycal-leg-box s"></span>Sáng (7–15h)</span>
+            <span class="mycal-leg-item"><span class="mycal-leg-box c"></span>Chiều (15–23h)</span>
+            <span class="mycal-leg-item"><span class="mycal-leg-box k"></span>Khuya (23–7h)</span>
+            <span class="mycal-leg-item"><span class="mycal-leg-box off"></span>Nghỉ</span>
+            <span class="mycal-leg-item"><span class="mycal-leg-box assign"></span>Điều ca</span>
+            <span class="mycal-leg-item"><span class="mycal-leg-box ex"></span>Đổi ca</span>
+          </div>
+        </div>
+
+        <div id="myCalWeekView" class="hidden">
+          <div class="sched-wrap" id="weekScheduleWrap"></div>
+        </div>
+      </div>
+
+      <div class="card" id="myCalDetailCard">
+        <div class="card-head">
+          <h2 class="card-title" id="myCalDetailTitle">Chi tiết ngày</h2>
+          <button class="btn sm success" type="button" id="btnCopyMyCal">Copy lịch tháng</button>
+        </div>
+        <div id="myCalDetailBody"></div>
       </div>
 
       <div class="card">
@@ -2394,6 +2722,7 @@ const DEFAULT_CATS = [
 
 let catalogAreas = [];
 let catalogTypes = [];
+let shiftCycle = [];
 let adminPeople = [];
 let adminSwaps = [];
 let adminUnfin = [];
@@ -4153,6 +4482,7 @@ function cacheLists(b){
       khuVuc: cleanAreas,
       phanLoai: b.phanLoai,
       roster: b.roster || null,
+      cycle: (Array.isArray(b.cycle) && b.cycle.length) ? b.cycle : (shiftCycle.length ? shiftCycle : null),
       areaRules: Array.isArray(b.areaRules) ? b.areaRules : null,
       catRules: Array.isArray(b.catRules) ? b.catRules : null
     }));
@@ -4165,6 +4495,7 @@ function useCachedLists(){
       if(Array.isArray(c.khuVuc)) catalogAreas = c.khuVuc.filter(x => stripVn(x) !== "khong co cong tac");
       if(Array.isArray(c.phanLoai)) catalogTypes = c.phanLoai.slice();
       if(c.roster) roster = c.roster;
+      if(Array.isArray(c.cycle) && c.cycle.length) shiftCycle = c.cycle;
       const ar = compileRules(c.areaRules); if(ar) areaRules = ar;
       const cr = compileRules(c.catRules); if(cr) catRules = cr;
       refreshDuringFormFields();
@@ -4173,12 +4504,11 @@ function useCachedLists(){
   }catch(e){}
   return false;
 }
-  let shiftCycle = [];
 function applyLists(b){
   if(Array.isArray(b.khuVuc) && b.khuVuc.length) catalogAreas = b.khuVuc.filter(x => stripVn(x) !== "khong co cong tac");
   if(Array.isArray(b.phanLoai) && b.phanLoai.length) catalogTypes = b.phanLoai.slice();
   if(b.roster && Object.keys(b.roster).length) roster = b.roster;
-  if(Array.isArray(b.cycle) && b.cycle.length){ shiftCycle = b.cycle; syncZaloKip(); }
+  if(Array.isArray(b.cycle) && b.cycle.length){ shiftCycle = b.cycle; syncZaloKip(); if(isAdminCalVisible()) renderAdminCalendar(); }
   const ar = compileRules(b.areaRules); if(ar) areaRules = ar;
   const cr = compileRules(b.catRules); if(cr) catRules = cr;
   refreshDuringFormFields();
@@ -4201,6 +4531,16 @@ function updateHandoverBadge(){
   $$('[data-badge="mailRemind"]').forEach(el => el.classList.toggle("is-zero", !needMail));
 }
 
+function isScheduledInCurrentShift(b){
+  if(!b || !b.person || !b.person.ten) return false;
+  const myNorm = stripVn(b.person.ten);
+  const staffArr = Array.isArray(b.staff) ? b.staff : [];
+  if(staffArr.length){
+    return staffArr.some(s => stripVn(String(s).replace(/\s*\(thế ca\)\s*$/i, "")) === myNorm);
+  }
+  return !!(b.ctx && b.ctx.kip && b.person.kip === b.ctx.kip);
+}
+
 function renderWriterBox(b){
   const txt = $("#writerText"), claim = $("#btnClaim"), save = $("#btnJobSave");
   const box = txt ? txt.closest(".writer-box") : null;
@@ -4217,16 +4557,24 @@ function renderWriterBox(b){
     save.disabled = true;
     return;
   }
-  if(!b.writer){
-    txt.textContent = "Chưa ai giữ quyền ghi ca này. Bạn sẽ giữ quyền khi bấm Lưu.";
-    claim.textContent = "Nhận quyền ghi ngay";
-    claim.classList.remove("hidden");
+  if(b.writer === b.person.ten){
+    txt.textContent = "Bạn đang giữ quyền ghi ca này.";
     if(box) box.classList.remove("hidden");
     save.disabled = false;
     return;
   }
-  if(b.writer === b.person.ten){
-    txt.textContent = "Bạn đang giữ quyền ghi ca này.";
+  if(!b.writer){
+    if(b.person && b.person.isAdmin && !isScheduledInCurrentShift(b)){
+      txt.textContent = `Ca của Kíp ${b.ctx.kip} — đang ở chế độ Chỉ xem để tránh giữ nhầm quyền ghi.`;
+      claim.textContent = "Nhận quyền ghi (Admin)";
+      claim.classList.remove("hidden");
+      if(box) box.classList.remove("hidden");
+      save.disabled = true;
+      return;
+    }
+    txt.textContent = "Chưa ai giữ quyền ghi ca này. Bạn sẽ giữ quyền khi bấm Lưu.";
+    claim.textContent = "Nhận quyền ghi ngay";
+    claim.classList.remove("hidden");
     if(box) box.classList.remove("hidden");
     save.disabled = false;
     return;
@@ -4257,6 +4605,9 @@ function editState(){
   if(!draftIsCurrentShift(b)) return { ok: false, canClaim: false, reason: `Đang mở dữ liệu của ${$("#shift").value.split("|")[0]} (${vnDate($("#workDate").value)}) — chỉ xem. Bấm "Mở ca mới của tôi" để thao tác ca này.` };
   if(expiresAt && Date.now() > expiresAt) return { ok: false, canClaim: false, reason: "Đã hết thời gian trong ca — chỉ xem. Giao ca chỉ lưu được trong ca." };
   if(b.writer && b.writer !== b.person.ten) return { ok: false, canClaim: true, reason: `Đang do ${b.writer} ghi — bạn chỉ xem.` };
+  if(!b.writer && b.person && b.person.isAdmin && !isScheduledInCurrentShift(b)){
+    return { ok: false, canClaim: true, adminStandby: true, reason: `Ca trực của Kíp ${b.ctx.kip} — đang ở chế độ Chỉ xem (Admin). Bấm "Nhận quyền ghi (Admin)" nếu cần ghi hộ.` };
+  }
   return { ok: true };
 }
 
@@ -4272,7 +4623,9 @@ function applyEditLock(){
   const btnHo = $("#btnHandover");
   if(btnHo){
     const b = session.boot;
-    const canHoLate = !!(b && b.eligible && draftIsCurrentShift(b) && (!b.writer || b.writer === b.person.ten) && handoverExpiresAt && Date.now() <= handoverExpiresAt);
+    const isMyOwn = !!(b && isScheduledInCurrentShift(b));
+    const hasWriteHolder = !!(b && (isMyOwn ? (!b.writer || b.writer === b.person.ten) : (b.writer === b.person.ten)));
+    const canHoLate = !!(b && b.eligible && draftIsCurrentShift(b) && hasWriteHolder && handoverExpiresAt && Date.now() <= handoverExpiresAt);
     btnHo.disabled = !(st.ok || canHoLate) || btnHo.classList.contains("is-loading");
   }
   if(!st.ok){
@@ -4290,7 +4643,9 @@ function applyEditLock(){
   } else if(!st.ok){
     lockBar.classList.remove("hidden", "err"); lockBar.classList.toggle("loading", !!st.loading);
     lockText.textContent = st.reason;
-    btnRetry.classList.add("hidden"); btnClaim2.classList.toggle("hidden", !st.canClaim);
+    btnRetry.classList.add("hidden");
+    btnClaim2.textContent = st.adminStandby ? "Nhận quyền ghi (Admin)" : "Nhận quyền ghi";
+    btnClaim2.classList.toggle("hidden", !st.canClaim);
   } else {
     lockBar.classList.add("hidden"); lockBar.classList.remove("err", "loading");
     btnRetry.classList.add("hidden"); btnClaim2.classList.add("hidden");
@@ -4998,9 +5353,13 @@ function cacheUser(person){
 function getCachedUser(){
   try{ return JSON.parse(localStorage.getItem(USER_KEY) || "null"); }catch(e){ return null; }
 }
+function isHaUser(person){
+  return !!(person && stripVn(person.ten) === "cao nien ha");
+}
 function formatUserLabel(person){
   if(!person || !person.ten) return "Chưa đăng nhập";
-  return `${person.ten}${person.kip ? " · Kíp " + person.kip : ""}${person.isAdmin ? " (Admin)" : ""}`;
+  if(person.isAdmin) return `${person.ten} · Admin`;
+  return `${person.ten}${person.kip ? " · Kíp " + person.kip : ""}`;
 }
 function showLogin(msg){
   loginOverlay.classList.remove("hidden");
@@ -5011,17 +5370,29 @@ function showLogin(msg){
 function syncAdminVisibility(person){
   const isLoggedIn = !!(person && person.ten);
   const isAdmin = !!(person && person.isAdmin);
+  const isHaAdmin = isAdmin && isHaUser(person);
   $("#btnSwitchUser").classList.toggle("hidden", !isLoggedIn);
   $("#btnOpenSearch").classList.toggle("hidden", !isAdmin);
+  const calBtn = $("#btnOpenMyCal");
+  if(calBtn) calBtn.classList.toggle("hidden", !isHaAdmin);
+  const mineBtn = $("#btnCalModeMine");
+  const modeBar = $("#myCalModeBar");
+  if(mineBtn) mineBtn.classList.toggle("hidden", !isHaAdmin);
+  if(modeBar) modeBar.style.gridTemplateColumns = isHaAdmin ? "repeat(3,minmax(0,1fr))" : "1fr 1fr";
+  if(!isHaAdmin && myCalMode === "mine") myCalMode = "week";
   $$('[data-tab="admin"]').forEach(el => el.classList.toggle("hidden", !isAdmin));
   if(!isAdmin){
     adminPeople = []; adminSwaps = []; adminLoaded = false;
     adminDefects = []; adminDefectsLoaded = false;
+    adminSearchResults = []; searchStatsCache = null; searchDrill = null;
+    const sc = $("#searchStatsCard"); if(sc) sc.classList.add("hidden");
+    const rc = $("#searchResultCard"); if(rc) rc.classList.add("hidden");
     const admPage = document.querySelector('[data-page="admin"]');
     if(admPage && !admPage.classList.contains("hidden")) switchTab("general");
     const srchPage = document.querySelector('[data-page="search"]');
     if(srchPage && !srchPage.classList.contains("hidden")) switchTab("general");
   }
+  updateMyCalShortcutActive();
 }
 
 function logout(msg){
@@ -5029,6 +5400,7 @@ function logout(msg){
   setBoot(null, true);
   localStorage.removeItem(PIN_KEY);
   localStorage.removeItem(USER_KEY);
+  myCalYear = 0; myCalMonth = 0; myCalSelectedIso = ""; myCalMode = "mine";
   $("#whoami").textContent = "Chưa đăng nhập";
   syncAdminVisibility(null);
   resetHistoricalMailView();
@@ -5200,6 +5572,11 @@ function applyBoot(b, init){
     if(editState().ok && pendingQueue.some(op => op.status === "sending" && op.shiftKey === curSk)){
       processPendingQueue();
     }
+  }
+  if(b.person && b.person.isAdmin && isAdminPageOpen()){
+    renderAdminDash();
+    if(isAdminCalVisible()) renderAdminCalendar();
+    if(!adminLoaded && !adminLoadingSwaps) loadAdminData(false);
   }
 }
 
@@ -6002,11 +6379,238 @@ $("#adminDash").addEventListener("click", (e) => {
   if(card) switchAdminSub(card.dataset.dashGo);
 });
 
+let myCalYear = 0;
+let myCalMonth = 0; // 1..12
+let myCalSelectedIso = "";
+let myCalMode = "mine"; // "mine" | "all" | "week"
+let adminSubActive = "week";
+let adminLoadingSwaps = false;
+let lastNonAdminTab = "general";
+
+const MYCAL_SHIFT_FULL = ["Ca Sáng (07h00–15h00)", "Ca Chiều (15h00–23h00)", "Ca Khuya (23h00–07h00)"];
+const MYCAL_SHIFT_SHORT = ["Sáng", "Chiều", "Khuya"];
+const MYCAL_SHIFT_CLS = ["cal-s", "cal-c", "cal-k"];
+const MYCAL_DOW_LONG = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+
+function isAdminPageOpen(){
+  const p = document.querySelector('[data-page="admin"]');
+  return !!(p && !p.classList.contains("hidden"));
+}
+function isAdminCalVisible(){
+  return isAdminPageOpen() && adminSubActive === "week";
+}
+function updateMyCalShortcutActive(){
+  const btn = $("#btnOpenMyCal");
+  if(!btn) return;
+  const active = isAdminCalVisible() && myCalMode === "mine";
+  btn.classList.toggle("active", active);
+}
+function getMyCalOwnerName(){
+  const p = (session.boot && session.boot.person) || getCachedUser();
+  return (p && p.ten) ? p.ten : "Cao Niên Hà";
+}
+
+function getEffectiveShiftForCal(dateIso, caIdx){
+  const kip = getExpectedKipForShift(dateIso, caIdx);
+  const baseNames = (roster[kip] || []).slice();
+  const sws = adminSwaps.filter(s => s.ngay === dateIso && s.ca === caIdx);
+  const absentNorms = sws.map(s => stripVn(s.vang));
+  const activeNames = baseNames.filter(n => !absentNorms.includes(stripVn(n)));
+  sws.forEach(s => {
+    if(s.the && !activeNames.some(n => stripVn(n) === stripVn(s.the))){
+      activeNames.push(s.the);
+    }
+  });
+  return { kip, baseNames, sws, activeNames };
+}
+
+function getMyDaySchedule(dateIso){
+  const myNorm = stripVn(getMyCalOwnerName());
+  const working = [];
+  const offBySwaps = [];
+
+  for(let caIdx = 0; caIdx < 3; caIdx++){
+    const info = getEffectiveShiftForCal(dateIso, caIdx);
+    const inBase = info.baseNames.some(n => stripVn(n) === myNorm);
+    const swOut = info.sws.find(s => stripVn(s.vang) === myNorm);
+    const swIn = info.sws.find(s => stripVn(s.the) === myNorm);
+
+    if(inBase && swOut){
+      offBySwaps.push({
+        caIdx,
+        kip: info.kip,
+        loai: swOut.loai === "Đổi ca" ? "Đổi ca" : "Điều ca",
+        subBy: swOut.the
+      });
+    } else if(inBase || swIn){
+      const teammates = info.activeNames.filter(n => stripVn(n) !== myNorm);
+      working.push({
+        caIdx,
+        kip: info.kip,
+        loai: swIn ? (swIn.loai === "Đổi ca" ? "Đổi ca" : "Điều ca") : "",
+        replacedWho: swIn ? swIn.vang : "",
+        teammates
+      });
+    }
+  }
+  return { dateIso, working, offBySwaps };
+}
+
+function findNextMyShift(){
+  if(!shiftCycle.length) return null;
+  const now = new Date();
+  const todayIso = adminTodayIso || todayISO();
+  const startIso = addDaysISO(todayIso, -1);
+
+  for(let d = 0; d <= 21; d++){
+    const iso = addDaysISO(startIso, d);
+    const sched = getMyDaySchedule(iso);
+    const p = iso.split("-").map(Number);
+    for(const w of sched.working){
+      const startH = SHIFT_START_HOURS[w.caIdx];
+      const stMs = new Date(p[0], p[1] - 1, p[2], startH, 0, 0, 0).getTime();
+      const endMs = stMs + 8 * 3600000;
+      const nowMs = now.getTime();
+      if(nowMs <= endMs){
+        const isLive = nowMs >= stMs && nowMs <= endMs;
+        return Object.assign({ dateIso: iso, isLive, stMs, endMs }, w);
+      }
+    }
+  }
+  return null;
+}
+
+function fmtIsoDow(iso){
+  const p = String(iso || "").split("-").map(Number);
+  if(p.length !== 3) return vnDate(iso);
+  const dow = MYCAL_DOW_LONG[new Date(p[0], p[1] - 1, p[2]).getDay()];
+  return `${dow}, ${vnDate(iso)}`;
+}
+
+function renderMyCalHero(){
+  const box = $("#myCalHero");
+  if(!box) return;
+  if(myCalMode !== "mine"){
+    box.classList.add("hidden");
+    return;
+  }
+  box.classList.remove("hidden");
+  if(!shiftCycle.length){
+    box.innerHTML = `<div><div class="mycal-hero-lbl">Lịch trực cá nhân</div><div class="mycal-hero-main">Đang tải chu kỳ ca…</div></div>`;
+    return;
+  }
+  const nxt = findNextMyShift();
+  if(!nxt){
+    box.innerHTML = `<div><div class="mycal-hero-lbl">Ca tiếp theo</div><div class="mycal-hero-main">Chưa tìm thấy ca trong 21 ngày tới</div></div>`;
+    return;
+  }
+  const todayIso = adminTodayIso || todayISO();
+  const diffDays = daysBetweenIso(todayIso, nxt.dateIso);
+  const pillTxt = nxt.isLive ? "Đang trực" : (nxt.dateIso === todayIso ? "Hôm nay" : (nxt.dateIso === addDaysISO(todayIso, 1) ? "Ngày mai" : `Còn ${diffDays} ngày`));
+  const swapNote = nxt.loai ? ` · ${nxt.loai}${nxt.replacedWho ? " (thay " + nxt.replacedWho + ")" : ""}` : "";
+  const mateStr = nxt.teammates.length ? `Cùng ca: ${nxt.teammates.join(", ")}` : `Kíp ${nxt.kip}`;
+
+  box.innerHTML = `
+    <div style="min-width:0;flex:1">
+      <div class="mycal-hero-lbl">${nxt.isLive ? "Ca đang trực" : "Ca tiếp theo của bạn"}</div>
+      <div class="mycal-hero-main">${escapeHtml(MYCAL_SHIFT_FULL[nxt.caIdx])}</div>
+      <div class="mycal-hero-sub">${escapeHtml(fmtIsoDow(nxt.dateIso))} · ${escapeHtml(mateStr)}${escapeHtml(swapNote)}</div>
+    </div>
+    <span class="mycal-hero-pill${nxt.isLive ? " live" : ""}">${escapeHtml(pillTxt)}</span>`;
+}
+
+function renderMyCalDetail(){
+  const cardEl = $("#myCalDetailCard"), titleEl = $("#myCalDetailTitle"), bodyEl = $("#myCalDetailBody"), copyBtn = $("#btnCopyMyCal");
+  if(!cardEl || !titleEl || !bodyEl) return;
+  if(myCalMode === "week"){
+    cardEl.classList.add("hidden");
+    return;
+  }
+  cardEl.classList.remove("hidden");
+  const curPerson = (session.boot && session.boot.person) || getCachedUser();
+  const isHa = isHaUser(curPerson);
+  if(copyBtn) copyBtn.classList.toggle("hidden", myCalMode !== "mine");
+
+  const iso = myCalSelectedIso || adminTodayIso || todayISO();
+  titleEl.textContent = `Chi tiết ${fmtIsoDow(iso)}`;
+
+  if(!shiftCycle.length){
+    bodyEl.innerHTML = `<div class="entry-empty">Chưa tải chu kỳ ca từ máy chủ.</div>`;
+    return;
+  }
+
+  const myNorm = isHa ? stripVn(getMyCalOwnerName()) : "";
+  const topLines = [];
+
+  if(myCalMode === "mine" && isHa){
+    const sched = getMyDaySchedule(iso);
+    if(sched.working.length){
+      sched.working.forEach(w => {
+        const swapTag = w.loai
+          ? `<span class="${w.loai === "Đổi ca" ? "badge-exchange" : "badge-assign"}">${escapeHtml(w.loai)}</span>`
+          : "";
+        const repNote = w.replacedWho ? ` · Thay cho ${w.replacedWho}` : "";
+        const mateNote = w.teammates.length ? `Cùng ca: ${w.teammates.join(", ")}` : "Trực 1 mình";
+        topLines.push(`<div class="mycal-detail-row is-me">
+          <div>
+            <div class="mycal-detail-title">Bạn trực: ${escapeHtml(MYCAL_SHIFT_FULL[w.caIdx])} (Kíp ${escapeHtml(w.kip)})${swapTag}</div>
+            <div class="mycal-detail-sub">${escapeHtml(mateNote)}${escapeHtml(repNote)}</div>
+          </div>
+        </div>`);
+      });
+    } else {
+      const offNote = sched.offBySwaps.length
+        ? sched.offBySwaps.map(o => `${o.loai} ca ${MYCAL_SHIFT_SHORT[o.caIdx]} (${o.subBy} làm thay)`).join("; ")
+        : "Theo lịch chu kỳ 10 ngày";
+      topLines.push(`<div class="mycal-detail-row">
+        <div>
+          <div class="mycal-detail-title">Ngày nghỉ</div>
+          <div class="mycal-detail-sub">${escapeHtml(offNote)}</div>
+        </div>
+      </div>`);
+    }
+
+    if(sched.working.length && sched.offBySwaps.length){
+      sched.offBySwaps.forEach(o => {
+        topLines.push(`<div class="mycal-detail-row">
+          <div>
+            <div class="mycal-detail-title">Nghỉ ca gốc: ${escapeHtml(MYCAL_SHIFT_SHORT[o.caIdx])} <span class="${o.loai === "Đổi ca" ? "badge-exchange" : "badge-assign"}">${escapeHtml(o.loai)}</span></div>
+            <div class="mycal-detail-sub">${escapeHtml(o.subBy)} làm thay</div>
+          </div>
+        </div>`);
+      });
+    }
+  }
+
+  const allShiftsHtml = [0, 1, 2].map(caIdx => {
+    const info = getEffectiveShiftForCal(iso, caIdx);
+    const hasMe = !!(myNorm && info.activeNames.some(n => stripVn(n) === myNorm));
+    const namesHtml = info.activeNames.map(n => {
+      const swIn = info.sws.find(s => stripVn(s.the) === stripVn(n));
+      const tag = swIn ? ` (${swIn.loai === "Đổi ca" ? "Đổi" : "Điều"})` : "";
+      const label = escapeHtml(n + tag);
+      return (myNorm && stripVn(n) === myNorm) ? `<strong>${label}</strong>` : label;
+    }).join(", ");
+    return `<div class="mycal-detail-row${hasMe ? " is-me" : ""}">
+      <div>
+        <div class="mycal-detail-title"><span class="badge-kip">${escapeHtml(MYCAL_SHIFT_SHORT[caIdx])} · Kíp ${escapeHtml(info.kip)}</span></div>
+        <div class="mycal-detail-sub">${namesHtml || "Chưa có nhân sự"}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  bodyEl.innerHTML = topLines.length
+    ? `<div class="mycal-detail-list">${topLines.join("")}</div><div class="srch-sub-head" style="margin-top:12px">Cả 3 ca trong ngày</div><div class="mycal-detail-list">${allShiftsHtml}</div>`
+    : `<div class="mycal-detail-list">${allShiftsHtml}</div>`;
+}
+
 function renderWeekSchedule(){
   const wrap = $("#weekScheduleWrap");
   if(!wrap) return;
   if(!shiftCycle.length){ wrap.innerHTML = `<div class="entry-empty">Chưa tải chu kỳ ca từ máy chủ.</div>`; return; }
   const today = adminTodayIso || todayISO();
+  const curPerson = (session.boot && session.boot.person) || getCachedUser();
+  const myNorm = isHaUser(curPerson) ? stripVn(getMyCalOwnerName()) : "";
   const dayNames = ["CN","T2","T3","T4","T5","T6","T7"];
   const rowsHtml = [];
   for(let offset = 0; offset < 7; offset++){
@@ -6017,18 +6621,161 @@ function renderWeekSchedule(){
       const kip = getExpectedKipForShift(iso, caIdx);
       const baseNames = (roster[kip] || []).slice();
       const sws = adminSwaps.filter(s => s.ngay === iso && s.ca === caIdx);
-      const absent = sws.map(s => s.vang);
-      const active = baseNames.filter(n => !absent.includes(n));
+      const absentNorms = sws.map(s => stripVn(s.vang));
+      const active = baseNames.filter(n => !absentNorms.includes(stripVn(n)));
       const tags = sws.map(s => {
         const isEx = s.loai === "Đổi ca";
-        return `<div class="sched-swap-tag${isEx ? " ex" : ""}">${isEx ? "Đổi" : "Điều"}: ${escapeHtml(s.the)}</div>`;
+        const isMeTag = myNorm && stripVn(s.the) === myNorm;
+        return `<div class="sched-swap-tag${isEx ? " ex" : ""}">${isEx ? "Đổi" : "Điều"}: ${isMeTag ? `<strong>${escapeHtml(s.the)}</strong>` : escapeHtml(s.the)}</div>`;
       }).join("");
-      const namesHtml = active.map(n => `<div>${escapeHtml(n)}</div>`).join("");
+      const namesHtml = active.map(n => {
+        const isMe = myNorm && stripVn(n) === myNorm;
+        return `<div${isMe ? ' class="sched-me"' : ""}>${escapeHtml(n)}</div>`;
+      }).join("");
       return `<td><div class="sched-kip">Kíp ${escapeHtml(kip)}</div>${namesHtml}${tags}</td>`;
     }).join("");
     rowsHtml.push(`<tr class="${offset === 0 ? "is-today" : ""}"><td class="sched-day">${dow}<br>${escapeHtml(vnDate(iso).slice(0, 5))}</td>${cells}</tr>`);
   }
   wrap.innerHTML = `<table class="sched-table"><thead><tr><th>Ngày</th><th>Sáng (7–15h)</th><th>Chiều (15–23h)</th><th>Khuya (23–7h)</th></tr></thead><tbody>${rowsHtml.join("")}</tbody></table>`;
+}
+
+function renderAdminCalendar(){
+  const curPerson = (session.boot && session.boot.person) || getCachedUser();
+  const isHa = isHaUser(curPerson);
+  if(!isHa && myCalMode === "mine") myCalMode = "week";
+
+  $$("#myCalModeBar [data-cal-mode]").forEach(b => b.classList.toggle("active", b.dataset.calMode === myCalMode));
+  const titleHead = $("#adminCalTitle");
+  if(titleHead){
+    titleHead.textContent = myCalMode === "mine"
+      ? `Lịch đi ca · ${getMyCalOwnerName()}`
+      : (myCalMode === "all" ? "Lịch trực tháng · Cả 5 kíp" : "Lịch trực 7 ngày tới (đã ghép Điều/Đổi ca)");
+  }
+
+  const monthView = $("#myCalMonthView"), weekView = $("#myCalWeekView");
+  if(monthView) monthView.classList.toggle("hidden", myCalMode === "week");
+  if(weekView) weekView.classList.toggle("hidden", myCalMode !== "week");
+
+  updateMyCalShortcutActive();
+
+  if(myCalMode === "week"){
+    renderWeekSchedule();
+    renderMyCalDetail();
+    return;
+  }
+
+  const gridEl = $("#myCalGrid"), titleEl = $("#myCalMonthTitle"), statsEl = $("#myCalStats"), hintEl = $("#myCalHint");
+  if(!gridEl || !titleEl) return;
+
+  const todayIso = adminTodayIso || todayISO();
+  if(!myCalYear || !myCalMonth){
+    const p = todayIso.split("-").map(Number);
+    myCalYear = p[0]; myCalMonth = p[1];
+  }
+  if(!myCalSelectedIso) myCalSelectedIso = todayIso;
+
+  titleEl.textContent = `Tháng ${String(myCalMonth).padStart(2, "0")} / ${myCalYear}`;
+
+  if(adminLoadingSwaps){
+    hintEl.textContent = "Đang đồng bộ lịch Điều/Đổi ca từ máy chủ…";
+  } else if(!shiftCycle.length){
+    hintEl.textContent = "Chưa có dữ liệu chu kỳ ca. Bấm Tải lại để đồng bộ.";
+  } else {
+    hintEl.textContent = adminLoaded
+      ? "Đã ghép chu kỳ ca gốc và lịch Điều/Đổi ca thực tế. Chạm vào từng ngày để xem chi tiết."
+      : "Đang hiện theo chu kỳ gốc. Đang chờ đồng bộ lịch Điều/Đổi ca…";
+  }
+
+  renderMyCalHero();
+
+  if(!shiftCycle.length){
+    statsEl.innerHTML = "";
+    statsEl.classList.add("hidden");
+    gridEl.innerHTML = "";
+    renderMyCalDetail();
+    return;
+  }
+
+  const daysInMonth = new Date(myCalYear, myCalMonth, 0).getDate();
+  if(myCalMode === "mine" && isHa){
+    statsEl.classList.remove("hidden");
+    let cS = 0, cC = 0, cK = 0, cSwapDays = 0;
+    for(let d = 1; d <= daysInMonth; d++){
+      const iso = `${myCalYear}-${String(myCalMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const sc = getMyDaySchedule(iso);
+      let dayHasSwap = sc.offBySwaps.length > 0;
+      sc.working.forEach(w => {
+        if(w.caIdx === 0) cS++;
+        else if(w.caIdx === 1) cC++;
+        else cK++;
+        if(w.loai) dayHasSwap = true;
+      });
+      if(dayHasSwap) cSwapDays++;
+    }
+    const cTotal = cS + cC + cK;
+    statsEl.innerHTML = `
+      <div class="mycal-stat"><div class="mycal-stat-v">${cTotal}</div><div class="mycal-stat-l">Tổng ca${cSwapDays ? ` (${cSwapDays} Đ/Đ)` : ""}</div></div>
+      <div class="mycal-stat"><div class="mycal-stat-v s">${cS}</div><div class="mycal-stat-l">Ca Sáng</div></div>
+      <div class="mycal-stat"><div class="mycal-stat-v c">${cC}</div><div class="mycal-stat-l">Ca Chiều</div></div>
+      <div class="mycal-stat"><div class="mycal-stat-v k">${cK}</div><div class="mycal-stat-l">Ca Khuya</div></div>`;
+  } else {
+    statsEl.classList.add("hidden");
+    statsEl.innerHTML = "";
+  }
+
+  const firstDow = (new Date(myCalYear, myCalMonth - 1, 1).getDay() + 6) % 7; // 0=T2..6=CN
+  const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+  const startGridIso = addDaysISO(`${myCalYear}-${String(myCalMonth).padStart(2, "0")}-01`, -firstDow);
+  const myNorm = isHa ? stripVn(getMyCalOwnerName()) : "";
+
+  const cellsHtml = [];
+  for(let i = 0; i < totalCells; i++){
+    const iso = addDaysISO(startGridIso, i);
+    const [yy, mm, dd] = iso.split("-").map(Number);
+    const isOther = (yy !== myCalYear || mm !== myCalMonth);
+    const isToday = iso === todayIso;
+    const isSel = iso === myCalSelectedIso;
+
+    if(myCalMode === "all"){
+      const lines = [0, 1, 2].map(caIdx => {
+        const info = getEffectiveShiftForCal(iso, caIdx);
+        const hasMe = !!(myNorm && info.activeNames.some(n => stripVn(n) === myNorm));
+        const prefix = ["S", "C", "K"][caIdx];
+        return `<div class="mycal-all-ln${hasMe ? " is-me" : ""}">${prefix}:${escapeHtml(info.kip)}</div>`;
+      }).join("");
+      cellsHtml.push(`<button type="button" class="mycal-cell cal-off${isOther ? " is-other" : ""}${isToday ? " is-today" : ""}${isSel ? " is-selected" : ""}" data-cal-day="${iso}">
+        <div class="mycal-cell-top"><span class="mycal-num">${dd}</span>${isToday ? `<span class="mycal-today-dot">Nay</span>` : ""}</div>
+        <div class="mycal-all-lines">${lines}</div>
+      </button>`);
+    } else {
+      const sc = getMyDaySchedule(iso);
+      const primary = sc.working[0] || null;
+      const cls = primary ? MYCAL_SHIFT_CLS[primary.caIdx] : "cal-off";
+      const lbl = primary ? MYCAL_SHIFT_SHORT[primary.caIdx] : "Nghỉ";
+      const tags = [];
+      if(sc.working.length > 1){
+        sc.working.slice(1).forEach(ex => {
+          tags.push(`<span class="mycal-tag extra">+${MYCAL_SHIFT_SHORT[ex.caIdx]}</span>`);
+        });
+      }
+      if(primary && primary.loai){
+        tags.push(`<span class="mycal-tag ${primary.loai === "Đổi ca" ? "ex" : "assign"}">${primary.loai === "Đổi ca" ? "Đổi" : "Điều"}</span>`);
+      } else if(!primary && sc.offBySwaps.length){
+        const o = sc.offBySwaps[0];
+        tags.push(`<span class="mycal-tag ${o.loai === "Đổi ca" ? "ex" : "assign"}">Nghỉ (${o.loai === "Đổi ca" ? "Đổi" : "Điều"})</span>`);
+      }
+      cellsHtml.push(`<button type="button" class="mycal-cell ${cls}${isOther ? " is-other" : ""}${isToday ? " is-today" : ""}${isSel ? " is-selected" : ""}" data-cal-day="${iso}">
+        <div class="mycal-cell-top"><span class="mycal-num">${dd}</span>${isToday ? `<span class="mycal-today-dot">Nay</span>` : ""}</div>
+        <div>
+          <div class="mycal-shift-lbl">${escapeHtml(lbl)}</div>
+          ${tags.join("")}
+        </div>
+      </button>`);
+    }
+  }
+
+  gridEl.innerHTML = cellsHtml.join("");
+  renderMyCalDetail();
 }
 
 function renderUnfinalizedHandovers(){
@@ -6048,17 +6795,90 @@ function renderUnfinalizedHandovers(){
 }
 
 function switchAdminSub(sub){
-  $$("#adminSubBar [data-admin-sub]").forEach(b => b.classList.toggle("active", b.dataset.adminSub === sub));
-  $$("[data-admin-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.adminPanel !== sub));
-  if((sub === "week" || sub === "swap" || sub === "people") && !adminLoaded) loadAdminData(false);
-  if(sub === "defects" && !adminDefectsLoaded) loadAdminDefects(false);
-  if(sub === "week"){ renderWeekSchedule(); renderUnfinalizedHandovers(); }
+  adminSubActive = sub || "week";
+  $$("#adminSubBar [data-admin-sub]").forEach(b => b.classList.toggle("active", b.dataset.adminSub === adminSubActive));
+  $$("[data-admin-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.adminPanel !== adminSubActive));
+  if((adminSubActive === "week" || adminSubActive === "swap" || adminSubActive === "people") && !adminLoaded && !adminLoadingSwaps){
+    loadAdminData(false);
+  }
+  if(adminSubActive === "defects" && !adminDefectsLoaded) loadAdminDefects(false);
+  if(adminSubActive === "week"){
+    renderAdminCalendar();
+    renderUnfinalizedHandovers();
+  }
+  updateMyCalShortcutActive();
 }
 $("#adminSubBar").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-admin-sub]");
   if(btn) switchAdminSub(btn.dataset.adminSub);
 });
 $("#btnReloadAdminWeek").addEventListener("click", () => runWithBtn($("#btnReloadAdminWeek"), () => loadAdminData(true)));
+
+$("#myCalModeBar").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-cal-mode]");
+  if(!btn || btn.classList.contains("hidden")) return;
+  myCalMode = btn.dataset.calMode;
+  renderAdminCalendar();
+});
+$("#btnMyCalPrev").addEventListener("click", () => {
+  myCalMonth--;
+  if(myCalMonth < 1){ myCalMonth = 12; myCalYear--; }
+  myCalSelectedIso = `${myCalYear}-${String(myCalMonth).padStart(2, "0")}-01`;
+  renderAdminCalendar();
+});
+$("#btnMyCalNext").addEventListener("click", () => {
+  myCalMonth++;
+  if(myCalMonth > 12){ myCalMonth = 1; myCalYear++; }
+  myCalSelectedIso = `${myCalYear}-${String(myCalMonth).padStart(2, "0")}-01`;
+  renderAdminCalendar();
+});
+$("#btnMyCalToday").addEventListener("click", () => {
+  const t = adminTodayIso || todayISO();
+  const p = t.split("-").map(Number);
+  myCalYear = p[0]; myCalMonth = p[1]; myCalSelectedIso = t;
+  renderAdminCalendar();
+});
+$("#myCalGrid").addEventListener("click", (e) => {
+  const cell = e.target.closest("button[data-cal-day]");
+  if(!cell) return;
+  const iso = cell.dataset.calDay;
+  myCalSelectedIso = iso;
+  const [yy, mm] = iso.split("-").map(Number);
+  if(yy !== myCalYear || mm !== myCalMonth){ myCalYear = yy; myCalMonth = mm; }
+  renderAdminCalendar();
+});
+$("#btnCopyMyCal").addEventListener("click", async () => {
+  if(!shiftCycle.length) return;
+  const daysInMonth = new Date(myCalYear, myCalMonth, 0).getDate();
+  const lines = [`LỊCH ĐI CA ${getMyCalOwnerName().toUpperCase()} — THÁNG ${String(myCalMonth).padStart(2, "0")}/${myCalYear}:`];
+  for(let d = 1; d <= daysInMonth; d++){
+    const iso = `${myCalYear}-${String(myCalMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const sc = getMyDaySchedule(iso);
+    if(!sc.working.length) continue;
+    const desc = sc.working.map(w => `${MYCAL_SHIFT_SHORT[w.caIdx]}${w.loai ? " (" + w.loai + ")" : ""}`).join(" + ");
+    lines.push(`- ${vnDate(iso)}: ${desc}`);
+  }
+  const ok = await copyPlainText(lines.join("\n"));
+  showToast(ok ? `✓ Đã sao chép lịch tháng ${String(myCalMonth).padStart(2, "0")}/${myCalYear}` : "Trình duyệt chặn tự sao chép", !ok);
+});
+
+$("#btnOpenMyCal").addEventListener("click", () => {
+  const p = (session.boot && session.boot.person) || getCachedUser();
+  if(!p || !p.isAdmin || !isHaUser(p)) return;
+  if(isAdminCalVisible() && myCalMode === "mine"){
+    switchTab(lastNonAdminTab || "general");
+    return;
+  }
+  myCalMode = "mine";
+  const todayIso = adminTodayIso || todayISO();
+  const parts = todayIso.split("-").map(Number);
+  if(!myCalYear || !myCalMonth){ myCalYear = parts[0]; myCalMonth = parts[1]; }
+  if(!myCalSelectedIso) myCalSelectedIso = todayIso;
+  switchTab("admin");
+  switchAdminSub("week");
+  const card = $("#adminCalCard");
+  if(card) setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+});
 
 /* --- Điều / Đổi ca (Thêm / Sửa / Xóa / Lọc / Thống kê S-C-K) --- */
 function setSwapMode(mode){
@@ -6201,15 +7021,15 @@ function applyAdminPayload(d){
   if(Array.isArray(d.swaps)) adminSwaps = d.swaps;
   if(Array.isArray(d.unfinalizedHandovers)) adminUnfin = d.unfinalizedHandovers;
   if(d.todayIso) adminTodayIso = d.todayIso;
+  if(d.roster && Object.keys(d.roster).length) roster = d.roster;
   adminLoaded = true;
   fillSwapPeopleDropdowns();
   renderSwapList();
   renderSwapStats();
   renderPeopleList();
-  renderWeekSchedule();
+  renderAdminCalendar();
   renderUnfinalizedHandovers();
   renderAdminDash();
-  if(d.roster && Object.keys(d.roster).length) roster = d.roster;
   if(session.boot && draftIsCurrentShift(session.boot)){
     if(Array.isArray(d.curStaff)){ session.boot.staff = d.curStaff; if(session.fullBoot) session.fullBoot.staff = d.curStaff; }
     if(d.next){ session.boot.next = d.next; if(session.fullBoot) session.fullBoot.next = d.next; }
@@ -6219,15 +7039,22 @@ function applyAdminPayload(d){
 
 async function loadAdminData(forceMsg = true){
   const hintPpl = $("#peopleHint");
+  adminLoadingSwaps = true;
+  if(isAdminCalVisible()) renderAdminCalendar();
   try{
     applyAdminPayload(await api("apiAdminData", {}));
     if(forceMsg){
       showToast("✓ Đã cập nhật dữ liệu quản trị mới nhất");
     }
     hintPpl.textContent = `Hiện có ${adminPeople.length} nhân sự. Mã PIN được ẩn mặc định.`;
+    return true;
   }catch(e){
-    if(handleApiError(e)) return;
+    if(handleApiError(e)) return false;
     showToast("Chưa tải được: " + cleanErr(e), true);
+    return false;
+  } finally {
+    adminLoadingSwaps = false;
+    if(isAdminCalVisible()) renderAdminCalendar();
   }
 }
 
@@ -6377,8 +7204,7 @@ $("#btnCopySwapStats").addEventListener("click", async () => {
     if(r.doiIn || r.doiOut) p.push(`Đổi ca ${Math.max(r.doiIn, r.doiOut)} ca`);
     lines.push(`- ${r.ten}: ${p.join(" | ")} (Chênh lệch: ${r.net > 0 ? "+" + r.net : r.net})`);
   });
-  let ok = false;
-  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(lines.join("\n")); ok = true; } }catch(e){}
+  const ok = await copyPlainText(lines.join("\n"));
   showToast(ok ? "✓ Đã sao chép bảng thống kê tháng" : "Trình duyệt chặn tự sao chép", !ok);
 });
 
@@ -6556,8 +7382,7 @@ $("#btnCopyDefects").addEventListener("click", async () => {
   const list = getFilteredAdminDefects();
   if(!list.length){ showToast("Không có khiếm khuyết để sao chép.", true); return; }
   const text = list.map(d => `- [${d.he} · ${vnDate(d.ngay)}] ${capitalizeFirst(d.nd)} (${d.isResolved ? "Đã xử lý " + vnDate(d.ngayXuLy) : "Tồn tại"})`).join("\n");
-  let ok = false;
-  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); ok = true; } }catch(e){}
+  const ok = await copyPlainText(text);
   showToast(ok ? `✓ Đã sao chép ${list.length} khiếm khuyết` : "Trình duyệt chặn tự sao chép", !ok);
 });
 
@@ -6933,13 +7758,16 @@ function openSearchPage(){
   const rsb = $("#receiveSubBar");
   if(rsb) rsb.classList.add("hidden");
   $("#btnOpenSearch").classList.add("active");
+  updateMyCalShortcutActive();
   populateSearchFilters();
   window.scrollTo({ top: 0, behavior: "instant" });
   setTimeout(() => $("#searchKeyword").focus(), 120);
 }
 
 function switchTab(targetTab){
-  if(targetTab === "admin" && !(session.boot && session.boot.person && session.boot.person.isAdmin)) targetTab = "general";
+  const curPerson = (session.boot && session.boot.person) || getCachedUser();
+  if(targetTab === "admin" && !(curPerson && curPerson.isAdmin)) targetTab = "general";
+  if(targetTab !== "admin") lastNonAdminTab = targetTab;
   activeMainTab = targetTab;
   const isReceiveGroup = RECEIVE_GROUP_TABS.includes(targetTab);
   $("#btnOpenSearch").classList.remove("active");
@@ -6961,7 +7789,15 @@ function switchTab(targetTab){
   }
   if(targetTab === "prev") loadPrevShiftFromServer(false);
   if(targetTab === "during" && !queueRunning) refreshState();
-  if(targetTab === "admin"){ renderAdminDash(); if(!adminLoaded) loadAdminData(false); }
+  if(targetTab === "admin"){
+    renderAdminDash();
+    if(adminSubActive === "week"){
+      renderAdminCalendar();
+      renderUnfinalizedHandovers();
+    }
+    if(!adminLoaded && !adminLoadingSwaps) loadAdminData(false);
+  }
+  updateMyCalShortcutActive();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
