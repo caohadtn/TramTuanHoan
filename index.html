@@ -2835,7 +2835,7 @@ const headHtml = isReceive
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
         <span>${title}</span>
       </h2>
-      <button class="btn sm hidden" type="button" id="btnLoadHandover"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Lấy từ ca trước</span></button>
+      <button class="btn sm hidden" type="button" id="btnLoadHandover"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Ca trước</span></button>
     </div>
     <p class="hint" id="handoverHint">Chưa tải giao ca của ca trước.</p>`
   : `<h2 class="card-title title-ic">
@@ -4829,7 +4829,7 @@ function formatPrevHandoverHint(ph, loaded = true){
   }
   return loaded
     ? `Đã lấy từ giao ${caShort} ${dayShort} (Kíp ${ph.kip}${gioShort ? " · " + gioShort : ""}).`
-    : `${caShort} ${dayShort} đã chốt giao ca (Kíp ${ph.kip}${gioShort ? " · " + gioShort : ""}) — bấm "Lấy từ ca trước" để điền.`;
+    : `${caShort} ${dayShort} đã chốt giao ca (Kíp ${ph.kip}${gioShort ? " · " + gioShort : ""}) — bấm "Ca trước" để điền.`;
 }
 function applyPrevHandover(ph){
   const d = ph.data || {};
