@@ -2063,7 +2063,7 @@ mark.hl{
         <button class="btn success" type="button" id="copyGroupReport">BC đầu ca</button>
         <button class="btn info" type="button" id="copyDuringReport">BC cuối ca</button>
         <button class="btn primary" type="button" id="copyMailReport">BC Mail</button>
-        <button class="btn danger btn-reset-span" type="button" id="btnHandover"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Ấn để giao ca</span></button>
+        <button class="btn danger btn-reset-span" type="button" id="btnHandover"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Giao Ca</span></button>
       </div>
       <div class="handover-badge-wrap"><span id="handoverBadge" class="handover-badge">Chưa giao ca</span></div>
       <div id="mailRemindBanner" class="mail-remind hidden">Đã giao ca — nhớ bấm <strong>BC Mail</strong> để copy và gửi mail.</div>
@@ -2281,7 +2281,7 @@ mark.hl{
         <div class="card-head">
           <h2 class="card-title" id="unfinTitle">Ca chưa chốt Giao ca (14 ngày qua)</h2>
         </div>
-        <p class="hint">Các ca đã kết thúc nhưng chỉ mới có bản nháp tự lưu (chưa bấm nút Ấn để giao ca).</p>
+        <p class="hint">Các ca đã kết thúc nhưng chỉ mới có bản nháp tự lưu (chưa bấm nút Giao Ca).</p>
         <div id="unfinList" class="admin-list"></div>
       </div>
     </div>
@@ -4292,7 +4292,7 @@ function validateBeforeReport(requireHandover, requireFinalized){
   }
 
   if(requireFinalized && !finalizedTime){
-    const errMsg = 'Phải bấm nút "Ấn để giao ca" xong mới được sao chép BC Mail.';
+    const errMsg = 'Phải bấm nút "Giao Ca" xong mới được sao chép BC Mail.';
     $("#status").classList.add("err");
     $("#status").textContent = errMsg;
     showToast(errMsg, true);
