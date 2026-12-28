@@ -2590,7 +2590,7 @@ const app = document.getElementById('app');
 
 const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxzAHygzgTbZlrT6JpiUbwhkxsStm6mEGEHvRLx2wsaepebPE91by16TVut512d21Db/exec";
 
-const APP_VERSION = "2026.12.24.1";
+const APP_VERSION = "2026.12.28.1";
 const QUEUE_KEY = "qt_shift_queue_v1";
 const PIN_KEY = "qt_shift_pin";
 const CID_KEY = "qt_shift_cid";
@@ -2692,6 +2692,7 @@ let networkOffline = false;
 let lastVisibilityCheckMs = 0;
 let clockSkewMs = 0;
 let lastFullPullMs = 0;
+let lastRefreshStateMs = 0;
 
 const session = { pin: localStorage.getItem(PIN_KEY) || "", boot: null, fullBoot: null };
 
@@ -4452,27 +4453,74 @@ function getClientId(){
   }catch(e){ return "c_anon"; }
 }
 
+const READ_ONLY_ACTIONS = new Set(["apiBoot", "apiPrevShift", "apiDefects", "apiPrevHandover"]);
+
+function isNetworkErr(e){
+  if(typeof navigator !== "undefined" && navigator.onLine === false) return true;
+  if(e && e.isNet) return true;
+  const msg = String((e && e.message) || e || "");
+  return /Failed to fetch|NetworkError|Load failed|AbortError|timeout|quá thời gian chờ|kết nối/i.test(msg);
+}
+
 function api(action, payload, opts = {}){
   const body = Object.assign({}, payload || {}, { pin: session.pin, clientId: getClientId() });
-  return new Promise((resolve, reject) => {
+  const canRetry = READ_ONLY_ACTIONS.has(action) && !opts.keepalive;
+  const timeoutMs = opts.timeoutMs || 20000;
+
+  const execOnce = () => new Promise((resolve, reject) => {
     if(window.google && google.script && google.script.run){
       google.script.run
         .withSuccessHandler(resolve)
         .withFailureHandler(e => reject(new Error((e && e.message) || String(e))))
         [action](body);
     } else if(WEBAPP_URL){
+      const ctrl = (!opts.keepalive && typeof AbortController !== "undefined") ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      const clearT = () => { if(timer) clearTimeout(timer); };
+
       fetch(WEBAPP_URL, {
         method: "POST",
         headers: {"Content-Type": "text/plain;charset=utf-8"},
         body: JSON.stringify({action, payload: body}),
-        keepalive: !!opts.keepalive
+        keepalive: !!opts.keepalive,
+        signal: ctrl ? ctrl.signal : undefined
       })
-      .then(r => r.json())
-      .then(j => { if(j.ok && networkOffline){ networkOffline = false; applyEditLock(); } return j.ok ? resolve(j.data) : reject(new Error(j.error || "Lỗi máy chủ")); })
-      .catch(reject);
+      .then(r => {
+        if(!r.ok){
+          const err = new Error("Máy chủ phản hồi lỗi (" + r.status + ")");
+          err.isNet = (r.status >= 500 || r.status === 429);
+          throw err;
+        }
+        return r.json().catch(() => {
+          const err = new Error("Dữ liệu phản hồi không hợp lệ");
+          err.isNet = true;
+          throw err;
+        });
+      })
+      .then(j => {
+        clearT();
+        if(j.ok && networkOffline){ networkOffline = false; applyEditLock(); }
+        return j.ok ? resolve(j.data) : reject(new Error(j.error || "Lỗi máy chủ"));
+      })
+      .catch(err => {
+        clearT();
+        if(err && err.name === "AbortError"){
+          const te = new Error("Kết nối máy chủ quá thời gian chờ.");
+          te.isNet = true;
+          return reject(te);
+        }
+        if(err && !err.isNet && isNetworkErr(err)) err.isNet = true;
+        reject(err);
+      });
     } else {
       reject(new Error("Chưa cấu hình WEBAPP_URL"));
     }
+  });
+
+  if(!canRetry) return execOnce();
+  return execOnce().catch(err => {
+    if(!isNetworkErr(err) || isPinErr(err)) throw err;
+    return new Promise(r => setTimeout(r, 800)).then(execOnce);
   });
 }
 
@@ -4622,7 +4670,7 @@ function renderWriterBox(b){
 function setBoot(b, full){
   session.boot = b;
   if(full) session.fullBoot = b;
-  if(b) networkOffline = false;
+  if(b){ networkOffline = false; lastRefreshStateMs = Date.now(); }
   if(b && b.serverNowMs) clockSkewMs = b.serverNowMs - Date.now();
   expiresAt = (b && b.eligible && b.windowEnd && b.serverNowMs) ? Date.now() + (b.windowEnd - b.serverNowMs) : 0;
   handoverExpiresAt = (b && b.eligible && b.handoverEnd && b.serverNowMs) ? Date.now() + (b.handoverEnd - b.serverNowMs) : expiresAt;
@@ -4728,8 +4776,8 @@ async function fullRefresh(){
     applyBoot(b, true);
   }catch(e){
     if(handleApiError(e)) return;
-    networkOffline = true;
-    box.textContent = "Không kết nối được máy chủ: " + cleanErr(e);
+    if(isNetworkErr(e)) networkOffline = true;
+    box.textContent = (isNetworkErr(e) ? "Không kết nối được máy chủ: " : "Lỗi máy chủ: ") + cleanErr(e);
     box.classList.add("err");
     applyEditLock();
   }
@@ -4755,10 +4803,15 @@ async function refreshState(){
     updateWriterUI(session.boot);
   }catch(e){
     if(handleApiError(e)) return;
-    networkOffline = true;
-    box.textContent = "Không kết nối được máy chủ: " + cleanErr(e);
-    box.classList.add("err");
-    updateWriterUI(null);
+    if(isNetworkErr(e)){
+      networkOffline = true;
+      box.textContent = "Không kết nối được máy chủ: " + cleanErr(e);
+      box.classList.add("err");
+      updateWriterUI(null);
+    } else {
+      box.textContent = "Lỗi đồng bộ tạm thời: " + cleanErr(e);
+      box.classList.add("err");
+    }
   }
 }
 
@@ -4810,7 +4863,7 @@ $("#btnReloadDefects").addEventListener("click", () => runWithBtn($("#btnReloadD
     showToast(`✓ Đã cập nhật khiếm khuyết (${currentDefects.length} tồn tại)`);
   }catch(e){
     if(handleApiError(e)) return;
-    networkOffline = true;
+    if(isNetworkErr(e)) networkOffline = true;
     const errMsg = "Chưa tải được khiếm khuyết: " + cleanErr(e);
     hint.textContent = errMsg;
     showToast(errMsg, true);
@@ -4860,7 +4913,7 @@ $("#btnLoadHandover").addEventListener("click", () => runWithBtn($("#btnLoadHand
     showToast("✓ Đã điền dữ liệu đầu ca từ giao ca trước");
   }catch(e){
     if(handleApiError(e)) return;
-    networkOffline = true;
+    if(isNetworkErr(e)) networkOffline = true;
     const errMsg = "Chưa tải được giao ca: " + cleanErr(e);
     hint.textContent = errMsg;
     showToast(errMsg, true);
@@ -4958,7 +5011,7 @@ async function loadPrevShiftFromServer(force = false){
       if(force) showToast("✓ Đã cập nhật dữ liệu ca trước");
     }catch(e){
       if(handleApiError(e)) return;
-      networkOffline = true;
+      if(isNetworkErr(e)) networkOffline = true;
       hint.textContent = "Chưa tải được dữ liệu ca trước: " + cleanErr(e);
       applyEditLock();
     } finally { prevShiftLoadingPromise = null; }
@@ -5150,7 +5203,7 @@ async function processPendingQueue(){
           refreshState();
           break;
         }
-        if(/Failed to fetch|NetworkError|Load failed|timeout|kết nối/i.test(msg)){
+        if(isNetworkErr(e)){
           networkOffline = true;
           applyEditLock();
           break;
@@ -5664,9 +5717,9 @@ async function startup(){
     applyBoot(await api("apiBoot", {}), true);
   }catch(e){
     if(handleApiError(e)) return;
-    networkOffline = true;
+    if(isNetworkErr(e)) networkOffline = true;
     useCachedLists();
-    $("#serverShift").textContent = "Không kết nối được máy chủ: " + cleanErr(e);
+    $("#serverShift").textContent = (isNetworkErr(e) ? "Không kết nối được máy chủ: " : "Lỗi máy chủ: ") + cleanErr(e);
     $("#serverShift").classList.add("err");
     $("#whoami").textContent = (cachedUser && cachedUser.ten) ? formatUserLabel(cachedUser) : "Chưa kết nối";
     updateWriterUI(null);
@@ -7776,7 +7829,7 @@ function switchTab(targetTab){
     }
   }
   if(targetTab === "prev") loadPrevShiftFromServer(false);
-  if(targetTab === "during" && !queueRunning) refreshState();
+  if(targetTab === "during" && !queueRunning && Date.now() - lastRefreshStateMs > 25000) refreshState();
   if(targetTab === "admin"){
     renderAdminDash();
     if(adminSubActive === "week"){
@@ -7875,6 +7928,34 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 window.addEventListener("pagehide", () => { saveDraft(); saveQueue(); syncDraftToServer(true, true); });
+window.addEventListener("offline", () => {
+  networkOffline = true;
+  applyEditLock();
+});
+window.addEventListener("online", () => {
+  if(!session.pin) return;
+  const wasOffline = networkOffline;
+  networkOffline = false;
+  applyEditLock();
+  if(wasOffline){
+    showToast("✓ Đã có mạng trở lại — đang đồng bộ…");
+    fullRefresh();
+  }
+  const curSk = currentShiftKey();
+  let retried = false;
+  pendingQueue.forEach(op => {
+    if(op && op.status === "error" && op.shiftKey === curSk && isNetworkErr(op.errMsg)){
+      op.status = "sending";
+      op.errMsg = "";
+      retried = true;
+    }
+  });
+  if(retried){
+    saveQueue();
+    renderDuringLists();
+    processPendingQueue();
+  }
+});
 
 initAdminTab();
 refreshDuringFormFields();
