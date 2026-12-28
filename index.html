@@ -2233,7 +2233,7 @@ mark.hl{
         <div class="seg-bar" id="myCalModeBar">
           <button class="seg-btn active" type="button" data-cal-mode="mine" id="btnCalModeMine">Của tôi</button>
           <button class="seg-btn" type="button" data-cal-mode="all">Cả 5 kíp</button>
-          <button class="seg-btn" type="button" data-cal-mode="week">Bảng 7 ngày</button>
+          <button class="seg-btn" type="button" data-cal-mode="week">7 ngày tới</button>
         </div>
 
         <div id="myCalMonthView">
@@ -6727,7 +6727,7 @@ function renderAdminCalendar(){
   if(titleHead){
     titleHead.textContent = myCalMode === "mine"
       ? `Lịch đi ca · ${getMyCalOwnerName()}`
-      : (myCalMode === "all" ? "Lịch trực tháng · Cả 5 kíp" : "Lịch trực 7 ngày tới (đã ghép Điều/Đổi ca)");
+      : (myCalMode === "all" ? "Lịch trực tháng · Cả 5 kíp" : "Lịch trực 7 ngày tới");
   }
 
   const monthView = $("#myCalMonthView"), weekView = $("#myCalWeekView");
