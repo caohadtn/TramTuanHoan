@@ -593,6 +593,20 @@ button{cursor:pointer}
   border-color:var(--primary)!important;
   color:var(--primary)!important;
 }
+.choice-cwp:has(input:disabled),
+.choice:has(input:disabled){
+  background:var(--surface-alt) !important;
+  border-color:var(--border) !important;
+  color:var(--muted) !important;
+  cursor:not-allowed;
+  transform:none !important;
+  pointer-events:none;
+}
+.choice-cwp.is-checked:has(input:disabled),
+.choice.is-checked:has(input:disabled){
+  border-color:var(--line) !important;
+  color:var(--text-sub) !important;
+}
 .checks{display:flex;flex-wrap:wrap;gap:6px}
 
 /* ================= INPUTS & SELECTS ================= */
