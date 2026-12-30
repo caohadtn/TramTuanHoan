@@ -1841,6 +1841,162 @@ mark.hl{
   .mycal-shift-lbl{font-size:10.5px}
   .mycal-tag{font-size:8.5px;padding:1px 3px}
 }
+
+/* ================= 4 KHỐI HỆ THỐNG GẬP/MỞ & BẢNG MA TRẬN 4 TỔ MÁY ================= */
+.phase-group{
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--surface);
+  margin-top:10px;
+  overflow:hidden;
+}
+.phase-group-head{
+  width:100%;
+  border:none;
+  background:var(--surface-alt);
+  color:var(--text);
+  padding:11px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  text-align:left;
+  font-size:14px;
+  font-weight:800;
+  transition:background .15s;
+}
+.phase-group-head:active{background:var(--primary-soft)}
+.pg-title{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+}
+.pg-num{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:21px;height:21px;
+  border-radius:6px;
+  background:var(--primary-soft);
+  color:var(--primary);
+  font-size:12px;
+  font-weight:800;
+  flex-shrink:0;
+}
+.pg-right{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-shrink:0;
+}
+.pg-badge{
+  font-size:11.5px;
+  font-weight:800;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--warn-soft);
+  color:var(--warn-text);
+  border:1px solid var(--warn-border);
+  white-space:nowrap;
+}
+.pg-badge.is-done{
+  background:var(--ok-soft);
+  color:var(--ok-text);
+  border-color:transparent;
+}
+.pg-chev{
+  width:16px;height:16px;
+  color:var(--muted);
+  transition:transform .18s ease;
+  flex-shrink:0;
+}
+.phase-group.is-collapsed .pg-chev{transform:rotate(-90deg)}
+.phase-group-body{
+  padding:12px;
+  border-top:1px solid var(--border);
+}
+.phase-group.is-collapsed .phase-group-body{display:none}
+.phase-divider{
+  border:none;
+  border-top:1px dashed var(--border);
+  margin:12px 0;
+}
+.matrix-wrap{
+  margin-top:10px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
+}
+.matrix-table{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+}
+.matrix-table th,.matrix-table td{
+  border-bottom:1px solid var(--border);
+  padding:5px 3px;
+  text-align:center;
+  vertical-align:middle;
+}
+.matrix-table tr:last-child td{border-bottom:none}
+.matrix-table thead th{
+  background:var(--surface-alt);
+  color:var(--muted);
+  font-size:12px;
+  font-weight:800;
+  padding:7px 2px;
+}
+.matrix-table th:first-child,
+.matrix-table td:first-child{
+  width:28%;
+  text-align:left;
+  padding-left:8px;
+  padding-right:4px;
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--text-sub);
+  line-height:1.2;
+}
+.matrix-unit{
+  display:block;
+  font-size:10.5px;
+  font-weight:600;
+  color:var(--muted);
+}
+.matrix-table input,
+.matrix-table select{
+  min-height:38px !important;
+  padding:6px 2px !important;
+  text-align:center;
+  text-align-last:center;
+  border-radius:8px !important;
+  font-size:15px !important;
+}
+.matrix-table select{
+  background-position:right 4px center;
+  padding-right:16px !important;
+  padding-left:4px !important;
+}
+.matrix-table input.is-amp-off{
+  background:var(--surface-alt) !important;
+  color:var(--muted) !important;
+  border-color:var(--border) !important;
+  opacity:0.55;
+}
+@media(max-width:420px){
+  .matrix-table th:first-child,
+  .matrix-table td:first-child{
+    width:27%;
+    padding-left:6px;
+    font-size:11.5px;
+  }
+  .matrix-table td{padding:4px 2px}
+}
+.handover-cta-card{
+  text-align:center;
+}
+
 </style>
 <script>try{if(localStorage.getItem("qt_shift_theme_v1")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
 </head>
@@ -2088,6 +2244,11 @@ mark.hl{
         </div>
       </div>
     </div>
+
+    <div class="card handover-cta-card">
+      <button class="btn primary" type="button" id="btnHandoverTab" style="width:100%;min-height:46px;font-size:15px"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Giao Ca</span></button>
+      <div class="handover-badge-wrap"><span id="handoverBadgeTab" class="handover-badge">Chưa giao ca</span></div>
+    </div>
   </section>
 
   <!-- TAB 6: BÁO CÁO -->
@@ -2108,7 +2269,6 @@ mark.hl{
         <button class="btn success" type="button" id="copyGroupReport">BC đầu ca</button>
         <button class="btn info" type="button" id="copyDuringReport">BC cuối ca</button>
         <button class="btn primary" type="button" id="copyMailReport">BC Mail</button>
-        <button class="btn danger btn-reset-span" type="button" id="btnHandover"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Giao Ca</span></button>
       </div>
       <div class="handover-badge-wrap"><span id="handoverBadge" class="handover-badge">Chưa giao ca</span></div>
       <div id="mailRemindBanner" class="mail-remind hidden">Đã giao ca — nhớ bấm <strong>BC Mail</strong> để copy và gửi mail.</div>
@@ -2773,7 +2933,7 @@ async function runWithBtn(btn, fn){
   finally {
     btn.classList.remove("is-loading");
     btn.disabled = false;
-    if(btn.id === "btnLoadHandover" || btn.id === "btnHandover") applyEditLock();
+    if(btn.id === "btnLoadHandover" || btn.id === "btnHandoverTab") applyEditLock();
   }
 }
 
@@ -2902,166 +3062,212 @@ const headHtml = isReceive
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
       <span>${title}</span>
     </h2>`;
+const chevSvg = `<svg class="pg-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
 return `
 <div class="card phase">
   ${headHtml}
 
-  <div class="metric">
-    <label class="field">Hệ thống bơm tuần hoàn</label>
-    <div class="cwp-row">${U.map(u=>`<label class="choice-cwp"><input type="checkbox" data-f="cwp" value="${u}">CWP ${u}</label>`).join("")}</div>
-    <div class="sub-panel hidden" data-cwp-amps>
-      <label class="field">Dòng điện làm việc của bơm tuần hoàn (A)</label>
-      <div class="amp-grid">${U.map(u=>`<div class="amp-item hidden" data-amp-wrap="${u}"><label>CWP ${u}</label><div class="u-field u-wide" data-u="A"><input inputmode="decimal" data-decimal data-f="cwpAmp" data-unit="${u}" placeholder="A"></div></div>`).join("")}</div>
+  <!-- 1. HỆ THỐNG BƠM TUẦN HOÀN -->
+  <div class="phase-group is-collapsed" data-pg="cwp">
+    <button type="button" class="phase-group-head">
+      <span class="pg-title"><span class="pg-num">1</span><span>Hệ thống bơm tuần hoàn</span></span>
+      <span class="pg-right"><span class="pg-badge" data-pg-badge="cwp">0/8</span>${chevSvg}</span>
+    </button>
+    <div class="phase-group-body">
+      <label class="field">Bơm tuần hoàn đang chạy</label>
+      <div class="cwp-row">${U.map(u=>`<label class="choice-cwp"><input type="checkbox" data-f="cwp" value="${u}">CWP ${u}</label>`).join("")}</div>
+
+      <div class="matrix-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr><th>Thông số</th>${U.map(u=>`<th>${u}</th>`).join("")}</tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Dòng điện<span class="matrix-unit">(A)</span></td>
+              ${U.map(u=>`<td><input inputmode="decimal" data-decimal data-f="cwpAmp" data-unit="${u}" placeholder="—"></td>`).join("")}
+            </tr>
+            <tr>
+              <td>Mức kênh<span class="matrix-unit">(m)</span></td>
+              ${U.map(()=>`<td><input inputmode="decimal" data-decimal data-f="level" placeholder="m"></td>`).join("")}
+            </tr>
+            <tr>
+              <td>Áp đẩy<span class="matrix-unit">(MPa)</span></td>
+              ${U.map(()=>`<td><input inputmode="decimal" data-decimal data-f="dis" placeholder="MPa"></td>`).join("")}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr class="phase-divider">
+
+      <div class="metric" style="margin-top:0">
+        <label class="field">Lưới quay rác</label>
+        <select data-f="screen"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
+        <div class="sub-panel hidden" data-screen-units>
+          <label class="field">Đang hoạt động</label>
+          <div class="checks">${U.map(u=>`<label class="choice"><input type="checkbox" data-f="screenUnit" value="${u}">${u}</label>`).join("")}</div>
+        </div>
+      </div>
+
+      <div class="metric">
+        <label class="field">Bơm rửa lưới</label>
+        <select data-f="washState"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
+        <div class="sub-panel hidden" data-wash-details>
+          <div class="grid2">
+            <div>
+              <label class="field">Bơm rửa lưới đang chạy</label>
+              <div class="checks">
+                <label class="choice"><input type="checkbox" data-f="washPump" value="A">Bơm A</label>
+                <label class="choice"><input type="checkbox" data-f="washPump" value="B">Bơm B</label>
+              </div>
+            </div>
+            <div>
+              <label class="field">Áp suất bơm rửa lưới (MPa)</label>
+              <div class="u-field u-wide" data-u="MPa"><input inputmode="decimal" data-decimal data-f="washPressure" placeholder="MPa"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="metric">
+        <label class="field">Máy cào rác</label>
+        <select data-f="rake"><option>Dừng</option><option>Đang hoạt động</option></select>
+      </div>
     </div>
   </div>
 
-  <div class="metric">
-    <label class="field">Mức nước đầu kênh CWP 1A/1B/2A/2B (m)</label>
-    <div class="head4">${U.map(u=>`<span>CWP ${u}</span>`).join("")}</div>
-    <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="m"><input inputmode="decimal" data-decimal data-f="level" placeholder="m"></div>`).join("")}</div>
-  </div>
-
-  <div class="section-label">Lưới quay rác</div>
-
-  <div class="metric">
-    <label class="field">Lưới quay</label>
-    <select data-f="screen"><option value="stop">Dừng</option><option value="run">Đang chạy</option></select>
-    <div class="sub-panel hidden" data-screen-units>
-      <label class="field">Đang hoạt động</label>
-      <div class="checks">${U.map(u=>`<label class="choice"><input type="checkbox" data-f="screenUnit" value="${u}">${u}</label>`).join("")}</div>
+  <!-- 2. HỆ THỐNG CNRV -->
+  <div class="phase-group is-collapsed" data-pg="cnrv">
+    <button type="button" class="phase-group-head">
+      <span class="pg-title"><span class="pg-num">2</span><span>Hệ thống CNRV</span></span>
+      <span class="pg-right"><span class="pg-badge" data-pg-badge="cnrv">0/12</span>${chevSvg}</span>
+    </button>
+    <div class="phase-group-body">
+      <div class="matrix-wrap" style="margin-top:0">
+        <table class="matrix-table">
+          <thead>
+            <tr><th>Dầu CNRV</th>${U.map(u=>`<th>${u}</th>`).join("")}</tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Áp dầu<span class="matrix-unit">(MPa)</span></td>
+              ${U.map(()=>`<td><input inputmode="decimal" data-decimal data-f="hp" placeholder="MPa"></td>`).join("")}
+            </tr>
+            <tr>
+              <td>Nhiệt dầu<span class="matrix-unit">(°C)</span></td>
+              ${U.map(()=>`<td><input inputmode="decimal" data-decimal data-f="temp" placeholder="°C"></td>`).join("")}
+            </tr>
+            <tr>
+              <td>Mức dầu<span class="matrix-unit">(lít)</span></td>
+              ${U.map(()=>`<td><input inputmode="decimal" data-decimal data-f="oil" placeholder="lít"></td>`).join("")}
+            </tr>
+            <tr>
+              <td>Bơm dầu</td>
+              ${U.map(()=>`<td><select data-f="oilPump"><option>A</option><option>B</option></select></td>`).join("")}
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <div class="metric">
-    <label class="field">Bơm rửa lưới</label>
-    <select data-f="washState"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
-    <div class="sub-panel hidden" data-wash-details>
+  <!-- 3. HỆ THỐNG NHÀ CLO -->
+  <div class="phase-group is-collapsed" data-pg="clo">
+    <button type="button" class="phase-group-head">
+      <span class="pg-title"><span class="pg-num">3</span><span>Hệ thống nhà clo</span></span>
+      <span class="pg-right"><span class="pg-badge" data-pg-badge="clo">0/3</span>${chevSvg}</span>
+    </button>
+    <div class="phase-group-body">
+      <div class="metric" style="margin-top:0">
+        <label class="field">Hệ thống nhà clo</label>
+        <select data-f="chlorineState"><option value="stop" selected>Dừng</option><option value="run">Đang hoạt động</option></select>
+      </div>
+
+      <div class="sub-panel hidden" data-chlorine-active>
+        <div class="grid2">
+          <div><label class="field">Clo cấp nhánh</label><select data-f="chlorineSupply"><option value="">-- Chọn --</option><option>A</option><option>B</option></select></div>
+          <div><label class="field">Bộ định lượng</label><div class="checks">${["A","B","C","D"].map(x=>`<label class="choice"><input type="checkbox" data-f="meter" value="${x}">${x}</label>`).join("")}</div></div>
+          <div><label class="field">Xả xuống kênh</label><div class="checks">${U.map(x=>`<label class="choice"><input type="checkbox" data-f="channel" value="${x}">${x}</label>`).join("")}</div></div>
+          <div style="grid-column:1/-1"><label class="field">Bơm tăng áp nước biển</label><div class="checks">${["A","B","C","D","Không hoạt động"].map(x=>`<label class="choice"><input type="checkbox" data-f="booster" value="${x}">${x}</label>`).join("")}</div></div>
+          <div style="grid-column:1/-1">
+            <label class="field">Bộ lọc nước biển A/B</label>
+            <div class="checks">
+              <label class="choice"><input type="checkbox" data-f="seaFilter" value="A">A</label>
+              <label class="choice"><input type="checkbox" data-f="seaFilter" value="B">B</label>
+            </div>
+          </div>
+        </div>
+        <div class="metric">
+          <label class="field">Nồng độ châm clo 1A/1B/2A/2B (ppm)</label>
+          <div class="head4">${U.map(u=>`<span>${u}</span>`).join("")}</div>
+          <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="ppm"><input inputmode="decimal" data-decimal data-f="ppm" placeholder="ppm"></div>`).join("")}</div>
+        </div>
+      </div>
+
+      <div class="metric">
+        <div class="grid2">
+          <div><label class="field">Tổng số bình Clo</label><div class="u-field u-wide" data-u="bình"><input inputmode="numeric" data-f="totalCylinder" placeholder="bình"></div></div>
+          <div><label class="field">Tổng số bình Clo khả dụng</label><div class="u-field u-wide" data-u="bình"><input inputmode="numeric" data-f="remainingCylinder" placeholder="bình"></div></div>
+        </div>
+      </div>
+
+      <hr class="phase-divider">
+
       <div class="grid2">
         <div>
-          <label class="field">Bơm rửa lưới đang chạy</label>
-          <div class="checks">
-            <label class="choice"><input type="checkbox" data-f="washPump" value="A">Bơm A</label>
-            <label class="choice"><input type="checkbox" data-f="washPump" value="B">Bơm B</label>
+          <label class="field">Hệ thống trung hòa clo</label>
+          <select data-f="neutral"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
+          <div class="sub-panel hidden" data-neutral-fan style="margin-top:6px">
+            <label class="field">Quạt hút trung hòa</label>
+            <div class="checks">
+              <label class="choice"><input type="checkbox" data-f="neutralFan" value="A">Quạt A</label>
+              <label class="choice"><input type="checkbox" data-f="neutralFan" value="B">Quạt B</label>
+            </div>
+            <div style="margin-top:8px">
+              <label class="field">Bơm tuần hoàn NaOH</label>
+              <div class="checks">
+                <label class="choice"><input type="checkbox" data-f="neutralPump" value="A">Bơm A</label>
+                <label class="choice"><input type="checkbox" data-f="neutralPump" value="B">Bơm B</label>
+              </div>
+            </div>
           </div>
         </div>
-        <div>
-          <label class="field">Áp suất bơm rửa lưới (MPa)</label>
-          <div class="u-field u-wide" data-u="MPa"><input inputmode="decimal" data-decimal data-f="washPressure" placeholder="MPa"></div>
-        </div>
+        <div><label class="field">Khối lượng NaOH trong bể chứa (mm)</label><div class="u-field u-wide" data-u="mm"><input inputmode="text" data-f="naoh" placeholder="mm"></div></div>
       </div>
     </div>
   </div>
 
-  <div class="metric">
-    <label class="field">Máy cào rác</label>
-    <select data-f="rake"><option>Dừng</option><option>Đang hoạt động</option></select>
-  </div>
-
-  <div class="section-label">Bơm tuần hoàn &amp; CNRV</div>
-  <div class="metric">
-    <label class="field">Áp suất đầu đẩy bơm tuần hoàn 1A/1B/2A/2B (MPa)</label>
-    <div class="head4">${U.map(u=>`<span>CWP ${u}</span>`).join("")}</div>
-    <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="MPa"><input inputmode="decimal" data-decimal data-f="dis" placeholder="MPa"></div>`).join("")}</div>
-  </div>
-  <div class="metric">
-    <label class="field">Áp suất dầu thủy lực van CNRV 1A/1B/2A/2B (MPa)</label>
-    <div class="head4">${U.map(u=>`<span>CNRV ${u}</span>`).join("")}</div>
-    <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="MPa"><input inputmode="decimal" data-decimal data-f="hp" placeholder="MPa"></div>`).join("")}</div>
-  </div>
-  <div class="metric">
-    <label class="field">Nhiệt độ dầu thủy lực van CNRV 1A/1B/2A/2B (°C)</label>
-    <div class="head4">${U.map(u=>`<span>CNRV ${u}</span>`).join("")}</div>
-    <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="°C"><input inputmode="decimal" data-decimal data-f="temp" placeholder="°C"></div>`).join("")}</div>
-  </div>
-  <div class="metric">
-    <label class="field">Mức dầu hệ thống thủy lực van CNRV 1A/1B/2A/2B (lít)</label>
-    <div class="head4">${U.map(u=>`<span>CNRV ${u}</span>`).join("")}</div>
-    <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="lít"><input inputmode="decimal" data-decimal data-f="oil" placeholder="lít"></div>`).join("")}</div>
-  </div>
-  <div class="metric">
-    <label class="field">Bơm dầu thủy lực van CNRV 1A/1B/2A/2B</label>
-    <div class="head4">${U.map(u=>`<span>CNRV ${u}</span>`).join("")}</div>
-    <div class="grid4">${U.map(()=>`<select data-f="oilPump"><option>A</option><option>B</option></select>`).join("")}</div>
-  </div>
-
-  <div class="section-label">Hệ thống nhà clo</div>
-  <div class="metric">
-    <label class="field">Hệ thống nhà clo</label>
-    <select data-f="chlorineState"><option value="run">Đang hoạt động</option><option value="stop" selected>Dừng</option></select>
-  </div>
-
-  <div class="sub-panel hidden" data-chlorine-active>
-    <div class="grid2">
-      <div><label class="field">Clo cấp nhánh</label><select data-f="chlorineSupply"><option value="">-- Chọn --</option><option>A</option><option>B</option></select></div>
-      <div><label class="field">Bộ định lượng</label><div class="checks">${["A","B","C","D"].map(x=>`<label class="choice"><input type="checkbox" data-f="meter" value="${x}">${x}</label>`).join("")}</div></div>
-      <div><label class="field">Xả xuống kênh</label><div class="checks">${U.map(x=>`<label class="choice"><input type="checkbox" data-f="channel" value="${x}">${x}</label>`).join("")}</div></div>
-      <div style="grid-column:1/-1"><label class="field">Bơm tăng áp nước biển</label><div class="checks">${["A","B","C","D","Không hoạt động"].map(x=>`<label class="choice"><input type="checkbox" data-f="booster" value="${x}">${x}</label>`).join("")}</div></div>
-      <div style="grid-column:1/-1">
-        <label class="field">Bộ lọc nước biển A/B</label>
-        <div class="checks">
-          <label class="choice"><input type="checkbox" data-f="seaFilter" value="A">A</label>
-          <label class="choice"><input type="checkbox" data-f="seaFilter" value="B">B</label>
-        </div>
-      </div>
-    </div>
-    <div class="metric">
-      <label class="field">Nồng độ châm clo 1A/1B/2A/2B (ppm)</label>
-      <div class="head4">${U.map(u=>`<span>${u}</span>`).join("")}</div>
-      <div class="grid4 num4">${U.map(()=>`<div class="u-field" data-u="ppm"><input inputmode="decimal" data-decimal data-f="ppm" placeholder="ppm"></div>`).join("")}</div>
-    </div>
-  </div>
-
-  <div class="metric">
-    <div class="grid2">
-      <div><label class="field">Tổng số bình Clo</label><div class="u-field u-wide" data-u="bình"><input inputmode="numeric" data-f="totalCylinder" placeholder="bình"></div></div>
-      <div><label class="field">Tổng số bình Clo khả dụng</label><div class="u-field u-wide" data-u="bình"><input inputmode="numeric" data-f="remainingCylinder" placeholder="bình"></div></div>
-    </div>
-  </div>
-
-  <div class="grid2 metric">
-    <div>
-      <label class="field">Hệ thống trung hòa clo</label>
-      <select data-f="neutral"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
-      <div class="sub-panel hidden" data-neutral-fan style="margin-top:6px">
-        <label class="field">Quạt hút trung hòa</label>
-        <div class="checks">
-          <label class="choice"><input type="checkbox" data-f="neutralFan" value="A">Quạt A</label>
-          <label class="choice"><input type="checkbox" data-f="neutralFan" value="B">Quạt B</label>
-        </div>
-        <div style="margin-top:8px">
-          <label class="field">Bơm tuần hoàn NaOH</label>
+  <!-- 4. HỆ THỐNG BƠM HỒI BÃI XỈ -->
+  <div class="phase-group is-collapsed" data-pg="ret">
+    <button type="button" class="phase-group-head">
+      <span class="pg-title"><span class="pg-num">4</span><span>Hệ thống bơm hồi bãi xỉ</span></span>
+      <span class="pg-right"><span class="pg-badge" data-pg-badge="ret">0/2</span>${chevSvg}</span>
+    </button>
+    <div class="phase-group-body">
+      <div class="metric" style="margin-top:0">
+        <label class="field">Hệ thống bơm nước hồi</label>
+        <select data-f="returnPump"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
+        <div class="sub-panel hidden" data-return-pumps style="margin-top:6px">
+          <label class="field">Bơm nước hồi đang chạy</label>
           <div class="checks">
-            <label class="choice"><input type="checkbox" data-f="neutralPump" value="A">Bơm A</label>
-            <label class="choice"><input type="checkbox" data-f="neutralPump" value="B">Bơm B</label>
+            <label class="choice"><input type="checkbox" data-f="returnPumpUnit" value="A">Bơm A</label>
+            <label class="choice"><input type="checkbox" data-f="returnPumpUnit" value="B">Bơm B</label>
+          </div>
+          <div style="margin-top:8px">
+            <label class="field">Bơm axit HCl đang chạy</label>
+            <div class="checks">
+              <label class="choice"><input type="checkbox" data-f="hclPump" value="A">Bơm A</label>
+              <label class="choice"><input type="checkbox" data-f="hclPump" value="B">Bơm B</label>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    <div><label class="field">Khối lượng NaOH trong bể chứa (mm)</label><div class="u-field u-wide" data-u="mm"><input inputmode="text" data-f="naoh" placeholder="mm"></div></div>
-  </div>
-
-  <div class="section-label">Hệ thống nước hồi</div>
-  <div class="metric">
-    <label class="field">Hệ thống bơm nước hồi</label>
-    <select data-f="returnPump"><option value="stop">Dừng</option><option value="run">Đang hoạt động</option></select>
-    <div class="sub-panel hidden" data-return-pumps style="margin-top:6px">
-      <label class="field">Bơm nước hồi đang chạy</label>
-      <div class="checks">
-        <label class="choice"><input type="checkbox" data-f="returnPumpUnit" value="A">Bơm A</label>
-        <label class="choice"><input type="checkbox" data-f="returnPumpUnit" value="B">Bơm B</label>
-      </div>
-      <div style="margin-top:8px">
-        <label class="field">Bơm axit HCl đang chạy</label>
-        <div class="checks">
-          <label class="choice"><input type="checkbox" data-f="hclPump" value="A">Bơm A</label>
-          <label class="choice"><input type="checkbox" data-f="hclPump" value="B">Bơm B</label>
-        </div>
+      <div class="grid2 metric">
+        <div><label class="field">Mức nước bể A (mm)</label><div class="u-field u-wide" data-u="mm"><input inputmode="text" data-f="tankA" placeholder="mm"></div></div>
+        <div><label class="field">Mức nước bể B (mm)</label><div class="u-field u-wide" data-u="mm"><input inputmode="text" data-f="tankB" placeholder="mm"></div></div>
       </div>
     </div>
-  </div>
-  <div class="grid2 metric">
-    <div><label class="field">Mức nước bể A (mm)</label><div class="u-field u-wide" data-u="mm"><input inputmode="text" data-f="tankA" placeholder="mm"></div></div>
-    <div><label class="field">Mức nước bể B (mm)</label><div class="u-field u-wide" data-u="mm"><input inputmode="text" data-f="tankB" placeholder="mm"></div></div>
   </div>
 </div>`;
 }
@@ -3089,6 +3295,77 @@ function updateCheckboxVisuals(box){
   });
 }
 
+function updatePhaseProgress(p){
+  if(!p) return;
+  const countInputs = (f) => {
+    const els = $$(`[data-f="${f}"]`, p);
+    let filled = 0;
+    els.forEach(el => { if(String(el.value || "").trim()) filled++; });
+    return [filled, els.length];
+  };
+  const setBadge = (key, filled, total) => {
+    const b = $(`[data-pg-badge="${key}"]`, p);
+    if(!b) return;
+    const done = total > 0 && filled >= total;
+    b.textContent = done ? `✓ ${filled}/${total}` : `${filled}/${total}`;
+    b.classList.toggle("is-done", done);
+  };
+
+  // 1. Bơm tuần hoàn
+  let f1 = 0, t1 = 0;
+  const cwpChecked = checked(p, "cwp");
+  cwpChecked.forEach(u => {
+    t1++;
+    const inp = $(`input[data-f="cwpAmp"][data-unit="${u}"]`, p);
+    if(inp && String(inp.value || "").trim()) f1++;
+  });
+  const [fl, tl] = countInputs("level"); f1 += fl; t1 += tl;
+  const [fd, td] = countInputs("dis"); f1 += fd; t1 += td;
+  if(val(p, "screen") === "run"){ t1++; if(checked(p, "screenUnit").length) f1++; }
+  if(val(p, "washState") === "run"){
+    t1 += 2;
+    if(checked(p, "washPump").length) f1++;
+    if(val(p, "washPressure")) f1++;
+  }
+  setBadge("cwp", f1, t1);
+
+  // 2. CNRV
+  let f2 = 0, t2 = 0;
+  ["hp", "temp", "oil"].forEach(k => { const [fk, tk] = countInputs(k); f2 += fk; t2 += tk; });
+  setBadge("cnrv", f2, t2);
+
+  // 3. Nhà clo
+  let f3 = 0, t3 = 0;
+  if(val(p, "chlorineState") === "run"){
+    t3 += 4;
+    if(val(p, "chlorineSupply")) f3++;
+    if(checked(p, "meter").length) f3++;
+    if(checked(p, "channel").length) f3++;
+    if(checked(p, "booster").length) f3++;
+    const [fp, tp] = countInputs("ppm"); f3 += fp; t3 += tp;
+  }
+  t3 += 3;
+  if(val(p, "totalCylinder")) f3++;
+  if(val(p, "remainingCylinder")) f3++;
+  if(val(p, "naoh")) f3++;
+  if(val(p, "neutral") === "run"){
+    t3 += 2;
+    if(checked(p, "neutralFan").length) f3++;
+    if(checked(p, "neutralPump").length) f3++;
+  }
+  setBadge("clo", f3, t3);
+
+  // 4. Bơm hồi bãi xỉ
+  let f4 = 0, t4 = 2;
+  if(val(p, "tankA")) f4++;
+  if(val(p, "tankB")) f4++;
+  if(val(p, "returnPump") === "run"){
+    t4++;
+    if(checked(p, "returnPumpUnit").length) f4++;
+  }
+  setBadge("ret", f4, t4);
+}
+
 function updatePanelVisibility(p){
   [
     ['[data-f="screen"]', '[data-screen-units]', 'run'],
@@ -3103,14 +3380,16 @@ function updatePanelVisibility(p){
   });
 
   const cwpChecked = checked(p, "cwp");
-  const ampPanel = $('[data-cwp-amps]', p);
-  if(ampPanel){
-    ampPanel.classList.toggle("hidden", cwpChecked.length === 0);
-    U.forEach(u => {
-      const wrap = $(`[data-amp-wrap="${u}"]`, ampPanel);
-      if(wrap) wrap.classList.toggle("hidden", !cwpChecked.includes(u));
-    });
-  }
+  const canEdit = typeof editState === "function" ? editState().ok : true;
+  U.forEach(u => {
+    const inp = $(`input[data-f="cwpAmp"][data-unit="${u}"]`, p);
+    if(!inp) return;
+    const isOn = cwpChecked.includes(u);
+    inp.classList.toggle("is-amp-off", !isOn);
+    inp.placeholder = isOn ? "A" : "—";
+    inp.disabled = !canEdit || !isOn;
+  });
+  updatePhaseProgress(p);
 }
 
 function markDirty(){
@@ -3175,6 +3454,7 @@ function setupDynamicPhaseEvents(box, isReceive=false){
       if(grp) grp.classList.remove("field-missing");
       updateCheckboxVisuals(box);
       if(cb.dataset.f === "cwp") updatePanelVisibility(box);
+      else updatePhaseProgress(box);
       if(isReceive) syncReceiveToHandover(cb);
       markDirty();
       saveDraft();
@@ -3184,6 +3464,7 @@ function setupDynamicPhaseEvents(box, isReceive=false){
   $$('select', box).forEach(sel => {
     sel.addEventListener("change", () => {
       sel.classList.remove("field-missing");
+      updatePhaseProgress(box);
       if(isReceive) syncReceiveToHandover(sel);
       markDirty();
       saveDraft();
@@ -3191,12 +3472,20 @@ function setupDynamicPhaseEvents(box, isReceive=false){
   });
 
   $$('input:not([type="checkbox"])', box).forEach(el => {
-    el.addEventListener("input", () => { el.classList.remove("field-missing"); markDirty(); saveDraft(); });
+    el.addEventListener("input", () => { el.classList.remove("field-missing"); updatePhaseProgress(box); markDirty(); saveDraft(); });
     el.addEventListener("change", () => {
       el.classList.remove("field-missing");
       if(el.hasAttribute("data-decimal")) el.value = normalizeDotDecimal(el.value);
+      updatePhaseProgress(box);
       markDirty();
       saveDraft();
+    });
+  });
+
+  $$('.phase-group-head', box).forEach(btn => {
+    btn.addEventListener("click", () => {
+      const grp = btn.closest('.phase-group');
+      if(grp) grp.classList.toggle("is-collapsed");
     });
   });
 }
@@ -3652,7 +3941,6 @@ function formatOpsLines(rawText, compact=false, shiftIdx=getShiftIndex()){
   const lines = sortLinesChronological(cleanUserLines(rawText, excl), shiftIdx);
   const sep = compact ? "\n" : "\n\n";
   const out = lines.length ? lines.map(x => "- " + capitalizeLineAfterTime(x)) : ["- " + NO_OPS_TEXT];
-  out.push("- " + DEFAULT_DURING_TEXT);
   return out.join(sep);
 }
 function formatJobLines(rawText, compact=false, shiftIdx=getShiftIndex()){
@@ -3870,7 +4158,7 @@ function renderEntryCardList(container, entries, emptyText, includeRoutine){
 
 function renderDuringLists(){
   const merged = getMergedDisplayLists();
-  renderEntryCardList($("#duringOpsList"), merged.ops, NO_OPS_TEXT, true);
+  renderEntryCardList($("#duringOpsList"), merged.ops, NO_OPS_TEXT, false);
   renderEntryCardList($("#duringJobList"), merged.job, NO_JOB_TEXT, false);
   renderEntryCardList($("#duringDefectList"), merged.defect, NO_INSHIFT_DEFECT_TEXT, false);
   updateNavBadges();
@@ -4345,6 +4633,8 @@ function validateBeforeReport(requireHandover, requireFinalized){
       showToast(errMsg, true);
       switchTab(res.tabName);
       if(first.el){
+        const pg = first.el.closest && first.el.closest(".phase-group");
+        if(pg) pg.classList.remove("is-collapsed");
         setTimeout(() => {
           first.el.scrollIntoView({ behavior: "smooth", block: "center" });
           if(typeof first.el.focus === "function" && !first.el.disabled) first.el.focus();
@@ -4355,12 +4645,13 @@ function validateBeforeReport(requireHandover, requireFinalized){
   }
 
   if(requireFinalized && !finalizedTime){
-    const errMsg = 'Phải bấm nút "Giao Ca" xong mới được sao chép BC Mail.';
+    const errMsg = 'Phải bấm nút "Giao Ca" ở cuối tab Giao ca trước khi sao chép BC Mail.';
     $("#status").classList.add("err");
     $("#status").textContent = errMsg;
     showToast(errMsg, true);
-    const btnHo = $("#btnHandover");
-    if(btnHo) btnHo.scrollIntoView({ behavior: "smooth", block: "center" });
+    switchTab("handover");
+    const btnHo = $("#btnHandoverTab");
+    if(btnHo) setTimeout(() => btnHo.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
     return false;
   }
   return true;
@@ -4650,15 +4941,17 @@ function applyLists(b){
 }
 
 function updateHandoverBadge(){
-  const badge = $("#handoverBadge");
+  const badges = [$("#handoverBadge"), $("#handoverBadgeTab")].filter(Boolean);
   const needMail = !!finalizedTime && !mailCopied;
-  if(finalizedTime){
-    badge.textContent = mailCopied ? `Đã giao ca lúc ${finalizedTime} · Đã chép BC Mail` : `Đã giao ca lúc ${finalizedTime}`;
-    badge.classList.add("done");
-  } else {
-    badge.textContent = "Chưa giao ca";
-    badge.classList.remove("done");
-  }
+  badges.forEach(badge => {
+    if(finalizedTime){
+      badge.textContent = mailCopied ? `Đã giao ca lúc ${finalizedTime} · Đã chép BC Mail` : `Đã giao ca lúc ${finalizedTime}`;
+      badge.classList.add("done");
+    } else {
+      badge.textContent = "Chưa giao ca";
+      badge.classList.remove("done");
+    }
+  });
   const remind = $("#mailRemindBanner");
   if(remind) remind.classList.toggle("hidden", !needMail);
   $$('[data-badge="mailRemind"]').forEach(el => el.classList.toggle("is-zero", !needMail));
@@ -4793,14 +5086,14 @@ function applyEditLock(){
   ["btnLoadHandover", "btnCancelEdit"].forEach(id => { const el = $("#" + id); if(el) el.disabled = !st.ok || el.classList.contains("is-loading"); });
   const btnLoadHo = $("#btnLoadHandover");
   if(btnLoadHo) btnLoadHo.classList.toggle("hidden", !st.ok || prevHandoverFinalLoaded);
-  const btnHo = $("#btnHandover");
-  if(btnHo){
-    const b = session.boot;
-    const isMyOwn = !!(b && isScheduledInCurrentShift(b));
-    const hasWriteHolder = !!(b && (isMyOwn ? (!b.writer || b.writer === b.person.ten) : (b.writer === b.person.ten)));
-    const canHoLate = !!(b && b.eligible && draftIsCurrentShift(b) && hasWriteHolder && handoverExpiresAt && Date.now() <= handoverExpiresAt);
-    btnHo.disabled = !(st.ok || canHoLate) || btnHo.classList.contains("is-loading");
-  }
+  const bHo = session.boot;
+  const isMyOwnHo = !!(bHo && isScheduledInCurrentShift(bHo));
+  const hasWriteHolderHo = !!(bHo && (isMyOwnHo ? (!bHo.writer || bHo.writer === bHo.person.ten) : (bHo.writer === bHo.person.ten)));
+  const canHoLate = !!(bHo && bHo.eligible && draftIsCurrentShift(bHo) && hasWriteHolderHo && handoverExpiresAt && Date.now() <= handoverExpiresAt);
+  [$("#btnHandover"), $("#btnHandoverTab")].forEach(btnHo => {
+    if(btnHo) btnHo.disabled = !(st.ok || canHoLate) || btnHo.classList.contains("is-loading");
+  });
+  [receivePhase, handoverPhase].forEach(p => { if(p) updatePanelVisibility(p); });
   if(!st.ok){
     $("#btnJobSave").disabled = true;
     if(editingEntry) exitEditMode(false);
@@ -5515,13 +5808,14 @@ $("#btnJobSave").addEventListener("click", async () => {
   }, `Đang gửi ${cnt === 1 ? ("mục " + payloadItems[0].gio) : (cnt + " mục")} lên dữ liệu…${zaloNote}`);
 });
 
-$("#btnHandover").addEventListener("click", async () => {
+async function handleHandoverClick(clickedBtn){
   if(savingHandover) return;
   if(!validateBeforeReport(true, false)) return;
-  const st = $("#status"), btn = $("#btnHandover");
+  const st = $("#status");
+  const btns = [$("#btnHandover"), $("#btnHandoverTab")].filter(Boolean);
   st.classList.remove("err");
   st.textContent = "";
-  setBtnLoading(btn, true);
+  btns.forEach(b => setBtnLoading(b, true));
   savingHandover = true;
   updateSyncUI();
   if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
@@ -5546,9 +5840,10 @@ $("#btnHandover").addEventListener("click", async () => {
     }
   }
   savingHandover = false;
-  btn.classList.remove("is-loading");
+  btns.forEach(b => b.classList.remove("is-loading"));
   applyEditLock();
-});
+}
+$("#btnHandoverTab").addEventListener("click", () => handleHandoverClick($("#btnHandoverTab")));
 
 function cacheUser(person){
   try{ if(person && person.ten) localStorage.setItem(USER_KEY, JSON.stringify({ ten: person.ten, kip: person.kip || "", isAdmin: !!person.isAdmin })); }catch(e){}
@@ -5660,6 +5955,7 @@ function resetForm(){
   finalizedTime = ""; mailCopied = false; prevHandoverFinalLoaded = false; localUpdatedAtMs = 0; updateHandoverBadge();
   draftSavedRev = draftRev; lastSyncMs = 0;
   $("#receivePeople").value = ""; lastAppendSubmitSig = ""; lastAppendSubmitMs = 0;
+  $$(".phase-group").forEach(g => g.classList.add("is-collapsed"));
   [receivePhase, handoverPhase].forEach(p => { updateCheckboxVisuals(p); updatePanelVisibility(p); });
   renderDuringLists();
 }
