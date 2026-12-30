@@ -1122,11 +1122,31 @@ input:not([type="checkbox"]), select, textarea,
   }
 }
 
-/* 6. Ô xem trước BC Mail: cỡ chữ 13px + thu gọn/mở rộng */
+/* 6. Ô xem trước BC Mail: hiện đại, bỏ dấu kéo góc + nút icon */
+.report-box{
+  position:relative;
+  border-radius:12px;
+  overflow:hidden;
+}
+.report-box.is-compact::after{
+  content:"";
+  position:absolute;
+  left:1px; right:1px; bottom:1px;
+  height:38px;
+  background:linear-gradient(to bottom, transparent, var(--surface-alt));
+  pointer-events:none;
+  border-radius:0 0 11px 11px;
+}
 .report{
   font-size:13px !important;
-  line-height:1.52 !important;
+  line-height:1.55 !important;
+  height:460px;
   min-height:460px;
+  resize:none !important;
+  border:1px solid var(--border) !important;
+  border-radius:12px !important;
+  padding:12px 13px !important;
+  transition:height .22s ease, min-height .22s ease;
 }
 .report.is-compact{
   min-height:220px !important;
@@ -1140,6 +1160,27 @@ input:not([type="checkbox"]), select, textarea,
   margin-bottom:10px;
 }
 .report-head .card-title{margin:0}
+.report-expand-btn{
+  width:34px; height:34px;
+  border-radius:9px;
+  border:1px solid var(--border);
+  background:var(--surface-alt);
+  color:var(--text-sub);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  transition:background .15s, color .15s, border-color .15s, transform .1s;
+}
+.report-expand-btn svg{width:17px; height:17px}
+.report-expand-btn:active{transform:scale(0.92)}
+@media(hover:hover){
+  .report-expand-btn:hover{
+    background:var(--primary-soft);
+    border-color:var(--primary-border);
+    color:var(--primary);
+  }
+}
 
 /* 7. Vòng xoay động + khóa bấm đúp trên tất cả nút chờ mạng */
 .btn .btn-ic{
@@ -2054,9 +2095,13 @@ mark.hl{
     <div class="card">
       <div class="report-head">
         <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg><span id="reportTitle">Báo cáo hoàn chỉnh</span></h2>
-        <button class="btn sm" type="button" id="btnToggleReport">Mở rộng</button>
+        <button class="report-expand-btn" type="button" id="btnToggleReport" title="Mở rộng" aria-label="Mở rộng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
       </div>
-      <textarea id="reportText" class="report is-compact" readonly></textarea>
+      <div class="report-box is-compact" id="reportBox">
+        <textarea id="reportText" class="report is-compact" readonly></textarea>
+      </div>
 
       <div id="status" class="status report-status" aria-live="polite"></div>
       <div class="report-actions">
@@ -8006,12 +8051,18 @@ updateWriterUI(null);
 updateNavBadges();
 updateSyncUI();
 setInterval(applyEditLock, 30000);
+const ICON_EXPAND = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+const ICON_COLLAPSE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
 const btnToggleReport = $("#btnToggleReport");
 if(btnToggleReport){
   btnToggleReport.addEventListener("click", () => {
     const rt = $("#reportText");
+    const box = $("#reportBox");
     const compact = rt.classList.toggle("is-compact");
-    btnToggleReport.textContent = compact ? "Mở rộng" : "Thu gọn";
+    if(box) box.classList.toggle("is-compact", compact);
+    btnToggleReport.innerHTML = compact ? ICON_EXPAND : ICON_COLLAPSE;
+    btnToggleReport.title = compact ? "Mở rộng" : "Thu gọn";
+    btnToggleReport.setAttribute("aria-label", btnToggleReport.title);
   });
 }
 startup();
