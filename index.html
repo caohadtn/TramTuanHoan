@@ -4172,13 +4172,31 @@ ${formatInShiftDefectEntries(true)}`;
 
 async function copyText(text, msg, btn){
   saveDraft();
+  const clean = String(text || "").replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n");
   let ok = false;
   try{
-    if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); ok = true; }
-  }catch(e){}
+    if(navigator.clipboard && window.isSecureContext){
+      if(typeof ClipboardItem !== "undefined" && navigator.clipboard.write){
+        const html = "<div>" + escapeHtml(clean).replace(/\n/g, "<br>") + "</div>";
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/plain": new Blob([clean], { type: "text/plain" }),
+            "text/html": new Blob([html], { type: "text/html" })
+          })
+        ]);
+      } else {
+        await navigator.clipboard.writeText(clean);
+      }
+      ok = true;
+    }
+  }catch(e){
+    try{
+      if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(clean); ok = true; }
+    }catch(e2){}
+  }
   if(!ok){
     const rt = $("#reportText");
-    rt.value = text;
+    rt.value = clean;
     rt.removeAttribute("readonly");
     rt.focus(); rt.select(); rt.setSelectionRange(0, 999999);
     try { ok = document.execCommand("copy"); } catch(e){}
