@@ -3686,7 +3686,7 @@ function buildEndLineText(body){
   return "Hoàn thành " + lowered;
 }
 
-const SMART_HEADER_RE = /^(báo cáo(?:\s|$|,)|kính gửi|cc:|hv trạm|i+\.\s|1\s*[-.)]\s*thao tác|2\s*[-.)]\s*công tác|3\s*[-.)]\s*khiếm khuyết|không có (?:thao tác|công tác|khiếm khuyết)\.?$)/i;
+const SMART_HEADER_RE = /^(báo cáo(?:\s|$|,)|kính gửi|cc:|hv trạm|i+\.\s|1\s*[/.:\-)]\s*các\s+công\s+tác|(?:1\s*[-.)]|1\.1\s*[-.)]?)\s*thao tác|(?:2\s*[-.)]|1\.2\s*[-.)]?)\s*công tác|2\s*[/.:\-)]\s*các\s+bất\s+thường|3\s*[-.)]\s*khiếm khuyết|3\s*[/.:\-)]\s*các\s+tồn\s+tại|không có (?:thao tác|công tác|khiếm khuyết(?:\s+trong\s+ca)?)\.?$)/i;
 const SMART_TIME_RANGE_RE = /^\s*(\d{1,2})\s*(?:[hHgG:]|giờ)\s*(\d{1,2})?\s*(?:phút|p|')?\s*[-–—~]\s*(\d{1,2})\s*(?:[hHgG:]|giờ)\s*(\d{1,2})?\s*(?:phút|p|')?(?=\s|$|[-–:.,;])\s*[-–:.,;]?\s*(.*)$/i;
 const SMART_TIME_START_RE = /^\s*(\d{1,2})\s*(?:[hHgG:]|giờ)\s*(\d{1,2})?\s*(?:phút|p|')?(?=\s|$|[-–:.,;])\s*[-–:.,;]?\s*(.*)$/i;
 const SMART_NEW_ACTION_RE = /^(chạy|dừng|ngừng|khởi động|đóng|mở|chuyển|bật|tắt|xả|châm|vệ sinh|kiểm tra|bảo dưỡng|sửa|thay|cấp|nạp|nhà thầu|vhv)/i;
@@ -3767,13 +3767,17 @@ function parseSmartItems(rawText, workDate, caIndex, opts = {}){
   const merged = [];
   let lastTime = null;
   let sectionGroup = "";
+  let skipOldDefects = false;
 
   String(rawText || "").split(/\r?\n/).forEach(rawLine => {
     const line = rawLine.replace(/^[-•*\s]+/, "").trim();
     if(!line) return;
-    if(/^1\s*[-.)]\s*thao tác/i.test(line)){ sectionGroup = "ops"; return; }
-    if(/^2\s*[-.)]\s*công tác/i.test(line)){ sectionGroup = "job"; return; }
-    if(/^3\s*[-.)]\s*khiếm khuyết/i.test(line)){ sectionGroup = "defect"; return; }
+    if(/^3\s*[/.:\-)]\s*các\s+tồn\s+tại/i.test(line)){ skipOldDefects = true; return; }
+    if(/^1\s*[/.:\-)]\s*các\s+công\s+tác/i.test(line)){ skipOldDefects = false; sectionGroup = ""; return; }
+    if(/^(?:1\s*[-.)]|1\.1\s*[-.)]?)\s*thao tác/i.test(line)){ skipOldDefects = false; sectionGroup = "ops"; return; }
+    if(/^(?:2\s*[-.)]|1\.2\s*[-.)]?)\s*công tác/i.test(line)){ skipOldDefects = false; sectionGroup = "job"; return; }
+    if(/^(?:2\s*[/.:\-)]\s*các\s+bất\s+thường|3\s*[-.)]\s*khiếm khuyết)/i.test(line)){ skipOldDefects = false; sectionGroup = "defect"; return; }
+    if(skipOldDefects) return;
     if(SMART_HEADER_RE.test(line)) return;
 
     const mr = line.match(SMART_TIME_RANGE_RE);
@@ -4073,7 +4077,7 @@ function formatPrevCombined(opsArr, jobsArr, defsArr, compact=false){
 }
 function formatDuringCombined(compact=false){
   const sep = compact ? "\n" : "\n\n";
-  return `1. Thao tác:${sep}${formatOpsEntries(compact)}${sep}2. Công tác:${sep}${formatJobEntries(compact)}${sep}3. Khiếm khuyết trong ca:${sep}${formatInShiftDefectEntries(compact)}`;
+  return `1/ Các công tác trong ca:${sep}1.1. Thao tác:${sep}${formatOpsEntries(compact)}${sep}1.2. Công tác:${sep}${formatJobEntries(compact)}${sep}2/ Các bất thường hoặc khiếm khuyết trong ca:${sep}${formatInShiftDefectEntries(compact)}`;
 }
 
 function escapeHtml(v){ return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -4418,7 +4422,7 @@ function buildHistoricalMailReport(d, handoverSource){
   const [shiftName, shiftRange] = (SHIFT_ORDER[d.caIndex] || SHIFT_ORDER[0]).split("|");
   const prevIdx = (d.caIndex + 2) % 3;
   const prev = `3.1. Thao tác ca trước:\n${formatOpsLines((d.prevOps||[]).join("\n"), true, prevIdx)}\n3.2. Công tác ca trước:\n${formatJobLines((d.prevJobs||[]).join("\n"), true, prevIdx)}\n3.3. Khiếm khuyết ca trước:\n${formatInShiftDefectLines((d.prevDefects||[]).join("\n"), true, prevIdx)}`;
-  const during = `1. Thao tác:\n${formatOpsLines((d.curOps||[]).join("\n"), true, d.caIndex)}\n2. Công tác:\n${formatJobLines((d.curJobs||[]).join("\n"), true, d.caIndex)}\n3. Khiếm khuyết trong ca:\n${formatInShiftDefectLines((d.curDefects||[]).join("\n"), true, d.caIndex)}`;
+  const during = `1/ Các công tác trong ca:\n1.1. Thao tác:\n${formatOpsLines((d.curOps||[]).join("\n"), true, d.caIndex)}\n1.2. Công tác:\n${formatJobLines((d.curJobs||[]).join("\n"), true, d.caIndex)}\n2/ Các bất thường hoặc khiếm khuyết trong ca:\n${formatInShiftDefectLines((d.curDefects||[]).join("\n"), true, d.caIndex)}`;
   const recvObj = hasPhaseData(d.receiveData) ? d.receiveData : (hasPhaseData(d.prevHandoverData) ? d.prevHandoverData : null);
   const handObj = handoverSource === "next" ? d.nextReceiveData : d.curHandoverData;
   const staff = (Array.isArray(d.staff) ? d.staff : []).join(", ");
@@ -4492,15 +4496,29 @@ ${formatPrevCombined(prevShiftOps, prevShiftJobs, prevShiftDefects, true)}
 ${formatDefects(currentDefects, "sec4", true)}`;
 }
 
+function getOldDefectsExcludingInShift(){
+  const list = Array.isArray(currentDefects) ? currentDefects : [];
+  const inShiftTexts = new Set(getDefectEntries().map(e => stripVn(e.text || "")).filter(Boolean));
+  if(!inShiftTexts.size) return list;
+  return list.filter(d => {
+    const nd = stripVn(d && d.nd || "");
+    return nd && !inShiftTexts.has(nd);
+  });
+}
+
 function buildDuringReport(){
   const [shiftName, shiftHour]= $("#shift").value.split("|");
-  return `Báo cáo TC, TKLM, MT: Thao tác / Công tác Trạm tuần hoàn - Clo (Kíp ${$("#kip").value}) ca ${shiftName} ngày ${vnDate($("#workDate").value)} (từ ${shiftHour}):
-1- Thao tác:
+  const oldDefects = getOldDefectsExcludingInShift();
+  return `Báo cáo TC, TKLM, MT: Tình hình trực ca Trạm tuần hoàn - Clo (Kíp ${$("#kip").value}) cuối ca ${shiftName} ngày ${vnDate($("#workDate").value)} (từ ${shiftHour}):
+1/ Các công tác trong ca:
+1.1. Thao tác:
 ${formatOpsEntries(true)}
-2- Công tác:
+1.2. Công tác:
 ${formatJobEntries(true)}
-3- Khiếm khuyết trong ca:
-${formatInShiftDefectEntries(true)}`;
+2/ Các bất thường hoặc khiếm khuyết trong ca:
+${formatInShiftDefectEntries(true)}
+3/ Các tồn tại khiếm khuyết cũ chưa xử lý:
+${formatDefects(oldDefects, "secIV", true)}`;
 }
 
 async function copyText(text, msg, btn){
