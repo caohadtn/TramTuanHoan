@@ -3567,12 +3567,10 @@ async function pickNoteLinkModal(opts = {}){
     const sortedOpen = sameSys.concat(otherSys).slice(0, 10);
 
     const curLink = opts.currentLink || null;
-    let selectedStatus = opts.defaultStatus !== undefined
-      ? String(opts.defaultStatus || "")
-      : (curLink ? String(curLink.status || "") : "");
+    let selectedStatus = (opts.defaultStatus ? String(opts.defaultStatus) : (curLink && curLink.status ? String(curLink.status) : "")) || "Đang xử lý";
 
     const statusOpts = [
-      { val: "", label: "Giữ / Đang XL", cls: "" },
+      { val: "Đang xử lý", label: "Đang xử lý", cls: "" },
       { val: "Chờ VT-NT", label: "Chờ VT-NT", cls: "st-wait" },
       { val: "Đã xong", label: "✓ Đã xong", cls: "st-done" }
     ];
