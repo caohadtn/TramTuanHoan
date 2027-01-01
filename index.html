@@ -2216,9 +2216,6 @@ mark.hl{
 }
 .header-progress-fill.is-done{background:#22c55e}
 .header-progress-fill.is-info{background:#38bdf8}
-.chip-prog{font-weight:800;color:#fb923c}
-.chip-prog.is-done{color:#4ade80}
-.chip-prog.is-info{color:#38bdf8}
 .group-badge-warn{background:var(--warn-soft) !important;color:var(--warn-text) !important;border-color:var(--warn-border) !important}
 
 .quick-bar{
@@ -3619,8 +3616,8 @@ function updateSyncUI(){
       const sh = SHIFT_SHORT_NAMES[b.ctx.caIndex] || String(b.ctx.caLabel || "").replace(/^Ca\s*/i, "").split(" ")[0];
       const syncTag = networkOffline
         ? " · Mất mạng"
-        : (savingHandover || queueRunning ? " · Đang lưu…" : (lastDraftSavedClock ? ` · ${lastDraftSavedClock}` : ""));
-      chip.innerHTML = `${escapeHtml(`Ca ${sh} · Kíp ${b.ctx.kip}`)}<span id="chipProg" class="chip-prog"></span>${escapeHtml(` · ${vnDate(b.ctx.ngayCa).slice(0, 5)}${syncTag}`)}`;
+        : (savingHandover || queueRunning ? " · Đang lưu…" : (lastDraftSavedClock ? ` · Đã lưu ${lastDraftSavedClock}` : ""));
+      chip.textContent = `Ca ${sh} · Kíp ${b.ctx.kip} · ${vnDate(b.ctx.ngayCa).slice(0, 5)}${syncTag}`;
       chip.classList.remove("hidden");
     } else {
       chip.classList.add("hidden");
@@ -3677,49 +3674,34 @@ function getShiftElapsedPercent(){
 function updateShiftStepper(){
   const wrap = $("#headerProgress");
   const fill = $("#headerProgressFill");
-  const prog = $("#chipProg");
   if(!wrap || !fill) return;
 
   const hideBar = (activeMainTab === "admin")
     || !document.querySelector('[data-page="search"]').classList.contains("hidden")
     || !document.querySelector('[data-page="notes"]').classList.contains("hidden");
   wrap.classList.toggle("hidden", hideBar);
-  if(hideBar){
-    if(prog) prog.textContent = "";
-    return;
-  }
+  if(hideBar) return;
 
-  let pct = 0, txt = "", cls = "";
+  let pct = 0, cls = "";
   const step = RECEIVE_GROUP_TABS.includes(activeMainTab) ? "general" : activeMainTab;
 
   if(step === "general"){
-    const s = getPhaseStats(receivePhase);
-    pct = s.pct;
-    txt = s.total > 0 ? (pct >= 100 ? " · ĐC ✓" : ` · ĐC ${s.filled}/${s.total}`) : "";
+    pct = getPhaseStats(receivePhase).pct;
     if(pct >= 100) cls = "is-done";
   } else if(step === "during"){
     pct = getShiftElapsedPercent();
-    txt = ` · Ca ${pct}%`;
     cls = pct >= 100 ? "is-done" : "is-info";
   } else if(step === "handover"){
-    const s = getPhaseStats(handoverPhase);
-    pct = s.pct;
-    txt = s.total > 0 ? (pct >= 100 ? " · GC ✓" : ` · GC ${s.filled}/${s.total}`) : "";
+    pct = getPhaseStats(handoverPhase).pct;
     if(pct >= 100) cls = "is-done";
   } else if(step === "report"){
     pct = mailCopied ? 100 : (finalizedTime ? 50 : 0);
-    txt = mailCopied ? " · BC Mail ✓" : (finalizedTime ? " · Chờ BC Mail" : " · Chưa giao ca");
     if(pct >= 100) cls = "is-done";
   }
 
   fill.style.width = pct + "%";
   fill.classList.toggle("is-done", cls === "is-done");
   fill.classList.toggle("is-info", cls === "is-info");
-  if(prog){
-    prog.textContent = txt;
-    prog.classList.toggle("is-done", cls === "is-done");
-    prog.classList.toggle("is-info", cls === "is-info");
-  }
 }
 
 function fmtClockMs(ms){
