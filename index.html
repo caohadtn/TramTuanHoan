@@ -9033,10 +9033,7 @@ function switchTab(targetTab){
   activeMainTab = targetTab;
   const isReceiveGroup = RECEIVE_GROUP_TABS.includes(targetTab);
   $("#btnOpenSearch").classList.remove("active");
-  const isReceiveGroup = RECEIVE_GROUP_TABS.includes(targetTab);
-  $("#btnOpenSearch").classList.remove("active");
   $("#btnOpenNotes").classList.remove("active");
-  const rsb = $("#receiveSubBar");
   const rsb = $("#receiveSubBar");
   if(rsb) rsb.classList.toggle("hidden", !isReceiveGroup);
   $$(".tab").forEach(x => {
