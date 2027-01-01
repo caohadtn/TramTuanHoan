@@ -730,7 +730,7 @@ input:disabled, select:disabled, textarea:disabled{
 }
 .hidden{display:none!important}
 .report{min-height:460px;font-family:inherit;line-height:1.5}
-.report-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.report-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .hist-source-box{
   background:var(--soft);border:1px dashed var(--primary-border);border-radius:10px;
   padding:9px 11px;margin:10px 0 8px;font-size:13px;line-height:1.45;color:var(--text);font-weight:600;
@@ -2213,25 +2213,34 @@ mark.hl{
 }
 .step-item{
   border:1px solid transparent;background:transparent;border-radius:9px;
-  padding:6px 4px;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:5px 4px;display:flex;align-items:center;justify-content:center;gap:5px;
   font-size:12px;font-weight:700;color:var(--muted);min-width:0;
   transition:background .15s, color .15s, border-color .15s;
 }
 .step-num{
-  width:18px;height:18px;border-radius:50%;flex-shrink:0;
+  --p:0;
+  --ring-c:var(--primary);
+  position:relative;width:21px;height:21px;border-radius:50%;flex-shrink:0;
   display:inline-flex;align-items:center;justify-content:center;
-  font-size:10.5px;font-weight:800;
-  background:var(--surface-alt);border:1px solid var(--line);color:var(--muted);
+  font-size:10.5px;font-weight:800;color:var(--text-sub);
+  background:conic-gradient(var(--ring-c) calc(var(--p) * 1%), var(--border) 0);
 }
+.step-num::before{
+  content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--surface);
+}
+.step-num-in{position:relative;z-index:1;line-height:1}
 .step-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .step-item.is-active{background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary)}
-.step-item.is-active .step-num{background:var(--primary);border-color:var(--primary);color:#fff}
+.step-item.is-active .step-num::before{background:var(--primary-soft)}
 .step-item.is-done{color:var(--ok-text)}
-.step-item.is-done .step-num{background:var(--ok);border-color:var(--ok);color:#fff}
+.step-item.is-done .step-num{--ring-c:var(--ok);background:var(--ok);color:#fff}
+.step-item.is-done .step-num::before{display:none}
 @media(max-width:420px){
   .step-item{padding:5px 2px;gap:3px;font-size:11px}
-  .step-num{width:16px;height:16px;font-size:10px}
+  .step-num{width:19px;height:19px;font-size:10px}
+  .step-num::before{inset:2px}
 }
+.group-badge-warn{background:var(--warn-soft) !important;color:var(--warn-text) !important;border-color:var(--warn-border) !important}
 
 .quick-bar{
   display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;
@@ -2471,10 +2480,10 @@ mark.hl{
       </div>
 
       <div class="shift-stepper" id="shiftStepper" aria-label="Tiến trình ca trực">
-        <button type="button" class="step-item is-active" data-step="general"><span class="step-num">1</span><span class="step-lbl">Đầu ca</span></button>
-        <button type="button" class="step-item" data-step="during"><span class="step-num">2</span><span class="step-lbl">Trong ca</span></button>
-        <button type="button" class="step-item" data-step="handover"><span class="step-num">3</span><span class="step-lbl">Giao ca</span></button>
-        <button type="button" class="step-item" data-step="report"><span class="step-num">4</span><span class="step-lbl">BC Mail</span></button>
+        <button type="button" class="step-item is-active" data-step="general"><span class="step-num"><span class="step-num-in">1</span></span><span class="step-lbl">Đầu ca</span></button>
+        <button type="button" class="step-item" data-step="during"><span class="step-num"><span class="step-num-in">2</span></span><span class="step-lbl">Trong ca</span></button>
+        <button type="button" class="step-item" data-step="handover"><span class="step-num"><span class="step-num-in">3</span></span><span class="step-lbl">Giao ca</span></button>
+        <button type="button" class="step-item" data-step="report"><span class="step-num"><span class="step-num-in">4</span></span><span class="step-lbl">BC Mail</span></button>
       </div>
 
       <div class="receive-sub-bar" id="receiveSubBar" role="tablist" aria-label="Mục con Nhận ca">
@@ -2516,8 +2525,20 @@ mark.hl{
     </div>
 
     <div id="receiveMount"></div>
-    <div class="card" style="text-align:center">
-      <button class="btn sec-ok" type="button" id="btnQuickCopyGroup" style="width:100%"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Sao chép BC đầu ca</span></button>
+    <div class="card">
+      <div class="report-head">
+        <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>BC đầu ca</span></h2>
+        <span style="display:flex;align-items:center;gap:6px">
+          <span id="groupCopyBadge" class="handover-badge">Chưa sao chép</span>
+          <button class="report-expand-btn" type="button" id="btnToggleGroupPreview" title="Mở rộng" aria-label="Mở rộng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+        </span>
+      </div>
+      <div class="report-box is-compact" id="groupPreviewBox">
+        <textarea id="groupPreviewText" class="report is-compact" readonly></textarea>
+      </div>
+      <button class="btn sec-ok" type="button" id="btnQuickCopyGroup" style="width:100%;margin-top:10px"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Sao chép BC đầu ca</span></button>
     </div>
   </section>
 
@@ -2667,7 +2688,6 @@ mark.hl{
 
       <div id="status" class="status report-status" aria-live="polite"></div>
       <div class="report-actions">
-        <button class="btn sec-ok" type="button" id="copyGroupReport">BC đầu ca</button>
         <button class="btn sec-info" type="button" id="copyDuringReport">BC cuối ca</button>
         <button class="btn primary" type="button" id="copyMailReport">BC Mail</button>
       </div>
@@ -3395,6 +3415,8 @@ let savingHandover = false;
 let localUpdatedAtMs = 0;
 let finalizedTime = "";
 let mailCopied = false;
+let groupCopiedAt = "";
+let groupDirtyAfterCopy = false;
 let prevHandoverFinalLoaded = false;
 let expiresAt = 0;
 let handoverStartsAt = 0;
@@ -3653,24 +3675,52 @@ function updateSyncUI(){
   }
 }
 
+function getPhasePercent(box){
+  if(!box) return 0;
+  let filled = 0, total = 0;
+  $$(".pg-badge", box).forEach(b => {
+    const m = String(b.textContent || "").match(/(\d+)\s*\/\s*(\d+)/);
+    if(m){ filled += Number(m[1]); total += Number(m[2]); }
+  });
+  return total > 0 ? Math.min(100, Math.round((filled * 100) / total)) : 0;
+}
+
+function getShiftElapsedPercent(){
+  const wd = $("#workDate") ? $("#workDate").value : "";
+  if(!wd) return 0;
+  const p = wd.split("-").map(Number);
+  if(p.length !== 3) return 0;
+  const caIdx = getShiftIndex();
+  const startH = SHIFT_START_HOURS[caIdx] ?? 7;
+  const startMs = new Date(p[0], p[1] - 1, p[2], startH, 0, 0, 0).getTime();
+  const nowMs = Date.now() + clockSkewMs;
+  const pct = Math.round(((nowMs - startMs) * 100) / (8 * 3600000));
+  return Math.max(0, Math.min(100, pct));
+}
+
 function updateShiftStepper(){
   const bar = $("#shiftStepper");
   if(!bar) return;
-  const recvOk = typeof validatePhaseComplete === "function" && validatePhaseComplete(receivePhase, "", "general").ok;
-  const merged = typeof getMergedDisplayLists === "function" ? getMergedDisplayLists() : { ops: [], job: [], defect: [] };
-  const hasDuring = (merged.ops.length + merged.job.length + merged.defect.length) > 0;
-  const hoDone = !!finalizedTime;
-  const mailDone = !!mailCopied;
+  const p1 = getPhasePercent(receivePhase);
+  const p2 = getShiftElapsedPercent();
+  const p3 = getPhasePercent(handoverPhase);
+  const p4 = mailCopied ? 100 : (finalizedTime ? 50 : 0);
+
   const activeStep = RECEIVE_GROUP_TABS.includes(activeMainTab) ? "general" : activeMainTab;
-  const states = { general: recvOk, during: hasDuring, handover: hoDone, report: mailDone };
+  const pcts = { general: p1, during: p2, handover: p3, report: p4 };
+
   $$(".step-item", bar).forEach((el, idx) => {
     const key = el.dataset.step;
-    const isDone = !!states[key];
+    const pct = pcts[key] || 0;
+    const isDone = pct >= 100;
     const isAct = (key === activeStep);
     el.classList.toggle("is-done", isDone);
     el.classList.toggle("is-active", isAct);
     const numEl = el.querySelector(".step-num");
-    if(numEl) numEl.textContent = isDone ? "✓" : String(idx + 1);
+    if(numEl){
+      numEl.style.setProperty("--p", pct);
+      numEl.innerHTML = `<span class="step-num-in">${isDone ? "✓" : String(idx + 1)}</span>`;
+    }
   });
 }
 
@@ -4126,12 +4176,18 @@ function syncReceiveToHandover(changedEl){
   saveDraft();
 }
 
+function onReceiveEdited(){
+  if(groupCopiedAt) groupDirtyAfterCopy = true;
+  if(typeof updateGroupPreview === "function") updateGroupPreview();
+}
+
 function setupDynamicPhaseEvents(box, isReceive=false){
   ["screen","washState","chlorineState","neutral","returnPump"].forEach(f=>{
     const sel = $(`[data-f="${f}"]`,box);
     sel.addEventListener("change",()=>{
       updatePanelVisibility(box);
-      if(isReceive) syncReceiveToHandover(sel);
+      if(isReceive){ syncReceiveToHandover(sel); onReceiveEdited(); }
+      updateShiftStepper();
       markDirty();
       saveDraft();
     });
@@ -4146,7 +4202,8 @@ function setupDynamicPhaseEvents(box, isReceive=false){
       if(none) none.checked=false;
     }
     updateCheckboxVisuals(box);
-    if(isReceive) syncReceiveToHandover(el);
+    if(isReceive){ syncReceiveToHandover(el); onReceiveEdited(); }
+    updateShiftStepper();
     markDirty();
     saveDraft();
   }));
@@ -4158,7 +4215,8 @@ function setupDynamicPhaseEvents(box, isReceive=false){
       updateCheckboxVisuals(box);
       if(cb.dataset.f === "cwp") updatePanelVisibility(box);
       else updatePhaseProgress(box);
-      if(isReceive) syncReceiveToHandover(cb);
+      if(isReceive){ syncReceiveToHandover(cb); onReceiveEdited(); }
+      updateShiftStepper();
       markDirty();
       saveDraft();
     });
@@ -4168,7 +4226,8 @@ function setupDynamicPhaseEvents(box, isReceive=false){
     sel.addEventListener("change", () => {
       sel.classList.remove("field-missing");
       updatePhaseProgress(box);
-      if(isReceive) syncReceiveToHandover(sel);
+      if(isReceive){ syncReceiveToHandover(sel); onReceiveEdited(); }
+      updateShiftStepper();
       markDirty();
       saveDraft();
     });
@@ -4179,7 +4238,7 @@ function setupDynamicPhaseEvents(box, isReceive=false){
       el.classList.remove("field-missing");
       updatePhaseProgress(box);
       updatePhaseSoftWarnings(box);
-      if(isReceive) updateHandoverRefPlaceholders();
+      if(isReceive){ updateHandoverRefPlaceholders(); onReceiveEdited(); }
       updateShiftStepper();
       markDirty();
       scheduleSaveDraft();
@@ -4189,7 +4248,7 @@ function setupDynamicPhaseEvents(box, isReceive=false){
       if(el.hasAttribute("data-decimal")) el.value = normalizeDotDecimal(el.value);
       updatePhaseProgress(box);
       updatePhaseSoftWarnings(box);
-      if(isReceive) updateHandoverRefPlaceholders();
+      if(isReceive){ updateHandoverRefPlaceholders(); onReceiveEdited(); }
       updateShiftStepper();
       markDirty();
       saveDraft();
@@ -5275,17 +5334,18 @@ ${formatInShiftDefectEntries(true)}
 ${formatDefects(oldDefects, "secIV", true)}`;
 }
 
-async function copyText(text, msg, btn){
+async function copyText(text, msg, btn, fallbackEl){
   saveDraft();
-  const ok = await copyToClipboard(text, { richHtml: true, fallbackEl: $("#reportText") });
+  const ok = await copyToClipboard(text, { richHtml: true, fallbackEl: fallbackEl || $("#reportText") });
   $("#status").classList.remove("err");
   $("#status").textContent = ok ? msg : "Đã chọn toàn bộ nội dung — hãy bấm Copy.";
   showToast(ok ? msg : "Đã chọn toàn bộ — hãy bấm Copy");
   if(btn){
-    if(!btn._origText) btn._origText = btn.textContent;
-    btn.textContent = ok ? "✓ Đã chép!" : "Hãy bấm Copy";
+    const lblEl = btn.querySelector("span") || btn;
+    if(!btn._origText) btn._origText = lblEl.textContent;
+    lblEl.textContent = ok ? "✓ Đã chép!" : "Hãy bấm Copy";
     clearTimeout(btn._t);
-    btn._t = setTimeout(() => { btn.textContent = btn._origText; }, 2500);
+    btn._t = setTimeout(() => { lblEl.textContent = btn._origText; }, 2500);
   }
 }
 
@@ -5413,14 +5473,34 @@ function validateBeforeReport(requireHandover, requireFinalized){
   return true;
 }
 
+function updateGroupPreview(){
+  const ta = $("#groupPreviewText");
+  if(ta) ta.value = buildGroupReport();
+  const badge = $("#groupCopyBadge");
+  if(!badge) return;
+  badge.classList.remove("done", "group-badge-warn");
+  if(groupCopiedAt && !groupDirtyAfterCopy){
+    badge.textContent = `Đã chép lúc ${groupCopiedAt}`;
+    badge.classList.add("done");
+  } else if(groupCopiedAt && groupDirtyAfterCopy){
+    badge.textContent = "Số liệu vừa đổi";
+    badge.classList.add("group-badge-warn");
+  } else {
+    badge.textContent = "Chưa sao chép";
+  }
+}
+
 async function doCopyGroupReport(triggerBtn){
   if(!(await confirmCopy())) return;
   if(!validateBeforeReport(false, false)) return;
   await ensurePrevShiftLoaded();
   const content = buildGroupReport();
-  $("#reportTitle").textContent = "BC đầu ca";
-  $("#reportText").value = content;
-  await copyText(content, "Đã sao chép BC đầu ca.", triggerBtn);
+  const ta = $("#groupPreviewText");
+  if(ta) ta.value = content;
+  groupCopiedAt = nowHHMM();
+  groupDirtyAfterCopy = false;
+  updateGroupPreview();
+  await copyText(content, "Đã sao chép BC đầu ca.", triggerBtn, ta);
 }
 async function doCopyMailReport(triggerBtn){
   if(!(await confirmCopy())) return;
@@ -5435,7 +5515,6 @@ async function doCopyMailReport(triggerBtn){
   updateHandoverWindowHint();
   await copyText(content, "Đã sao chép BC Mail." + pendingReportNote(), triggerBtn);
 }
-$("#copyGroupReport").addEventListener("click", () => doCopyGroupReport($("#copyGroupReport")));
 const btnQuickCopyGroup = $("#btnQuickCopyGroup");
 if(btnQuickCopyGroup) btnQuickCopyGroup.addEventListener("click", () => doCopyGroupReport(btnQuickCopyGroup));
 const btnQuickCopyMail = $("#btnQuickCopyMail");
@@ -5912,6 +5991,8 @@ function applySyncedShift(h, shiftEntries, shiftDefects){
     updateHandoverBadge();
   }
   setCurrentShiftEntries(shiftEntries, shiftDefects);
+  updateGroupPreview();
+  updateShiftStepper();
   draftSavedRev = draftRev;
   saveDraft();
 }
@@ -5999,6 +6080,7 @@ function applyDefects(list){
     ? `Có ${currentDefects.length} khiếm khuyết đang tồn tại (cập nhật lúc ${nowHHMM()}).`
     : "Hiện không có khiếm khuyết nào ở trạng thái Tồn tại.";
   updateNavBadges();
+  updateGroupPreview();
   saveDraft();
 }
 
@@ -6037,6 +6119,9 @@ function applyPrevHandover(ph){
   syncReceiveToHandover();
   prevHandoverFinalLoaded = (ph.isFinal !== false);
   $("#handoverHint").textContent = formatPrevHandoverHint(ph, true);
+  if(groupCopiedAt) groupDirtyAfterCopy = true;
+  updateGroupPreview();
+  updateShiftStepper();
 }
 
 $("#btnLoadHandover").addEventListener("click", () => runWithBtn($("#btnLoadHandover"), async () => {
@@ -6143,6 +6228,7 @@ function applyPrevShiftData(prev){
   hint.textContent = total
     ? `Đã lấy ${prevShiftOps.length} thao tác, ${prevShiftJobs.length} công tác và ${prevShiftDefects.length} khiếm khuyết từ ${prev.caLabel} ngày ${vnDate(prev.ngayCa)}.`
     : `Không có dữ liệu thao tác/công tác/khiếm khuyết của ${prev.caLabel} ngày ${vnDate(prev.ngayCa)}.`;
+  updateGroupPreview();
   saveDraft();
 }
 
@@ -6822,11 +6908,12 @@ function resetForm(){
   curShiftEntries = []; curShiftDefects = [];
   exitEditMode(true);
   $("#jobStatus").textContent = ""; $("#status").textContent = "";
-  finalizedTime = ""; mailCopied = false; prevHandoverFinalLoaded = false; localUpdatedAtMs = 0; updateHandoverBadge();
+  finalizedTime = ""; mailCopied = false; groupCopiedAt = ""; groupDirtyAfterCopy = false; prevHandoverFinalLoaded = false; localUpdatedAtMs = 0; updateHandoverBadge();
   draftSavedRev = draftRev; lastSyncMs = 0;
   $("#receivePeople").value = ""; lastAppendSubmitSig = ""; lastAppendSubmitMs = 0;
   $$(".phase-group").forEach(g => g.classList.add("is-collapsed"));
   [receivePhase, handoverPhase].forEach(p => { updateCheckboxVisuals(p); updatePanelVisibility(p); });
+  updateGroupPreview();
   renderDuringLists();
 }
 
@@ -6863,6 +6950,7 @@ function startCurrentShift(b){
   updatePhaseSoftWarnings(receivePhase);
   updatePhaseSoftWarnings(handoverPhase);
   openFirstIncompleteGroup(receivePhase);
+  updateGroupPreview();
   saveDraft(); applyEditLock(true);
 }
 
@@ -6871,6 +6959,7 @@ function syncStaffFromServer(b){
   const staffText = (b.staff || []).join(", ") || (roster[b.ctx.kip] || []).join(", ");
   if(staffText){ $("#staff").value = staffText; $("#handoverPeople").value = staffText; }
   applyNextStaff(b);
+  updateGroupPreview();
   saveDraft();
 }
 
@@ -9604,6 +9693,7 @@ function switchTab(targetTab){
     x.classList.toggle("active", isActive);
   });
   $$("[data-page]").forEach(p=>p.classList.toggle("hidden", p.dataset.page !== targetTab));
+  if(targetTab === "general") updateGroupPreview();
   if(targetTab === "report"){
     $("#reportTitle").textContent = "BC Mail";
     $("#reportText").value = buildMailReport();
@@ -9676,7 +9766,7 @@ function saveDraft(){
       staff:$("#staff").value, prevShiftOps, prevShiftJobs, prevShiftDefects, currentDefects,
       curShiftEntries, curShiftDefects, jobText:$("#jobText").value,
       handoverPeople:$("#handoverPeople").value, receivePeople:$("#receivePeople").value,
-      finalizedTime, mailCopied, prevHandoverFinalLoaded, localUpdatedAtMs,
+      finalizedTime, mailCopied, groupCopiedAt, groupDirtyAfterCopy, prevHandoverFinalLoaded, localUpdatedAtMs,
       receive:serializePhase(receivePhase), handover:serializePhase(handoverPhase)
     }));
   }catch(e){}
@@ -9704,11 +9794,14 @@ function loadDraft(){
     if(d.receivePeople) $("#receivePeople").value=d.receivePeople;
     if(d.finalizedTime) finalizedTime = d.finalizedTime;
     mailCopied = !!d.mailCopied;
+    groupCopiedAt = d.groupCopiedAt ? String(d.groupCopiedAt) : "";
+    groupDirtyAfterCopy = !!d.groupDirtyAfterCopy;
     prevHandoverFinalLoaded = !!d.prevHandoverFinalLoaded;
     if(d.localUpdatedAtMs) localUpdatedAtMs = Number(d.localUpdatedAtMs) || 0;
     restorePhase(receivePhase,d.receive);
     restorePhase(handoverPhase,d.handover);
     updateHandoverBadge();
+    updateGroupPreview();
     renderDuringLists();
     return true;
   }catch(e){return false}
@@ -9771,8 +9864,9 @@ applyTheme(localStorage.getItem(THEME_KEY) || "light", false);
 initBusySpinners();
 updateWriterUI(null);
 updateNavBadges();
+updateGroupPreview();
 updateSyncUI();
-setInterval(() => applyEditLock(false), 30000);
+setInterval(() => { applyEditLock(false); updateShiftStepper(); }, 30000);
 const ICON_EXPAND = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
 const ICON_COLLAPSE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
 const btnToggleReport = $("#btnToggleReport");
@@ -9785,6 +9879,19 @@ if(btnToggleReport){
     btnToggleReport.innerHTML = compact ? ICON_EXPAND : ICON_COLLAPSE;
     btnToggleReport.title = compact ? "Mở rộng" : "Thu gọn";
     btnToggleReport.setAttribute("aria-label", btnToggleReport.title);
+  });
+}
+const btnToggleGroupPreview = $("#btnToggleGroupPreview");
+if(btnToggleGroupPreview){
+  btnToggleGroupPreview.addEventListener("click", () => {
+    const ta = $("#groupPreviewText");
+    const box = $("#groupPreviewBox");
+    if(!ta) return;
+    const compact = ta.classList.toggle("is-compact");
+    if(box) box.classList.toggle("is-compact", compact);
+    btnToggleGroupPreview.innerHTML = compact ? ICON_EXPAND : ICON_COLLAPSE;
+    btnToggleGroupPreview.title = compact ? "Mở rộng" : "Thu gọn";
+    btnToggleGroupPreview.setAttribute("aria-label", btnToggleGroupPreview.title);
   });
 }
 startup();
