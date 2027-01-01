@@ -2317,6 +2317,22 @@ mark.hl{
 .modal-choice-sub{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end}
 .modal-actions .btn{min-width:96px;min-height:40px}
+.modal-st-wrap{margin-bottom:10px}
+.modal-st-lbl{font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+.modal-st-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.modal-st-btn{
+  border:1.5px solid var(--border);background:var(--surface-alt);color:var(--text-sub);
+  border-radius:9px;padding:7px 4px;font-size:12px;font-weight:700;text-align:center;
+  transition:all .14s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.modal-st-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.modal-st-btn.st-wait.active{background:#d97706;border-color:#d97706;color:#fff}
+.modal-st-btn.st-done.active{background:var(--ok);border-color:var(--ok);color:#fff}
+.modal-choice-btn.is-unstar{border-color:var(--danger-border);background:var(--danger-soft);color:var(--danger-text)}
+.modal-choice-btn.is-new{border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary)}
+.modal-choice-btn.is-current{border-color:var(--primary);box-shadow:0 0 0 2px rgba(234,88,12,0.16)}
+.tag-note-link{background:var(--warn-soft);color:var(--warn-text);border:1px solid var(--warn-border)}
+.tag-note-link.is-done{background:var(--ok-soft);color:var(--ok-text);border-color:rgba(22,163,74,0.35)}
 
 @media(min-width:1024px){
   .admin-dash{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -2359,6 +2375,7 @@ mark.hl{
   <div class="modal-box">
     <h3 class="modal-title" id="modalTitle">Xác nhận</h3>
     <div class="modal-msg" id="modalMsg"></div>
+    <div class="modal-st-wrap hidden" id="modalStatusWrap"></div>
     <div class="modal-choices hidden" id="modalChoices"></div>
     <div class="modal-actions" id="modalActions">
       <button type="button" class="btn" id="modalCancel">Hủy</button>
@@ -3288,7 +3305,7 @@ const app = document.getElementById('app');
 
 const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxzAHygzgTbZlrT6JpiUbwhkxsStm6mEGEHvRLx2wsaepebPE91by16TVut512d21Db/exec";
 
-const APP_VERSION = "2027.01.02.1";
+const APP_VERSION = "2027.01.02.2";
 const QUEUE_KEY = "qt_shift_queue_v1";
 const PIN_KEY = "qt_shift_pin";
 const CID_KEY = "qt_shift_cid";
@@ -3444,6 +3461,7 @@ function appConfirm(message, opts = {}){
     const bd = document.getElementById("appModal");
     const titleEl = document.getElementById("modalTitle");
     const msgEl = document.getElementById("modalMsg");
+    const stWrap = document.getElementById("modalStatusWrap");
     const choicesEl = document.getElementById("modalChoices");
     const actionsEl = document.getElementById("modalActions");
     const btnCancel = document.getElementById("modalCancel");
@@ -3452,6 +3470,7 @@ function appConfirm(message, opts = {}){
 
     titleEl.textContent = opts.title || "Xác nhận";
     msgEl.textContent = message || "";
+    if(stWrap){ stWrap.innerHTML = ""; stWrap.classList.add("hidden"); }
     choicesEl.innerHTML = "";
     choicesEl.classList.add("hidden");
     actionsEl.classList.remove("hidden");
@@ -3485,6 +3504,7 @@ function appChoiceModal(title, message, choices){
     const bd = document.getElementById("appModal");
     const titleEl = document.getElementById("modalTitle");
     const msgEl = document.getElementById("modalMsg");
+    const stWrap = document.getElementById("modalStatusWrap");
     const choicesEl = document.getElementById("modalChoices");
     const actionsEl = document.getElementById("modalActions");
     const btnCancel = document.getElementById("modalCancel");
@@ -3493,8 +3513,9 @@ function appChoiceModal(title, message, choices){
 
     titleEl.textContent = title || "Chọn thao tác";
     msgEl.textContent = message || "";
+    if(stWrap){ stWrap.innerHTML = ""; stWrap.classList.add("hidden"); }
     choicesEl.innerHTML = (choices || []).map((c, i) => `
-      <button type="button" class="modal-choice-btn" data-mchoice="${i}">
+      <button type="button" class="modal-choice-btn${c.cls ? " " + c.cls : ""}" data-mchoice="${i}">
         <span>${escapeHtml(c.label)}</span>
         ${c.sub ? `<span class="modal-choice-sub">${escapeHtml(c.sub)}</span>` : ""}
       </button>`).join("");
@@ -3519,6 +3540,118 @@ function appChoiceModal(title, message, choices){
     choicesEl.onclick = e => {
       const b = e.target.closest("button[data-mchoice]");
       if(b) done(choices[Number(b.dataset.mchoice)].value);
+    };
+    document.addEventListener("keydown", onKey);
+  });
+}
+
+async function pickNoteLinkModal(opts = {}){
+  if(!adminNotesLoaded && session.pin && isCurrentUserAdmin()){
+    await loadAdminNotes(false);
+  }
+  return new Promise(resolve => {
+    const bd = document.getElementById("appModal");
+    const titleEl = document.getElementById("modalTitle");
+    const msgEl = document.getElementById("modalMsg");
+    const stWrap = document.getElementById("modalStatusWrap");
+    const choicesEl = document.getElementById("modalChoices");
+    const actionsEl = document.getElementById("modalActions");
+    const btnCancel = document.getElementById("modalCancel");
+    const btnOk = document.getElementById("modalOk");
+    if(!bd) return resolve(null);
+
+    const openCases = adminNotes.filter(n => n.trangThai !== "Đã xong");
+    const heNorm = stripVn(opts.he || "");
+    const sameSys = openCases.filter(n => stripVn(n.he) === heNorm);
+    const otherSys = openCases.filter(n => stripVn(n.he) !== heNorm);
+    const sortedOpen = sameSys.concat(otherSys).slice(0, 10);
+
+    const curLink = opts.currentLink || null;
+    let selectedStatus = opts.defaultStatus !== undefined
+      ? String(opts.defaultStatus || "")
+      : (curLink ? String(curLink.status || "") : "");
+
+    const statusOpts = [
+      { val: "", label: "Giữ / Đang XL", cls: "" },
+      { val: "Chờ VT-NT", label: "Chờ VT-NT", cls: "st-wait" },
+      { val: "Đã xong", label: "✓ Đã xong", cls: "st-done" }
+    ];
+
+    titleEl.textContent = opts.allowUnstar ? "Chỉnh gắn Sổ tay sự kiện" : "Ghim vào Sổ tay sự kiện";
+    msgEl.textContent = sortedOpen.length
+      ? "Chọn trạng thái (nếu cần đổi), rồi chạm tạo hồ sơ mới hoặc gắn nối tiếp vào hồ sơ đang mở:"
+      : "Chọn trạng thái rồi chạm để tạo hồ sơ mới trong Sổ tay:";
+
+    stWrap.innerHTML = `<div class="modal-st-lbl">Trạng thái sau khi lưu</div>
+      <div class="modal-st-row">${statusOpts.map(s => `<button type="button" class="modal-st-btn ${s.cls}${selectedStatus === s.val ? " active" : ""}" data-mst="${escapeAttr(s.val)}">${escapeHtml(s.label)}</button>`).join("")}</div>`;
+    stWrap.classList.remove("hidden");
+
+    const choices = [];
+    if(opts.allowUnstar){
+      choices.push({
+        value: "__UNSTAR__",
+        cls: "is-unstar",
+        label: "✕ Bỏ ghim dòng này",
+        sub: "Không đưa dòng này vào Sổ tay khi đẩy"
+      });
+    }
+    choices.push({
+      value: "__NEW__",
+      cls: "is-new" + (curLink && curLink.mode === "new" ? " is-current" : ""),
+      label: "+ Tạo hồ sơ sự kiện mới",
+      sub: `${opts.he || "Khác"} · ${opts.nhom || "Sự cố / Bất thường"}`
+    });
+    sortedOpen.forEach(n => {
+      const isSame = stripVn(n.he) === heNorm;
+      const isCur = !!(curLink && curLink.mode === "attach" && curLink.noteId === n.id);
+      choices.push({
+        value: n.id,
+        note: n,
+        cls: isCur ? "is-current" : "",
+        label: `↳ Gắn vào: ${n.tieuDe}`,
+        sub: `${isSame ? "★ Cùng HT · " : ""}${n.he} · ${n.trangThai} · ${vnDate(n.ngay)} (${(n.timeline || []).length} diễn biến)`
+      });
+    });
+
+    choicesEl.innerHTML = choices.map((c, i) => `
+      <button type="button" class="modal-choice-btn${c.cls ? " " + c.cls : ""}" data-mchoice="${i}">
+        <span>${escapeHtml(c.label)}</span>
+        ${c.sub ? `<span class="modal-choice-sub">${escapeHtml(c.sub)}</span>` : ""}
+      </button>`).join("");
+    choicesEl.classList.remove("hidden");
+    actionsEl.classList.remove("hidden");
+    btnCancel.textContent = "Đóng";
+    btnOk.className = "btn hidden";
+    bd.classList.remove("hidden");
+
+    const done = val => {
+      bd.classList.add("hidden");
+      stWrap.innerHTML = "";
+      stWrap.classList.add("hidden");
+      btnOk.className = "btn primary";
+      btnCancel.onclick = null;
+      choicesEl.onclick = null;
+      stWrap.onclick = null;
+      bd.onclick = null;
+      document.removeEventListener("keydown", onKey);
+      resolve(val);
+    };
+    const onKey = e => { if(e.key === "Escape") done(null); };
+    btnCancel.onclick = () => done(null);
+    bd.onclick = e => { if(e.target === bd) done(null); };
+    stWrap.onclick = e => {
+      const b = e.target.closest("button[data-mst]");
+      if(!b) return;
+      selectedStatus = b.dataset.mst;
+      stWrap.querySelectorAll("button[data-mst]").forEach(x => x.classList.toggle("active", x === b));
+    };
+    choicesEl.onclick = e => {
+      const b = e.target.closest("button[data-mchoice]");
+      if(!b) return;
+      const picked = choices[Number(b.dataset.mchoice)];
+      if(picked.value === "__UNSTAR__") done({ mode: "unstar" });
+      else if(picked.value === "__NEW__") done({ mode: "new", status: selectedStatus });
+      else done({ mode: "attach", noteId: picked.note.id, noteTitle: picked.note.tieuDe, status: selectedStatus });
     };
     document.addEventListener("keydown", onKey);
   });
@@ -8686,6 +8819,8 @@ function renderAdminDefects(){
       : `<span class="badge-open">Tồn tại${daysOpen >= 0 ? " · " + daysOpen + " ngày" : ""}</span>`;
     const meta = [vnDate(d.ngay), d.he, d.ghiChu].filter(Boolean).join(" · ");
     const isEditing = editingAdminDefect && editingAdminDefect.row === d.row && editingAdminDefect.sig === d.sig;
+    const linked = findLinkedNoteForDefect(d);
+    const starBtn = `<button type="button" class="star-btn${linked.note ? " is-starred" : ""}" data-star-def="${escapeAttr(d.sig)}" data-row="${d.row}" title="${linked.note ? "Đã ghim Sổ tay (bấm để mở hoặc bỏ ghim)" : "Ghim mới hoặc gắn nối vào ★ Sổ tay"}">${linked.note ? "★" : "☆"}</button>`;
     const quickBtn = !d.isResolved
       ? `<button type="button" class="entry-btn ok" data-resolve-def="${escapeAttr(d.sig)}" data-row="${d.row}">✓ Xong</button>`
       : "";
@@ -8695,6 +8830,7 @@ function renderAdminDefects(){
         <div class="admin-row-sub">${escapeHtml(meta)}</div>
       </div>
       <div class="entry-actions">
+        ${starBtn}
         ${quickBtn}
         <button type="button" class="entry-btn edit" data-edit-def="${escapeAttr(d.sig)}" data-row="${d.row}">Sửa</button>
         <button type="button" class="entry-btn del" data-del-def="${escapeAttr(d.sig)}" data-row="${d.row}">Xóa</button>
@@ -8816,6 +8952,27 @@ $("#btnAddAdminDefect").addEventListener("click", async () => {
 });
 
 $("#admDefectList").addEventListener("click", async (e) => {
+  const starBtn = e.target.closest("button[data-star-def]");
+  if(starBtn){
+    const sig = starBtn.dataset.starDef, row = Number(starBtn.dataset.row);
+    const item = adminDefects.find(x => x.row === row && x.sig === sig) || adminDefects.find(x => x.sig === sig);
+    if(!item) return;
+    const linked = findLinkedNoteForDefect(item);
+    const text = capitalizeFirst(item.nd || "");
+    const ngay = (item.isResolved && item.ngayXuLy) ? item.ngayXuLy : (item.ngay || todayISO());
+    toggleStarRemote({
+      ngay: ngay,
+      he: item.he || guessArea(text),
+      nhom: guessNoteKind(text, "Sự cố"),
+      tieuDe: text.length > 90 ? (text.slice(0, 87).trim() + "…") : text,
+      trangThai: item.isResolved ? "Đã xong" : "Đang xử lý",
+      defaultStatus: item.isResolved ? "Đã xong" : "",
+      meta: item.isResolved ? "Khiếm khuyết · Đã xử lý" : "Khiếm khuyết",
+      firstText: item.isResolved ? ("Đã xử lý: " + text) : text,
+      sourceSig: linked.sig
+    }, starBtn);
+    return;
+  }
   const resBtn = e.target.closest("button[data-resolve-def]");
   if(resBtn){
     const sig = resBtn.dataset.resolveDef, row = Number(resBtn.dataset.row);
@@ -8828,6 +8985,27 @@ $("#admDefectList").addEventListener("click", async (e) => {
       applyAdminDefectsPayload(await api("apiAdminToggleDefect", { row, origSig: sig, resolved: true }));
       st.textContent = "Đã chốt xử lý khiếm khuyết.";
       showToast("✓ Đã chốt xử lý khiếm khuyết");
+      const linked = item ? findLinkedNoteForDefect(item) : { note: null };
+      if(linked.note && linked.note.trangThai !== "Đã xong"){
+        const okSync = await appConfirm(
+          `Khiếm khuyết này đang có hồ sơ "${linked.note.tieuDe}" chưa đóng trong Sổ tay. Ghi diễn biến & chốt "Đã xong" luôn trong Sổ tay?`,
+          { title: "Đồng bộ Sổ tay sự kiện", okText: "Chốt luôn Sổ tay", cancelText: "Để sau" }
+        );
+        if(okSync){
+          try{
+            applyNotesPayload(await api("apiAdminAddNoteEvent", {
+              id: linked.note.id,
+              ngay: adminTodayIso || todayISO(),
+              meta: "Khiếm khuyết",
+              text: "Đã xử lý xong: " + capitalizeFirst(item.nd || ""),
+              trangThai: "Đã xong"
+            }));
+            showToast("✓ Đã chốt xong cả Khiếm khuyết & Sổ tay");
+          }catch(ne){
+            if(!handleApiError(ne)) showToast("Đã chốt khiếm khuyết nhưng chưa đóng được Sổ tay: " + cleanErr(ne), true);
+          }
+        }
+      }
     }catch(err){
       if(handleApiError(err)) return;
       const errMsg = "Chưa chốt được: " + cleanErr(err);
@@ -8884,6 +9062,23 @@ function splitNoteSigs(raw){
 function isNoteStarred(sig){
   return !!sig && adminNotes.some(n => splitNoteSigs(n.sourceSig).includes(sig));
 }
+function findLinkedNoteForDefect(d){
+  if(!d) return { note: null, sig: "" };
+  const exactSig = makeNoteSigFromParts(d.ngay || "", "", d.nd || "");
+  let found = adminNotes.find(n => splitNoteSigs(n.sourceSig).includes(exactSig));
+  if(found) return { note: found, sig: exactSig };
+  const targetNorm = stripVn(d.nd || "");
+  if(!targetNorm) return { note: null, sig: exactSig };
+  for(const n of adminNotes){
+    for(const s of splitNoteSigs(n.sourceSig)){
+      const parts = s.split("|");
+      if(parts.length >= 3 && parts[0] === String(d.ngay || "").trim() && parts.slice(2).join("|") === targetNorm){
+        return { note: n, sig: s };
+      }
+    }
+  }
+  return { note: null, sig: exactSig };
+}
 function guessNoteKind(text, typeName){
   const s = stripVn((text || "") + " " + (typeName || ""));
   if(/trip|su co|bat thuong|qua tai|hong|bao loi|mat tin hieu|ro ri|khiem khuyet/.test(s)) return "Sự cố / Bất thường";
@@ -8935,6 +9130,7 @@ function applyNotesPayload(d){
   updateNotesTopBadge();
   renderImpNotes();
   renderDuringLists();
+  if(adminDefectsLoaded) renderAdminDefects();
   if(adminSearchResults.length) renderSearchResults();
 }
 async function loadAdminNotes(forceMsg = false){
@@ -9258,40 +9454,33 @@ async function toggleStarRemote(payload, btn){
       applyNotesPayload(await api("apiAdminDeleteNote", { sourceSig: payload.sourceSig }));
       showToast("Đã bỏ ghim khỏi Sổ tay");
     } else {
-      const openCases = adminNotes.filter(n => n.trangThai !== "Đã xong");
-      let attachId = null;
-      if(openCases.length){
-        const sameSys = openCases.filter(n => stripVn(n.he) === stripVn(payload.he));
-        const otherSys = openCases.filter(n => stripVn(n.he) !== stripVn(payload.he));
-        const sortedOpen = sameSys.concat(otherSys).slice(0, 8);
-        const choices = [
-          { value: "__NEW__", label: "+ Tạo hồ sơ sự kiện mới", sub: `${payload.he} · ${payload.nhom}` },
-          ...sortedOpen.map(n => ({
-            value: n.id,
-            label: `Gắn diễn biến vào: ${n.tieuDe}`,
-            sub: `${n.he} · ${n.trangThai} · ${vnDate(n.ngay)} (${(n.timeline || []).length} diễn biến)`
-          }))
-        ];
-        const picked = await appChoiceModal("Ghim vào Sổ tay sự kiện", "Chọn tạo hồ sơ mới hoặc gắn nối tiếp vào hồ sơ đang theo dõi:", choices);
-        if(!picked){
-          if(btn) btn.disabled = false;
-          return;
-        }
-        if(picked !== "__NEW__") attachId = picked;
+      const picked = await pickNoteLinkModal({
+        he: payload.he,
+        nhom: payload.nhom,
+        defaultStatus: payload.defaultStatus || ""
+      });
+      if(!picked){
+        if(btn) btn.disabled = false;
+        return;
       }
-      if(attachId){
-        openNoteIds[attachId] = true;
+      if(picked.mode === "attach" && picked.noteId){
+        openNoteIds[picked.noteId] = true;
         applyNotesPayload(await api("apiAdminAddNoteEvent", {
-          id: attachId,
+          id: picked.noteId,
           ngay: payload.ngay,
           meta: payload.meta,
           text: payload.firstText,
+          trangThai: picked.status || "",
           sourceSig: payload.sourceSig
         }));
-        showToast("★ Đã gắn diễn biến vào hồ sơ đang mở");
+        showToast(picked.status ? `★ Đã gắn diễn biến & chuyển "${picked.status}"` : "★ Đã gắn diễn biến vào hồ sơ");
       } else {
-        applyNotesPayload(await api("apiAdminSaveNote", payload));
-        showToast("★ Đã tạo hồ sơ mới trong Sổ tay");
+        const newPayload = Object.assign({}, payload, { trangThai: picked.status || payload.trangThai || "Đang xử lý" });
+        delete newPayload.defaultStatus;
+        const saveRes = await api("apiAdminSaveNote", newPayload);
+        if(saveRes && saveRes.savedId) openNoteIds[saveRes.savedId] = true;
+        applyNotesPayload(saveRes);
+        showToast(`★ Đã tạo hồ sơ mới (${newPayload.trangThai})`);
       }
     }
   }catch(e){
@@ -9430,13 +9619,24 @@ function renderZaloPreview(){
     const grpTag = isDef
       ? `<span class="tag-chip tag-defect">Khiếm khuyết</span>`
       : `<span class="tag-chip ${tagClassForType(row.group, row.category)}">${escapeHtml(row.category || (row.group === "ops" ? "Thao tác" : "Công tác"))}</span>`;
+    let noteLinkChip = "";
+    if(row.noteLink){
+      const stTxt = row.noteLink.status ? ` · ${row.noteLink.status === "Đã xong" ? "✓ Đã xong" : row.noteLink.status}` : "";
+      const shortT = row.noteLink.noteTitle
+        ? (row.noteLink.noteTitle.length > 34 ? row.noteLink.noteTitle.slice(0, 32).trim() + "…" : row.noteLink.noteTitle)
+        : "";
+      const lbl = row.noteLink.mode === "attach"
+        ? `★ Nối vào: ${shortT}${stTxt}`
+        : `★ Hồ sơ mới${stTxt}`;
+      noteLinkChip = `<span class="tag-chip tag-note-link${row.noteLink.status === "Đã xong" ? " is-done" : ""}">${escapeHtml(lbl)}</span>`;
+    }
     return `<div class="entry-card grp-${escapeAttr(row.group || "ops")}" data-zidx="${idx}">
       <div class="entry-body">
         <div class="entry-top">${timeBadge}<span>${escapeHtml(capitalizeFirst(row.text))}</span>${dayBadge}</div>
-        <div class="entry-tags">${row.area ? `<span class="tag-chip tag-area">${escapeHtml(row.area)}</span>` : ""}${grpTag}</div>
+        <div class="entry-tags">${row.area ? `<span class="tag-chip tag-area">${escapeHtml(row.area)}</span>` : ""}${grpTag}${noteLinkChip}</div>
       </div>
       <div class="entry-actions">
-        <button type="button" class="star-btn${row.star ? " is-starred" : ""}" data-zact="star" title="${row.star ? "Bỏ ghim Sổ tay" : "Ghim vào ★ Sổ tay khi đẩy"}">${row.star ? "★" : "☆"}</button>
+        <button type="button" class="star-btn${row.noteLink ? " is-starred" : ""}" data-zact="star" title="${row.noteLink ? "Đổi cách gắn hoặc bỏ ghim ★ Sổ tay" : "Ghim mới hoặc gắn nối vào ★ Sổ tay"}">${row.noteLink ? "★" : "☆"}</button>
         <button type="button" class="entry-btn edit" data-zact="edit">Sửa</button>
         <button type="button" class="entry-btn del" data-zact="del">Xóa</button>
       </div>
@@ -9445,10 +9645,18 @@ function renderZaloPreview(){
 }
 
 function rebuildZaloPreview(){
+  const prevLinks = new Map();
+  zaloDraftRows.forEach(r => {
+    if(r && r.noteLink) prevLinks.set(`${r.gio}|${stripVn(r.text)}`, r.noteLink);
+  });
   const workDate = $("#zaloDate").value || todayISO();
   const caIndex = Math.max(0, SHIFT_ORDER.indexOf($("#zaloShift").value));
   zaloEditingIdx = -1;
-  zaloDraftRows = parseSmartItems($("#zaloText").value, workDate, caIndex, { requireTime: false });
+  zaloDraftRows = parseSmartItems($("#zaloText").value, workDate, caIndex, { requireTime: false }).map(r => {
+    const saved = prevLinks.get(`${r.gio}|${stripVn(r.text)}`) || null;
+    if(saved){ r.noteLink = saved; r.star = true; }
+    return r;
+  });
   renderZaloPreview();
 }
 function getExpectedKipForShift(dateIso, caIdx){
@@ -9523,14 +9731,34 @@ $("#zaloPreviewList").addEventListener("change", (e) => {
   if(e.target.classList.contains("z-area")) row.area = e.target.value;
   if(e.target.classList.contains("z-cat")) row.category = e.target.value;
 });
-$("#zaloPreviewList").addEventListener("click", (e) => {
+$("#zaloPreviewList").addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-zact]");
   if(!btn) return;
   const card = btn.closest("[data-zidx]");
   if(!card) return;
   const idx = Number(card.dataset.zidx);
   const act = btn.dataset.zact;
-  if(act === "star"){ zaloDraftRows[idx].star = !zaloDraftRows[idx].star; renderZaloPreview(); }
+  if(act === "star"){
+    const row = zaloDraftRows[idx];
+    if(!row) return;
+    const text = capitalizeFirst(row.text || "");
+    const picked = await pickNoteLinkModal({
+      he: row.area || guessArea(text),
+      nhom: guessNoteKind(text, row.group === "defect" ? "Sự cố" : row.category),
+      allowUnstar: !!row.noteLink,
+      currentLink: row.noteLink || null
+    });
+    if(!picked) return;
+    if(picked.mode === "unstar"){
+      row.noteLink = null;
+      row.star = false;
+    } else {
+      row.noteLink = picked;
+      row.star = true;
+    }
+    renderZaloPreview();
+    return;
+  }
   else if(act === "edit"){ zaloEditingIdx = idx; renderZaloPreview(); }
   else if(act === "done"){ zaloEditingIdx = -1; renderZaloPreview(); }
   else if(act === "del"){
@@ -9574,7 +9802,16 @@ $("#btnPushZalo").addEventListener("click", async () => {
   const [shiftName] = $("#zaloShift").value.split("|");
   const kip = $("#zaloKip").value;
   const items = zaloDraftRows
-    .map(r => ({ group: r.group, ngay: r.ngay || workDate, gio: String(r.gio || "").trim(), area: r.area, category: r.category, text: capitalizeFirst(r.text || ""), star: !!r.star }))
+    .map(r => ({
+      group: r.group,
+      ngay: r.ngay || workDate,
+      gio: String(r.gio || "").trim(),
+      area: r.area,
+      category: r.category,
+      text: capitalizeFirst(r.text || ""),
+      star: !!r.noteLink,
+      noteLink: r.noteLink ? { mode: r.noteLink.mode, noteId: r.noteLink.noteId || "", status: r.noteLink.status || "" } : null
+    }))
     .filter(r => r.text);
 
   if(!items.length){ st.textContent = "Chưa có dòng nào hợp lệ để đẩy."; st.classList.add("err"); showToast("Chưa có dòng nào hợp lệ để đẩy.", true); return; }
@@ -9611,20 +9848,29 @@ $("#btnPushZalo").addEventListener("click", async () => {
     const res = await api("apiZaloSync", { ngayCa: workDate, caIndex, caLabel: "Ca " + shiftName, kip, items });
     if(res && Array.isArray(res.defects)) applyDefects(res.defects);
     const added = res && typeof res.added === "number" ? res.added : items.length;
-    if(res && Array.isArray(res.adminNotes)){ adminNotes = res.adminNotes; adminNotesLoaded = true; updateNotesTopBadge(); }
+    if(res && Array.isArray(res.touchedNoteIds)){
+      res.touchedNoteIds.forEach(id => { if(id) openNoteIds[id] = true; });
+    }
+    if(res && Array.isArray(res.adminNotes)){
+      applyNotesPayload({ notes: res.adminNotes });
+    }
     const addedDef = res && typeof res.addedDefect === "number" ? res.addedDefect : 0;
     const addedNote = res && typeof res.addedNote === "number" ? res.addedNote : 0;
+    const attachedNote = res && typeof res.attachedNote === "number" ? res.attachedNote : 0;
     const skipped = res && typeof res.skipped === "number" ? res.skipped : 0;
     const extraParts = [];
     if(addedDef > 0) extraParts.push(`${addedDef} khiếm khuyết`);
-    if(addedNote > 0) extraParts.push(`${addedNote} vào ★ Sổ tay`);
+    if(addedNote > 0) extraParts.push(`tạo ${addedNote} hồ sơ ★`);
+    if(attachedNote > 0) extraParts.push(`gắn nối ${attachedNote} hồ sơ ★`);
     const defNote = extraParts.length ? ` (${extraParts.join(", ")})` : "";
     const okMsg = skipped > 0
       ? `Đã lưu ${added} dòng vào dữ liệu${defNote} (bỏ qua ${skipped} dòng đã có).`
       : `Đã lưu ${added} dòng vào dữ liệu${defNote}.`;
     st.textContent = okMsg;
     showToast("✓ " + okMsg);
-    if(added > 0){ $("#zaloText").value = ""; zaloDraftRows = []; zaloEditingIdx = -1; renderZaloPreview(); }
+    if(added > 0 || addedNote > 0 || attachedNote > 0){
+      $("#zaloText").value = ""; zaloDraftRows = []; zaloEditingIdx = -1; renderZaloPreview();
+    }
   }catch(e){
     if(handleApiError(e)) return;
     const errMsg = "Chưa đẩy được vào dữ liệu: " + cleanErr(e);
