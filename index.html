@@ -1997,6 +1997,53 @@ mark.hl{
   text-align:center;
 }
 
+
+/* ================= SỔ TAY SỰ KIỆN QUAN TRỌNG (★) ================= */
+.star-btn{
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--muted);
+  border-radius:8px;
+  min-width:34px;
+  min-height:34px;
+  padding:4px 8px;
+  font-size:15px;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  transition:all .14s ease;
+}
+.star-btn:active{transform:scale(0.92)}
+.star-btn.is-starred{
+  background:var(--warn-soft);
+  border-color:var(--warn-border);
+  color:#d97706;
+}
+[data-theme="dark"] .star-btn.is-starred{color:#fbbf24}
+.badge-imp{
+  display:inline-block;
+  font-weight:800;
+  font-size:11px;
+  padding:1px 6px;
+  border-radius:6px;
+  margin-right:5px;
+  background:var(--warn-soft);
+  color:var(--warn-text);
+}
+.badge-imp.is-fault{background:var(--danger-soft);color:var(--danger-text)}
+.badge-imp.is-repair{background:var(--info-soft);color:var(--info-text)}
+.badge-imp.is-equip{background:var(--primary-soft);color:var(--primary)}
+.notes-backup-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px dashed var(--border);
+}
+
 </style>
 <script>try{if(localStorage.getItem("qt_shift_theme_v1")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
 </head>
@@ -2423,6 +2470,7 @@ mark.hl{
       <button class="seg-btn active" type="button" data-admin-sub="week">Lịch ca</button>
       <button class="seg-btn" type="button" data-admin-sub="swap">Điều/Đổi ca</button>
       <button class="seg-btn" type="button" data-admin-sub="defects">Khiếm khuyết</button>
+      <button class="seg-btn" type="button" data-admin-sub="notes">★ Sổ tay</button>
       <button class="seg-btn" type="button" data-admin-sub="people">Nhân sự</button>
       <button class="seg-btn" type="button" data-admin-sub="zalo">Nhập Zalo</button>
     </div>
@@ -2721,6 +2769,85 @@ mark.hl{
       </div>
     </div>
 
+    <!-- MỤC CON 5: SỔ TAY SỰ KIỆN QUAN TRỌNG (★) -->
+    <div data-admin-panel="notes" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="noteFormTitle">★ Lưu sự kiện quan trọng</h2>
+        </div>
+        <p class="hint">Kho hồ sơ riêng của bạn: lưu các sự cố, sửa chữa, cô lập hoặc bấm dấu <strong>☆</strong> trong mục <strong>Tra cứu</strong> để ghim nhanh vào đây.</p>
+        <div class="grid2-row">
+          <div><label class="field">Ngày xảy ra</label><input id="noteDate" type="date"></div>
+          <div><label class="field">Giờ / Kíp (nếu có)</label><input id="noteMeta" type="text" placeholder="VD: 14h20 · Kíp C"></div>
+        </div>
+        <div class="grid3 metric">
+          <div><label class="field">Hệ thống</label><select id="noteArea"></select></div>
+          <div><label class="field">Nhóm sự kiện</label>
+            <select id="noteKind">
+              <option value="Sự cố / Trip">Sự cố / Trip</option>
+              <option value="Sửa chữa / Cô lập">Sửa chữa / Cô lập</option>
+              <option value="Biến động thiết bị">Biến động thiết bị</option>
+              <option value="Chỉ đạo / Lưu ý">Chỉ đạo / Lưu ý</option>
+            </select>
+          </div>
+          <div><label class="field">Trạng thái</label>
+            <select id="noteStatusSel">
+              <option value="Đang theo dõi">Đang theo dõi</option>
+              <option value="Đã xử lý">Đã xử lý</option>
+            </select>
+          </div>
+        </div>
+        <div class="metric">
+          <label class="field">Nội dung sự kiện (rõ thiết bị, nguyên nhân, cách xử lý)</label>
+          <textarea id="noteText" class="job-input-compact" placeholder="Ví dụ: Bơm CWP 2A trip do quá dòng, đã chuyển sang CWP 2B, báo nhà thầu kiểm tra rơ-le..."></textarea>
+        </div>
+        <div class="job-actions">
+          <button class="btn primary" type="button" id="btnSaveNote">Lưu vào Sổ tay ★</button>
+          <button class="btn hidden" type="button" id="btnCancelNote">Hủy sửa</button>
+        </div>
+        <div id="noteStatus" class="status" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="noteListTitle">Sổ tay sự kiện (0)</h2>
+          <span style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn sm success" type="button" id="btnCopyNotes">Copy Zalo</button>
+            <button class="btn sm info" type="button" id="btnCopyNotesNblm" title="Copy dạng văn bản chuẩn để dán vào NotebookLM">Copy NotebookLM</button>
+            <button class="btn sm" type="button" id="btnCsvNotes">Excel</button>
+          </span>
+        </div>
+        <div class="metric" style="margin-top:0">
+          <input id="noteSearch" type="text" placeholder="Tìm nhanh theo thiết bị, từ khóa, kíp...">
+        </div>
+        <div class="grid3 metric">
+          <div><label class="field">Hệ thống</label><select id="noteFilterArea"></select></div>
+          <div><label class="field">Nhóm</label>
+            <select id="noteFilterKind">
+              <option value="">Tất cả nhóm</option>
+              <option value="Sự cố / Trip">Sự cố / Trip</option>
+              <option value="Sửa chữa / Cô lập">Sửa chữa / Cô lập</option>
+              <option value="Biến động thiết bị">Biến động thiết bị</option>
+              <option value="Chỉ đạo / Lưu ý">Chỉ đạo / Lưu ý</option>
+            </select>
+          </div>
+          <div><label class="field">Trạng thái</label>
+            <select id="noteFilterStatus">
+              <option value="">Tất cả</option>
+              <option value="Đang theo dõi">Đang theo dõi</option>
+              <option value="Đã xử lý">Đã xử lý</option>
+            </select>
+          </div>
+        </div>
+        <div id="noteList" class="admin-list"></div>
+        <div class="notes-backup-row">
+          <button class="btn sm" type="button" id="btnExportNotesJson">Sao lưu file (.json)</button>
+          <button class="btn sm" type="button" id="btnImportNotesJson">Khôi phục từ file</button>
+          <input type="file" id="noteImportFile" accept=".json,application/json" class="hidden">
+        </div>
+      </div>
+    </div>
+
     <!-- MỤC CON 4: NHẬP ZALO -->
     <div data-admin-panel="zalo" class="hidden">
       <div class="card" id="zaloWorkBox">
@@ -2817,6 +2944,7 @@ const USER_KEY = "qt_shift_user";
 const LISTS_KEY = "qt_shift_lists";
 const STORE_KEY = "qt_shift_report_v20";
 const THEME_KEY = "qt_shift_theme_v1";
+const NOTES_KEY = "qt_shift_imp_notes_v1";
 const SYNC_DEBOUNCE_MS = 8000;
 const SYNC_MIN_GAP_MS = 3000;
 
@@ -2876,6 +3004,8 @@ let editingAdminDefect = null;
 let adminSearchResults = [];
 let zaloDraftRows = [];
 let zaloEditingIdx = -1;
+let impNotes = [];
+let editingNoteId = "";
 let activeMainTab = "general";
 
 let currentDefects = [];
@@ -6533,6 +6663,8 @@ function renderSearchResults(){
     const headTag = [vnDate(it.ngay), it.gio, it.kip].filter(Boolean).join(" · ");
     const acts = getItemActionKeys(it);
     const washChip = acts.includes("wash") ? `<span class="tag-chip tag-ops">Rửa/VS</span>` : "";
+    const nSig = makeSearchNoteSig(it);
+    const starred = isNoteStarred(nSig);
     return `<div class="entry-card grp-${grp}">
       <div class="entry-body">
         <div class="entry-top"><span class="entry-time">${escapeHtml(headTag)}</span><span>${highlightSearchText(it.text, kwRaw)}</span></div>
@@ -6543,6 +6675,7 @@ function renderSearchResults(){
           ${washChip}
         </div>
       </div>
+      <button type="button" class="star-btn${starred ? " is-starred" : ""}" data-star-sig="${escapeAttr(nSig)}" data-star-idx="${adminSearchResults.indexOf(it)}" title="${starred ? "Bỏ ghim khỏi Sổ tay" : "Ghim vào Sổ tay sự kiện quan trọng"}">${starred ? "★" : "☆"}</button>
     </div>`;
   }).join("");
 }
@@ -7259,6 +7392,10 @@ function switchAdminSub(sub){
     renderAdminCalendar();
     renderUnfinalizedHandovers();
   }
+  if(adminSubActive === "notes"){
+    populateNoteAreaSelects();
+    renderImpNotes();
+  }
 }
 $("#adminSubBar").addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-admin-sub]");
@@ -7951,6 +8088,329 @@ $("#admDefectList").addEventListener("click", async (e) => {
   }
 });
 
+
+/* --- Sổ tay sự kiện quan trọng (★) --- */
+function loadImpNotes(){
+  try{
+    const raw = localStorage.getItem(NOTES_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    impNotes = Array.isArray(arr) ? arr.filter(x => x && x.id && x.text) : [];
+  }catch(e){ impNotes = []; }
+}
+function saveImpNotes(){
+  try{ localStorage.setItem(NOTES_KEY, JSON.stringify(impNotes)); }catch(e){}
+}
+function makeSearchNoteSig(it){
+  return [it.ngay || "", it.gio || "", stripVn(it.text || "")].join("|");
+}
+function isNoteStarred(sig){
+  return !!sig && impNotes.some(n => n.sourceSig === sig);
+}
+function guessNoteKind(text, typeName){
+  const s = stripVn((text || "") + " " + (typeName || ""));
+  if(/trip|su co|qua tai|hong|bao loi|mat tin hieu|ro ri/.test(s)) return "Sự cố / Trip";
+  if(/sua chua|co lap|tai lap|thay the|nha thau|bao duong|ve sinh/.test(s)) return "Sửa chữa / Cô lập";
+  if(/chuyen|doi bom|nhap.*binh|thay binh|chay bom|dung bom/.test(s)) return "Biến động thiết bị";
+  return "Chỉ đạo / Lưu ý";
+}
+function populateNoteAreaSelects(){
+  const sel = $("#noteArea"), flt = $("#noteFilterArea");
+  const areas = getAreaList();
+  if(sel){
+    const keep = sel.value;
+    sel.innerHTML = "";
+    areas.forEach(a => sel.add(new Option(a, a)));
+    if(keep && areas.includes(keep)) sel.value = keep;
+  }
+  if(flt){
+    const keepF = flt.value;
+    flt.innerHTML = "";
+    flt.add(new Option("Tất cả hệ thống", ""));
+    areas.forEach(a => flt.add(new Option(a, a)));
+    if(keepF && areas.includes(keepF)) flt.value = keepF;
+  }
+}
+function getFilteredImpNotes(){
+  const kwTokens = stripVn($("#noteSearch") ? $("#noteSearch").value : "").split(/\s+/).filter(Boolean);
+  const fArea = $("#noteFilterArea") ? $("#noteFilterArea").value : "";
+  const fKind = $("#noteFilterKind") ? $("#noteFilterKind").value : "";
+  const fStatus = $("#noteFilterStatus") ? $("#noteFilterStatus").value : "";
+  return impNotes
+    .filter(n => {
+      if(fArea && n.area !== fArea) return false;
+      if(fKind && n.kind !== fKind) return false;
+      if(fStatus && n.status !== fStatus) return false;
+      if(kwTokens.length){
+        const hay = stripVn([n.text, n.area, n.kind, n.meta, vnDate(n.ngay)].join(" "));
+        if(!kwTokens.every(tk => hay.includes(tk))) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => String(b.ngay || "").localeCompare(String(a.ngay || "")) || (b.createdAt || 0) - (a.createdAt || 0));
+}
+function noteKindCls(kind){
+  if(kind === "Sự cố / Trip") return "is-fault";
+  if(kind === "Sửa chữa / Cô lập") return "is-repair";
+  if(kind === "Biến động thiết bị") return "is-equip";
+  return "";
+}
+function renderImpNotes(){
+  const listEl = $("#noteList"), titleEl = $("#noteListTitle");
+  if(!listEl || !titleEl) return;
+  const shown = getFilteredImpNotes();
+  const openCnt = impNotes.filter(n => n.status !== "Đã xử lý").length;
+  titleEl.textContent = `Sổ tay sự kiện (${shown.length}/${impNotes.length} · ${openCnt} đang theo dõi)`;
+  if(!shown.length){
+    listEl.innerHTML = `<div class="entry-empty">Chưa có sự kiện quan trọng nào khớp bộ lọc.</div>`;
+    return;
+  }
+  listEl.innerHTML = shown.map(n => {
+    const isDone = n.status === "Đã xử lý";
+    const isEdit = editingNoteId === n.id;
+    const stBadge = isDone
+      ? `<span class="badge-resolved">Đã xử lý</span>`
+      : `<span class="badge-open">Đang theo dõi</span>`;
+    const meta = [vnDate(n.ngay), n.meta, n.area].filter(Boolean).join(" · ");
+    return `<div class="admin-row${isDone ? " resolved" : ""}${isEdit ? " is-editing" : ""}">
+      <div class="admin-row-body">
+        <div class="admin-row-title"><span class="badge-imp ${noteKindCls(n.kind)}">★ ${escapeHtml(n.kind)}</span>${stBadge}${escapeHtml(capitalizeFirst(n.text))}</div>
+        <div class="admin-row-sub">${escapeHtml(meta)}</div>
+      </div>
+      <div class="entry-actions">
+        ${!isDone ? `<button type="button" class="entry-btn ok" data-done-note="${escapeAttr(n.id)}">✓ Xong</button>` : ""}
+        <button type="button" class="entry-btn edit" data-edit-note="${escapeAttr(n.id)}">Sửa</button>
+        <button type="button" class="entry-btn del" data-del-note="${escapeAttr(n.id)}">Xóa</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+function enterNoteEdit(note){
+  editingNoteId = note.id;
+  populateNoteAreaSelects();
+  $("#noteFormTitle").textContent = "Sửa sự kiện quan trọng";
+  $("#noteDate").value = note.ngay || todayISO();
+  $("#noteMeta").value = note.meta || "";
+  if(note.area && [...$("#noteArea").options].some(o => o.value === note.area)) $("#noteArea").value = note.area;
+  $("#noteKind").value = note.kind || "Sự cố / Trip";
+  $("#noteStatusSel").value = note.status || "Đang theo dõi";
+  $("#noteText").value = note.text || "";
+  $("#btnSaveNote").textContent = "Cập nhật sự kiện";
+  $("#btnCancelNote").classList.remove("hidden");
+  $("#noteStatus").textContent = ""; $("#noteStatus").classList.remove("err");
+  renderImpNotes();
+  $("#noteFormTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function exitNoteEdit(clearText = true){
+  editingNoteId = "";
+  $("#noteFormTitle").textContent = "★ Lưu sự kiện quan trọng";
+  $("#btnSaveNote").textContent = "Lưu vào Sổ tay ★";
+  $("#btnCancelNote").classList.add("hidden");
+  if(clearText){
+    $("#noteMeta").value = "";
+    $("#noteText").value = "";
+    $("#noteStatusSel").value = "Đang theo dõi";
+  }
+  renderImpNotes();
+}
+
+$("#btnSaveNote").addEventListener("click", () => {
+  const st = $("#noteStatus");
+  st.classList.remove("err");
+  const ngay = $("#noteDate").value || todayISO();
+  const meta = $("#noteMeta").value.trim();
+  const area = $("#noteArea").value || "Khác";
+  const kind = $("#noteKind").value || "Sự cố / Trip";
+  const status = $("#noteStatusSel").value || "Đang theo dõi";
+  const text = capitalizeFirst($("#noteText").value.trim());
+  if(!text){ st.textContent = "Chưa nhập nội dung sự kiện."; st.classList.add("err"); showToast("Chưa nhập nội dung sự kiện.", true); return; }
+
+  if(editingNoteId){
+    const idx = impNotes.findIndex(n => n.id === editingNoteId);
+    if(idx >= 0){
+      impNotes[idx] = Object.assign({}, impNotes[idx], { ngay, meta, area, kind, status, text });
+    }
+    saveImpNotes();
+    exitNoteEdit(true);
+    st.textContent = "Đã cập nhật sự kiện trong Sổ tay.";
+    showToast("✓ Đã cập nhật sự kiện");
+  } else {
+    impNotes.unshift({
+      id: "note_" + makeReqId(),
+      ngay, meta, area, kind, status, text,
+      sourceSig: "",
+      createdAt: Date.now()
+    });
+    saveImpNotes();
+    exitNoteEdit(true);
+    st.textContent = "Đã lưu vào Sổ tay sự kiện quan trọng.";
+    showToast("★ Đã lưu vào Sổ tay sự kiện");
+  }
+  if(adminSearchResults.length) renderSearchResults();
+});
+$("#btnCancelNote").addEventListener("click", () => exitNoteEdit(true));
+
+["#noteSearch", "#noteFilterArea", "#noteFilterKind", "#noteFilterStatus"].forEach(sel => {
+  const el = $(sel);
+  if(el) el.addEventListener(sel === "#noteSearch" ? "input" : "change", renderImpNotes);
+});
+
+$("#noteList").addEventListener("click", (e) => {
+  const doneBtn = e.target.closest("button[data-done-note]");
+  if(doneBtn){
+    const n = impNotes.find(x => x.id === doneBtn.dataset.doneNote);
+    if(n){ n.status = "Đã xử lý"; saveImpNotes(); renderImpNotes(); showToast("✓ Đã chốt xử lý xong"); }
+    return;
+  }
+  const editBtn = e.target.closest("button[data-edit-note]");
+  if(editBtn){
+    const n = impNotes.find(x => x.id === editBtn.dataset.editNote);
+    if(n) enterNoteEdit(n);
+    return;
+  }
+  const delBtn = e.target.closest("button[data-del-note]");
+  if(delBtn){
+    const id = delBtn.dataset.delNote;
+    const n = impNotes.find(x => x.id === id);
+    if(!n || !confirm(`Xóa sự kiện "${n.text}" khỏi Sổ tay?`)) return;
+    impNotes = impNotes.filter(x => x.id !== id);
+    saveImpNotes();
+    if(editingNoteId === id) exitNoteEdit(true);
+    else renderImpNotes();
+    if(adminSearchResults.length) renderSearchResults();
+    showToast("✓ Đã xóa khỏi Sổ tay");
+  }
+});
+
+$("#searchResultList").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-star-sig]");
+  if(!btn) return;
+  const sig = btn.dataset.starSig;
+  const idx = Number(btn.dataset.starIdx);
+  const existIdx = impNotes.findIndex(n => n.sourceSig === sig);
+  if(existIdx >= 0){
+    impNotes.splice(existIdx, 1);
+    saveImpNotes();
+    renderSearchResults();
+    if(adminSubActive === "notes") renderImpNotes();
+    showToast("Đã bỏ ghim khỏi Sổ tay");
+    return;
+  }
+  const it = adminSearchResults[idx];
+  if(!it) return;
+  const meta = [it.gio, it.kip, normCaShort(it.ca)].filter(Boolean).join(" · ");
+  impNotes.unshift({
+    id: "note_" + makeReqId(),
+    ngay: it.ngay || todayISO(),
+    meta,
+    area: it.area || "Khác",
+    kind: guessNoteKind(it.text, it.type),
+    status: "Đang theo dõi",
+    text: capitalizeFirst(it.text || ""),
+    sourceSig: sig,
+    createdAt: Date.now()
+  });
+  saveImpNotes();
+  renderSearchResults();
+  if(adminSubActive === "notes") renderImpNotes();
+  showToast("★ Đã ghim vào Sổ tay sự kiện quan trọng");
+});
+
+$("#btnCopyNotes").addEventListener("click", async () => {
+  const list = getFilteredImpNotes();
+  if(!list.length){ showToast("Không có sự kiện để sao chép.", true); return; }
+  const lines = ["TỔNG HỢP SỰ KIỆN QUAN TRỌNG (TRẠM TUẦN HOÀN - CLO):"];
+  list.forEach(n => {
+    const head = [vnDate(n.ngay), n.meta].filter(Boolean).join(" ");
+    lines.push(`- [${head} | ${n.area} | ${n.kind}] ${n.text} (${n.status})`);
+  });
+  const ok = await copyPlainText(lines.join("\n"));
+  showToast(ok ? `✓ Đã sao chép ${list.length} sự kiện (Zalo)` : "Trình duyệt chặn tự sao chép", !ok);
+});
+
+$("#btnCopyNotesNblm").addEventListener("click", async () => {
+  const list = getFilteredImpNotes();
+  if(!list.length){ showToast("Không có sự kiện để sao chép.", true); return; }
+  const lines = [
+    "# HỒ SƠ SỰ KIỆN QUAN TRỌNG - TRẠM TUẦN HOÀN, CLO, NƯỚC LẮNG HỒI",
+    `Cập nhật: ${vnDate(todayISO())} | Tổng số: ${list.length} sự kiện`,
+    ""
+  ];
+  list.forEach((n, i) => {
+    lines.push(`## ${i + 1}. Ngày ${vnDate(n.ngay)}${n.meta ? " (" + n.meta + ")" : ""} - ${n.area}`);
+    lines.push(`- Phân loại: ${n.kind}`);
+    lines.push(`- Trạng thái: ${n.status}`);
+    lines.push(`- Chi tiết: ${n.text}`);
+    lines.push("");
+  });
+  const ok = await copyPlainText(lines.join("\n"));
+  showToast(ok ? `✓ Đã copy ${list.length} sự kiện — dán thẳng vào NotebookLM!` : "Trình duyệt chặn tự sao chép", !ok);
+});
+
+$("#btnCsvNotes").addEventListener("click", () => {
+  const list = getFilteredImpNotes();
+  if(!list.length){ showToast("Không có sự kiện để xuất Excel.", true); return; }
+  downloadCsv(
+    `so-tay-su-kien-${todayISO()}.xls`,
+    ["Ngày", "Giờ / Kíp", "Hệ thống", "Nhóm sự kiện", "Trạng thái", "Nội dung"],
+    list.map(n => [vnDate(n.ngay), n.meta || "", n.area || "", n.kind || "", n.status || "", n.text || ""]),
+    { title: "SỔ TAY SỰ KIỆN QUAN TRỌNG - TRẠM TUẦN HOÀN, CLO, NƯỚC LẮNG HỒI", lines: [`Xuất ngày ${vnDate(todayISO())} · Tổng ${list.length} sự kiện`] }
+  );
+  showToast(`✓ Đã tải file Excel (${list.length} sự kiện)`);
+});
+
+$("#btnExportNotesJson").addEventListener("click", () => {
+  if(!impNotes.length){ showToast("Sổ tay đang trống.", true); return; }
+  const blob = new Blob([JSON.stringify(impNotes, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `so-tay-su-kien-backup-${todayISO()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showToast(`✓ Đã tải file sao lưu (${impNotes.length} sự kiện)`);
+});
+
+$("#btnImportNotesJson").addEventListener("click", () => $("#noteImportFile").click());
+$("#noteImportFile").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const arr = JSON.parse(String(reader.result || "[]"));
+      if(!Array.isArray(arr)) throw new Error("File không đúng định dạng");
+      const existingIds = new Set(impNotes.map(x => x.id));
+      let added = 0;
+      arr.forEach(item => {
+        if(item && item.text && !existingIds.has(item.id)){
+          impNotes.push({
+            id: item.id || ("note_" + makeReqId()),
+            ngay: item.ngay || todayISO(),
+            meta: item.meta || "",
+            area: item.area || "Khác",
+            kind: item.kind || "Chỉ đạo / Lưu ý",
+            status: item.status || "Đang theo dõi",
+            text: item.text,
+            sourceSig: item.sourceSig || "",
+            createdAt: item.createdAt || Date.now()
+          });
+          added++;
+        }
+      });
+      saveImpNotes();
+      renderImpNotes();
+      if(adminSearchResults.length) renderSearchResults();
+      showToast(`✓ Đã khôi phục thêm ${added} sự kiện từ file`);
+    }catch(err){
+      showToast("File sao lưu không hợp lệ.", true);
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file, "utf-8");
+});
+
 /* --- Nhập Zalo --- */
 function renderZaloPreview(){
   const wrap = $("#zaloPreviewWrap"), list = $("#zaloPreviewList"), countEl = $("#zaloPreviewCount");
@@ -8108,6 +8568,9 @@ function initAdminTab(){
   if(!$("#exDate2").value) $("#exDate2").value = addDaysISO(cur.date, 1);
   if(!$("#swapStatsMonth").value) $("#swapStatsMonth").value = today.slice(0, 7);
   if(!$("#admDefDate").value) $("#admDefDate").value = today;
+  if($("#noteDate") && !$("#noteDate").value) $("#noteDate").value = today;
+  loadImpNotes();
+  populateNoteAreaSelects();
   if(!$("#searchTo").value) $("#searchTo").value = today;
   if(!$("#searchFrom").value) $("#searchFrom").value = addDaysISO(today, -30);
   populateSearchFilters();
