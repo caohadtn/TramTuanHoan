@@ -2616,13 +2616,6 @@ mark.hl{
         <button type="button" class="fchip" data-nst="Chờ VT-NT">🟡 Chờ VT-NT</button>
         <button type="button" class="fchip" data-nst="Đã xong">🟢 Đã xong</button>
       </div>
-      <div class="chip-row" id="noteAreaChips">
-        <button type="button" class="fchip active" data-narea="">Tất cả hệ thống</button>
-        <button type="button" class="fchip" data-narea="cwp">CWP / Rác</button>
-        <button type="button" class="fchip" data-narea="cnrv">CNRV</button>
-        <button type="button" class="fchip" data-narea="clo">Clo / NaOH</button>
-        <button type="button" class="fchip" data-narea="ret">Nước hồi / HCl</button>
-      </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
         <button class="btn sm info" type="button" id="btnCopyNotesNblm">Copy NotebookLM</button>
         <button class="btn sm success" type="button" id="btnCopyNotesZalo">Copy tổng hợp</button>
@@ -8522,13 +8515,6 @@ $("#noteStatusChips").addEventListener("click", (e) => {
   if(!btn) return;
   noteFilterSt = btn.dataset.nst;
   $$("#noteStatusChips .fchip").forEach(b => b.classList.toggle("active", b === btn));
-  renderImpNotes();
-});
-$("#noteAreaChips").addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-narea]");
-  if(!btn) return;
-  noteFilterAreaGrp = btn.dataset.narea;
-  $$("#noteAreaChips .fchip").forEach(b => b.classList.toggle("active", b === btn));
   renderImpNotes();
 });
 
