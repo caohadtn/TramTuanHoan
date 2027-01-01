@@ -2608,7 +2608,7 @@ mark.hl{
         </span>
       </div>
       <div class="metric" style="margin-top:0">
-        <input id="noteSearch" type="text" placeholder="Tìm nhanh thiết bị, sự cố, kíp, nhà thầu...">
+        <input id="noteSearch" type="text" placeholder="Thiết bị, sự cố, kíp, nhà thầu...">
       </div>
       <div class="chip-row metric" id="noteStatusChips">
         <button type="button" class="fchip active" data-nst="">Tất cả</button>
@@ -2647,16 +2647,16 @@ mark.hl{
         <div><label class="field">Hệ thống</label><select id="noteArea"></select></div>
         <div><label class="field">Nhóm sự kiện</label>
           <select id="noteKind">
-            <option value="Sự cố / Trip">Sự cố / Trip</option>
-            <option value="Sửa chữa / Cô lập">Sửa chữa / Cô lập</option>
-            <option value="Biến động thiết bị">Biến động thiết bị</option>
+            <option value="Sự cố / Bất thường">Sự cố / Bất thường</option>
+            <option value="Công tác / Cô lập">Công tác / Cô lập</option>
+            <option value="Vận hành / Hóa chất">Vận hành / Hóa chất</option>
             <option value="Chỉ đạo / Lưu ý">Chỉ đạo / Lưu ý</option>
           </select>
         </div>
       </div>
       <div class="metric">
-        <label class="field">Tiêu đề ngắn (để nhìn 1 giây nhận ra ngay vụ việc)</label>
-        <input id="noteTitle" type="text" placeholder="VD: Bơm CWP 2A trip quá dòng / Xì phớt bơm hồi A...">
+        <label class="field">Tiêu đề</label>
+        <input id="noteTitle" type="text" placeholder="">
       </div>
       <div id="noteInitEvWrap">
         <div class="metric">
@@ -2664,8 +2664,8 @@ mark.hl{
           <input id="noteMeta" type="text" placeholder="VD: 14h20 · Kíp C">
         </div>
         <div class="metric">
-          <label class="field">Diễn biến ban đầu / Chi tiết</label>
-          <textarea id="noteFirstText" class="job-input-compact" placeholder="Ghi rõ hiện tượng, nguyên nhân sơ bộ, biện pháp đã xử lý..."></textarea>
+          <label class="field">Diễn biến chi tiết</label>
+          <textarea id="noteFirstText" class="job-input-compact" placeholder=""></textarea>
         </div>
       </div>
       <div class="job-actions">
@@ -8303,9 +8303,9 @@ function isNoteStarred(sig){
 }
 function guessNoteKind(text, typeName){
   const s = stripVn((text || "") + " " + (typeName || ""));
-  if(/trip|su co|qua tai|hong|bao loi|mat tin hieu|ro ri|khiem khuyet/.test(s)) return "Sự cố / Trip";
-  if(/sua chua|co lap|tai lap|thay the|nha thau|bao duong|ve sinh/.test(s)) return "Sửa chữa / Cô lập";
-  if(/chuyen|doi bom|nhap.*binh|thay binh|chay bom|dung bom/.test(s)) return "Biến động thiết bị";
+  if(/trip|su co|bat thuong|qua tai|hong|bao loi|mat tin hieu|ro ri|khiem khuyet/.test(s)) return "Sự cố / Bất thường";
+  if(/sua chua|co lap|tai lap|thay the|nha thau|bao duong|ve sinh|cong tac/.test(s)) return "Công tác / Cô lập";
+  if(/chuyen|doi bom|nhap.*binh|thay binh|chay bom|dung bom|hoa chat|naoh|hcl|axit|binh clo/.test(s)) return "Vận hành / Hóa chất";
   return "Chỉ đạo / Lưu ý";
 }
 function updateNotesTopBadge(){
@@ -8489,7 +8489,7 @@ function openNoteForm(note){
     $("#noteDate").value = note.ngay || todayISO();
     $("#noteStatusSel").value = note.trangThai || "Đang xử lý";
     if(note.he && [...$("#noteArea").options].some(o => o.value === note.he)) $("#noteArea").value = note.he;
-    $("#noteKind").value = note.nhom || "Sự cố / Trip";
+    $("#noteKind").value = note.nhom || "Sự cố / Bất thường";
     $("#noteTitle").value = note.tieuDe || "";
     $("#noteInitEvWrap").classList.add("hidden");
     $("#btnSaveNote").textContent = "Cập nhật hồ sơ";
@@ -8548,7 +8548,7 @@ $("#btnSaveNote").addEventListener("click", async () => {
       id: editingNoteId,
       ngay: $("#noteDate").value || todayISO(),
       he: $("#noteArea").value || "Khác",
-      nhom: $("#noteKind").value || "Sự cố / Trip",
+      nhom: $("#noteKind").value || "Sự cố / Bất thường",
       tieuDe: tieuDe,
       trangThai: $("#noteStatusSel").value || "Đang xử lý",
       meta: editingNoteId ? "" : $("#noteMeta").value.trim(),
