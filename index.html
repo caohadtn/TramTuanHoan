@@ -2334,6 +2334,243 @@ mark.hl{
 .tag-note-link{background:var(--warn-soft);color:var(--warn-text);border:1px solid var(--warn-border)}
 .tag-note-link.is-done{background:var(--ok-soft);color:var(--ok-text);border-color:rgba(22,163,74,0.35)}
 
+/* ================= ẢNH HIỆN TRƯỜNG & LIGHTBOX ================= */
+.photo-strip{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:8px;
+}
+.photo-strip.compact{
+  margin-top:6px;
+  gap:6px;
+}
+.photo-thumb{
+  position:relative;
+  width:62px;
+  height:62px;
+  border-radius:9px;
+  overflow:hidden;
+  border:1.5px solid var(--border);
+  background:var(--surface-alt);
+  flex-shrink:0;
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.photo-strip.compact .photo-thumb{
+  width:52px;
+  height:52px;
+  border-radius:8px;
+}
+.photo-thumb img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.photo-thumb-del{
+  position:absolute;
+  top:2px;
+  right:2px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  border:none;
+  background:rgba(15,23,42,0.82);
+  color:#ffffff;
+  font-size:12px;
+  font-weight:800;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  z-index:2;
+}
+.photo-pick-btn{
+  border:1.5px dashed var(--line);
+  background:var(--surface-alt);
+  color:var(--text-sub);
+  min-width:46px;
+  padding:8px 11px;
+  flex-shrink:0;
+}
+.photo-pick-btn.has-photos{
+  border-style:solid;
+  border-color:var(--primary);
+  background:var(--primary-soft);
+  color:var(--primary);
+}
+.photo-pick-btn svg{width:17px;height:17px;flex-shrink:0}
+.photo-badge-sm{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  font-size:11px;
+  font-weight:800;
+  padding:2px 6px;
+  border-radius:6px;
+  background:var(--info-soft);
+  color:var(--info-text);
+}
+.defect-photos-box{
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px dashed var(--border);
+}
+.defect-photos-title{
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.defect-photo-item{
+  background:var(--surface-alt);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:8px 10px;
+  margin-bottom:8px;
+}
+.defect-photo-cap{
+  font-size:13px;
+  font-weight:700;
+  color:var(--text);
+  line-height:1.35;
+}
+.modal-photo-wrap{
+  margin-bottom:12px;
+  padding:9px 10px;
+  border-radius:10px;
+  background:var(--surface-alt);
+  border:1px dashed var(--line);
+}
+.modal-photo-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.modal-photo-lbl{
+  font-size:12px;
+  font-weight:700;
+  color:var(--text-sub);
+}
+.photo-lb{
+  position:fixed;
+  inset:0;
+  background:rgba(2,6,23,0.95);
+  z-index:11000;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  color:#ffffff;
+  touch-action:pan-y;
+}
+.photo-lb-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;
+  background:linear-gradient(to bottom, rgba(2,6,23,0.85), transparent);
+}
+.photo-lb-count{
+  font-size:13.5px;
+  font-weight:800;
+  color:#e2e8f0;
+  flex-shrink:0;
+}
+.photo-lb-cap{
+  font-size:13px;
+  font-weight:600;
+  color:#cbd5e1;
+  text-align:center;
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.photo-lb-close{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,0.22);
+  background:rgba(255,255,255,0.12);
+  color:#ffffff;
+  font-size:18px;
+  font-weight:800;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.photo-lb-stage{
+  flex:1;
+  min-height:0;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px 10px;
+  overflow:hidden;
+}
+.photo-lb-stage img{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  border-radius:6px;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.photo-lb-spin{
+  position:absolute;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  border:3px solid rgba(255,255,255,0.25);
+  border-top-color:#ffffff;
+  animation:qtSpin .75s linear infinite;
+}
+.photo-lb-nav{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,0.22);
+  background:rgba(15,23,42,0.68);
+  color:#ffffff;
+  font-size:20px;
+  font-weight:800;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.photo-lb-nav.prev{left:10px}
+.photo-lb-nav.next{right:10px}
+.photo-lb-dots{
+  display:flex;
+  justify-content:center;
+  gap:7px;
+  padding:10px 14px calc(env(safe-area-inset-bottom) + 14px);
+}
+.photo-lb-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.35);
+  border:none;
+  padding:0;
+}
+.photo-lb-dot.active{
+  background:var(--primary);
+  transform:scale(1.25);
+}
+
 @media(min-width:1024px){
   .admin-dash{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
@@ -2376,6 +2613,7 @@ mark.hl{
     <h3 class="modal-title" id="modalTitle">Xác nhận</h3>
     <div class="modal-msg" id="modalMsg"></div>
     <div class="modal-st-wrap hidden" id="modalStatusWrap"></div>
+    <div class="modal-photo-wrap hidden" id="modalPhotoWrap"></div>
     <div class="modal-choices hidden" id="modalChoices"></div>
     <div class="modal-actions" id="modalActions">
       <button type="button" class="btn" id="modalCancel">Hủy</button>
@@ -2383,6 +2621,22 @@ mark.hl{
     </div>
   </div>
 </div>
+
+<div id="photoLightbox" class="photo-lb hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh hiện trường">
+  <div class="photo-lb-top">
+    <span class="photo-lb-count" id="lbCount">1 / 1</span>
+    <span class="photo-lb-cap" id="lbCaption"></span>
+    <button type="button" class="photo-lb-close" id="lbClose" aria-label="Đóng">✕</button>
+  </div>
+  <div class="photo-lb-stage" id="lbStage">
+    <div class="photo-lb-spin hidden" id="lbSpin"></div>
+    <img id="lbImg" alt="Ảnh hiện trường">
+    <button type="button" class="photo-lb-nav prev hidden" id="lbPrev" aria-label="Ảnh trước">‹</button>
+    <button type="button" class="photo-lb-nav next hidden" id="lbNext" aria-label="Ảnh tiếp">›</button>
+  </div>
+  <div class="photo-lb-dots" id="lbDots"></div>
+</div>
+<input type="file" id="globalPhotoInput" accept="image/*" multiple class="hidden">
 
 <div id="app">
   <header class="topbar">
@@ -2553,6 +2807,7 @@ mark.hl{
       </div>
       <p class="hint" id="defectHint"></p>
       <div id="issues" class="readonly-box"></div>
+      <div id="defectPhotosBox" class="defect-photos-box hidden"></div>
     </div>
   </section>
 
@@ -2607,7 +2862,9 @@ mark.hl{
         <div class="zalo-auto-hint">Mẹo: Bấm Lưu sẽ tự động chuẩn hóa và sao chép sẵn mẫu báo cáo Zalo.</div>
       </div>
       <div id="editBanner" class="edit-banner hidden"></div>
+      <div id="duringPhotoStrip" class="photo-strip hidden"></div>
       <div class="job-actions">
+        <button class="btn photo-pick-btn" type="button" id="btnDuringPhoto" title="Chụp hoặc chọn ảnh hiện trường (tối đa 4 ảnh)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="btnDuringPhotoLbl">Ảnh</span></button>
         <button class="btn primary" type="button" id="btnJobSave"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span id="btnJobSaveLabel">Lưu vào dữ liệu</span></button>
         <button class="btn hidden" type="button" id="btnCancelEdit">Hủy sửa</button>
       </div>
@@ -2862,6 +3119,10 @@ mark.hl{
           <label class="field" for="noteFirstText">Diễn biến chi tiết</label>
           <textarea id="noteFirstText" class="job-input-compact" placeholder="Ghi rõ hiện trạng ban đầu, biện pháp cô lập hoặc hướng xử lý..."></textarea>
         </div>
+        <div class="metric" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button class="btn sm photo-pick-btn" type="button" id="btnNoteFormPhoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="btnNoteFormPhotoLbl">Thêm ảnh</span></button>
+        </div>
+        <div id="noteFormPhotoStrip" class="photo-strip hidden"></div>
       </div>
       <div class="job-actions">
         <button class="btn primary" type="button" id="btnSaveNote">Lưu hồ sơ</button>
@@ -3139,7 +3400,9 @@ mark.hl{
           <label class="field">Nội dung khiếm khuyết</label>
           <textarea id="admDefText" class="job-input-compact" placeholder="Nhập nội dung khiếm khuyết..."></textarea>
         </div>
+        <div id="admDefPhotoStrip" class="photo-strip hidden"></div>
         <div class="job-actions">
+          <button class="btn photo-pick-btn" type="button" id="btnAdmDefPhoto" title="Chụp hoặc chọn ảnh khiếm khuyết"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="btnAdmDefPhotoLbl">Ảnh</span></button>
           <button class="btn primary" type="button" id="btnAddAdminDefect">Thêm khiếm khuyết</button>
           <button class="btn hidden" type="button" id="btnCancelAdminDefect">Hủy sửa</button>
         </div>
@@ -3305,7 +3568,7 @@ const app = document.getElementById('app');
 
 const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxzAHygzgTbZlrT6JpiUbwhkxsStm6mEGEHvRLx2wsaepebPE91by16TVut512d21Db/exec";
 
-const APP_VERSION = "2027.01.02.2";
+const APP_VERSION = "2027.01.03.1";
 const QUEUE_KEY = "qt_shift_queue_v1";
 const PIN_KEY = "qt_shift_pin";
 const CID_KEY = "qt_shift_cid";
@@ -3377,6 +3640,13 @@ let adminNotesLoaded = false;
 let editingNoteId = "";
 let noteFilterSt = "";
 let openNoteIds = {};
+const MAX_PHOTOS_PER_ITEM = 4;
+const photoBlobCache = new Map();
+let duringDraftPhotos = [];
+let admDefDraftPhotos = [];
+let noteFormDraftPhotos = [];
+let noteEvDraftPhotos = {};
+let activePhotoPickCb = null;
 let activeMainTab = "general";
 
 let currentDefects = [];
@@ -3471,6 +3741,8 @@ function appConfirm(message, opts = {}){
     titleEl.textContent = opts.title || "Xác nhận";
     msgEl.textContent = message || "";
     if(stWrap){ stWrap.innerHTML = ""; stWrap.classList.add("hidden"); }
+    const mpWrap = document.getElementById("modalPhotoWrap");
+    if(mpWrap){ mpWrap.innerHTML = ""; mpWrap.classList.add("hidden"); }
     choicesEl.innerHTML = "";
     choicesEl.classList.add("hidden");
     actionsEl.classList.remove("hidden");
@@ -3514,6 +3786,8 @@ function appChoiceModal(title, message, choices){
     titleEl.textContent = title || "Chọn thao tác";
     msgEl.textContent = message || "";
     if(stWrap){ stWrap.innerHTML = ""; stWrap.classList.add("hidden"); }
+    const mpWrap = document.getElementById("modalPhotoWrap");
+    if(mpWrap){ mpWrap.innerHTML = ""; mpWrap.classList.add("hidden"); }
     choicesEl.innerHTML = (choices || []).map((c, i) => `
       <button type="button" class="modal-choice-btn${c.cls ? " " + c.cls : ""}" data-mchoice="${i}">
         <span>${escapeHtml(c.label)}</span>
@@ -3654,6 +3928,404 @@ async function pickNoteLinkModal(opts = {}){
     document.addEventListener("keydown", onKey);
   });
 }
+
+/* ====== HỆ THỐNG CHỤP / NÉN / TẢI & XEM ẢNH HIỆN TRƯỜNG ====== */
+function photoThumbUrl(id){
+  if(!id) return "";
+  if(photoBlobCache.has(id)) return photoBlobCache.get(id);
+  return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w400`;
+}
+function photoFullUrl(id){
+  if(!id) return "";
+  if(photoBlobCache.has(id)) return photoBlobCache.get(id);
+  return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1600`;
+}
+
+window.__qtImgErr = function(img){
+  if(!img) return;
+  const id = img.dataset.pid || "";
+  if(!id) return;
+  const step = Number(img.dataset.fb || "0");
+  const sz = img.dataset.sz || "400";
+  if(step === 0){
+    img.dataset.fb = "1";
+    img.src = `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=w${sz}`;
+    return;
+  }
+  if(step === 1 && session.pin){
+    img.dataset.fb = "2";
+    api("apiGetPhoto", { id }).then(r => {
+      if(r && r.dataUrl){
+        photoBlobCache.set(id, r.dataUrl);
+        img.src = r.dataUrl;
+      }
+    }).catch(() => {});
+  }
+};
+
+function compressImageFile(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try{
+        const maxSide = 1400;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if(w > maxSide || h > maxSide){
+          if(w >= h){ h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, w);
+        canvas.height = Math.max(1, h);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        URL.revokeObjectURL(url);
+        const b64 = dataUrl.split(",")[1] || "";
+        resolve({
+          local: true,
+          data: b64,
+          mime: "image/jpeg",
+          previewUrl: dataUrl,
+          name: file.name || "photo.jpg"
+        });
+      }catch(err){
+        URL.revokeObjectURL(url);
+        reject(err);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Không đọc được tệp ảnh."));
+    };
+    img.src = url;
+  });
+}
+
+function triggerPhotoPick(currentArr, maxCount, onUpdated){
+  const input = document.getElementById("globalPhotoInput");
+  if(!input) return;
+  const remain = Math.max(0, (maxCount || MAX_PHOTOS_PER_ITEM) - currentArr.length);
+  if(remain <= 0){
+    showToast(`Tối đa ${maxCount || MAX_PHOTOS_PER_ITEM} ảnh cho mỗi mục.`, true);
+    return;
+  }
+  activePhotoPickCb = async (files) => {
+    const picked = [...files].slice(0, remain);
+    if(!picked.length) return;
+    showToast(`Đang nén ${picked.length} ảnh…`);
+    let added = 0;
+    for(const f of picked){
+      if(f.type && !f.type.startsWith("image/")) continue;
+      try{
+        const comp = await compressImageFile(f);
+        currentArr.push(comp);
+        added++;
+      }catch(err){
+        showToast("Không đọc được 1 ảnh: " + cleanErr(err), true);
+      }
+    }
+    if(added > 0){
+      onUpdated();
+      if(files.length > remain) showToast(`Đã chọn ${added} ảnh (giới hạn tối đa ${maxCount || MAX_PHOTOS_PER_ITEM} ảnh).`);
+    }
+  };
+  input.value = "";
+  input.click();
+}
+
+document.getElementById("globalPhotoInput").addEventListener("change", async (e) => {
+  const files = e.target.files;
+  const cb = activePhotoPickCb;
+  activePhotoPickCb = null;
+  if(cb && files && files.length) await cb(files);
+  e.target.value = "";
+});
+
+async function uploadPhotoList(arr, prefix, monthStr, onProgress){
+  const list = Array.isArray(arr) ? arr : [];
+  const locals = list.filter(x => x && x.local && x.data);
+  let done = 0;
+  for(const item of list){
+    if(item && item.local && item.data){
+      done++;
+      if(onProgress) onProgress(done, locals.length);
+      const r = await api("apiUploadPhoto", {
+        data: item.data,
+        mime: item.mime || "image/jpeg",
+        name: item.name || "photo.jpg",
+        prefix: prefix || "IMG",
+        month: monthStr || todayISO().slice(0, 7)
+      }, { timeoutMs: 40000 });
+      const newId = r && Array.isArray(r.ids) && r.ids[0] ? r.ids[0] : "";
+      if(!newId) throw new Error("Máy chủ không trả về mã ảnh.");
+      if(item.previewUrl) photoBlobCache.set(newId, item.previewUrl);
+      item.id = newId;
+      item.local = false;
+      delete item.data;
+    }
+  }
+  return list.map(x => x && x.id).filter(Boolean);
+}
+
+function renderPickerStripHtml(arr, stripKey){
+  if(!Array.isArray(arr) || !arr.length) return "";
+  return arr.map((it, idx) => {
+    const src = it.previewUrl || photoThumbUrl(it.id);
+    return `<div class="photo-thumb" data-pick-view="${escapeAttr(stripKey)}" data-pidx="${idx}">
+      <img src="${escapeAttr(src)}"${it.id ? ` data-pid="${escapeAttr(it.id)}" data-sz="400" onerror="__qtImgErr(this)"` : ""} alt="Ảnh ${idx + 1}" loading="lazy">
+      <button type="button" class="photo-thumb-del" data-pick-del="${escapeAttr(stripKey)}" data-pidx="${idx}" aria-label="Bỏ ảnh">✕</button>
+    </div>`;
+  }).join("");
+}
+
+function renderSavedPhotosHtml(photoIds, caption, compact = true){
+  const ids = Array.isArray(photoIds) ? photoIds.filter(Boolean) : [];
+  if(!ids.length) return "";
+  const encList = encodeURIComponent(JSON.stringify(ids.map(id => ({ id, caption: caption || "" }))));
+  return `<div class="photo-strip${compact ? " compact" : ""}">${ids.map((id, i) => `
+    <button type="button" class="photo-thumb" data-lb-list="${encList}" data-lb-idx="${i}" title="Chạm để phóng to">
+      <img src="${escapeAttr(photoThumbUrl(id))}" data-pid="${escapeAttr(id)}" data-sz="400" onerror="__qtImgErr(this)" alt="Ảnh ${i + 1}" loading="lazy">
+    </button>`).join("")}</div>`;
+}
+
+function updatePhotoPickBtn(btn, lblEl, count, baseText){
+  if(!btn) return;
+  btn.classList.toggle("has-photos", count > 0);
+  if(lblEl) lblEl.textContent = count > 0 ? `${baseText} (${count})` : baseText;
+}
+
+function renderDuringPhotoPicker(){
+  const strip = $("#duringPhotoStrip");
+  if(!strip) return;
+  strip.innerHTML = renderPickerStripHtml(duringDraftPhotos, "during");
+  strip.classList.toggle("hidden", !duringDraftPhotos.length);
+  updatePhotoPickBtn($("#btnDuringPhoto"), $("#btnDuringPhotoLbl"), duringDraftPhotos.length, "Ảnh");
+}
+function renderAdmDefPhotoPicker(){
+  const strip = $("#admDefPhotoStrip");
+  if(!strip) return;
+  strip.innerHTML = renderPickerStripHtml(admDefDraftPhotos, "admDef");
+  strip.classList.toggle("hidden", !admDefDraftPhotos.length);
+  updatePhotoPickBtn($("#btnAdmDefPhoto"), $("#btnAdmDefPhotoLbl"), admDefDraftPhotos.length, "Ảnh");
+}
+function renderNoteFormPhotoPicker(){
+  const strip = $("#noteFormPhotoStrip");
+  if(!strip) return;
+  strip.innerHTML = renderPickerStripHtml(noteFormDraftPhotos, "noteForm");
+  strip.classList.toggle("hidden", !noteFormDraftPhotos.length);
+  updatePhotoPickBtn($("#btnNoteFormPhoto"), $("#btnNoteFormPhotoLbl"), noteFormDraftPhotos.length, "Thêm ảnh");
+}
+function renderNoteEvPhotoPicker(noteId, card){
+  const host = card || document.querySelector(`.note-case[data-note-id="${CSS.escape(noteId)}"]`);
+  if(!host) return;
+  const arr = noteEvDraftPhotos[noteId] || [];
+  const strip = host.querySelector(".nev-photo-strip");
+  const btn = host.querySelector('button[data-note-act="ev-photo"]');
+  const lbl = btn ? btn.querySelector(".nev-photo-lbl") : null;
+  if(strip){
+    strip.innerHTML = renderPickerStripHtml(arr, "noteEv:" + noteId);
+    strip.classList.toggle("hidden", !arr.length);
+  }
+  updatePhotoPickBtn(btn, lbl, arr.length, "Ảnh");
+}
+
+function appConfirmWithPhotos(message, opts = {}){
+  return new Promise(resolve => {
+    const bd = document.getElementById("appModal");
+    const titleEl = document.getElementById("modalTitle");
+    const msgEl = document.getElementById("modalMsg");
+    const stWrap = document.getElementById("modalStatusWrap");
+    const mpWrap = document.getElementById("modalPhotoWrap");
+    const choicesEl = document.getElementById("modalChoices");
+    const actionsEl = document.getElementById("modalActions");
+    const btnCancel = document.getElementById("modalCancel");
+    const btnOk = document.getElementById("modalOk");
+    if(!bd) return resolve({ ok: window.confirm(message), photos: [] });
+
+    const localPhotos = [];
+    const renderMp = () => {
+      mpWrap.innerHTML = `<div class="modal-photo-head">
+          <span class="modal-photo-lbl">${escapeHtml(opts.photoLabel || "Ảnh sau xử lý (không bắt buộc)")}</span>
+          <button type="button" class="btn sm photo-pick-btn${localPhotos.length ? " has-photos" : ""}" id="btnModalPickPhoto">📷 ${localPhotos.length ? `Ảnh (${localPhotos.length})` : "Thêm ảnh"}</button>
+        </div>
+        ${localPhotos.length ? `<div class="photo-strip compact">${renderPickerStripHtml(localPhotos, "modalConfirm")}</div>` : ""}`;
+    };
+
+    titleEl.textContent = opts.title || "Xác nhận";
+    msgEl.textContent = message || "";
+    if(stWrap){ stWrap.innerHTML = ""; stWrap.classList.add("hidden"); }
+    choicesEl.innerHTML = ""; choicesEl.classList.add("hidden");
+    renderMp();
+    mpWrap.classList.remove("hidden");
+    actionsEl.classList.remove("hidden");
+    btnCancel.textContent = opts.cancelText || "Hủy";
+    btnOk.textContent = opts.okText || "Đồng ý";
+    btnOk.className = "btn " + (opts.danger ? "danger" : "primary");
+    bd.classList.remove("hidden");
+
+    const done = ok => {
+      bd.classList.add("hidden");
+      mpWrap.innerHTML = ""; mpWrap.classList.add("hidden");
+      btnCancel.onclick = null; btnOk.onclick = null; bd.onclick = null; mpWrap.onclick = null;
+      document.removeEventListener("keydown", onKey);
+      resolve({ ok, photos: ok ? localPhotos : [] });
+    };
+    const onKey = e => { if(e.key === "Escape") done(false); };
+    mpWrap.onclick = e => {
+      const del = e.target.closest("button[data-pick-del]");
+      if(del){
+        localPhotos.splice(Number(del.dataset.pidx), 1);
+        renderMp();
+        return;
+      }
+      if(e.target.closest("#btnModalPickPhoto")){
+        triggerPhotoPick(localPhotos, MAX_PHOTOS_PER_ITEM, renderMp);
+        return;
+      }
+      const view = e.target.closest("[data-pick-view]");
+      if(view){
+        openPhotoLightbox(localPhotos.map(x => ({ id: x.id || "", src: x.previewUrl || photoFullUrl(x.id), caption: opts.photoLabel || "" })), Number(view.dataset.pidx) || 0);
+      }
+    };
+    btnCancel.onclick = () => done(false);
+    btnOk.onclick = () => done(true);
+    bd.onclick = e => { if(e.target === bd) done(false); };
+    document.addEventListener("keydown", onKey);
+  });
+}
+
+/* --- Lightbox Viewer (vuốt ngang + không chuyển trang Drive) --- */
+let lbItems = [];
+let lbIdx = 0;
+let lbTouchX = 0;
+
+function renderLightbox(){
+  const lb = document.getElementById("photoLightbox");
+  if(!lb || !lbItems.length) return;
+  lbIdx = Math.max(0, Math.min(lbItems.length - 1, lbIdx));
+  const cur = lbItems[lbIdx];
+  const img = document.getElementById("lbImg");
+  const spin = document.getElementById("lbSpin");
+  document.getElementById("lbCount").textContent = `${lbIdx + 1} / ${lbItems.length}`;
+  document.getElementById("lbCaption").textContent = cur.caption || "";
+  document.getElementById("lbPrev").classList.toggle("hidden", lbItems.length <= 1 || lbIdx === 0);
+  document.getElementById("lbNext").classList.toggle("hidden", lbItems.length <= 1 || lbIdx >= lbItems.length - 1);
+  document.getElementById("lbDots").innerHTML = lbItems.length > 1
+    ? lbItems.map((_, i) => `<button type="button" class="photo-lb-dot${i === lbIdx ? " active" : ""}" data-lb-go="${i}" aria-label="Ảnh ${i + 1}"></button>`).join("")
+    : "";
+
+  spin.classList.remove("hidden");
+  img.dataset.pid = cur.id || "";
+  img.dataset.fb = "0";
+  img.dataset.sz = "1600";
+  img.onload = () => spin.classList.add("hidden");
+  img.onerror = () => {
+    const prevFb = img.dataset.fb;
+    window.__qtImgErr(img);
+    if(prevFb === "2") spin.classList.add("hidden");
+  };
+  img.src = cur.src || photoFullUrl(cur.id);
+}
+
+function openPhotoLightbox(items, startIdx = 0){
+  if(!Array.isArray(items) || !items.length) return;
+  lbItems = items;
+  lbIdx = startIdx || 0;
+  document.getElementById("photoLightbox").classList.remove("hidden");
+  renderLightbox();
+}
+function closePhotoLightbox(){
+  const lb = document.getElementById("photoLightbox");
+  if(lb) lb.classList.add("hidden");
+  lbItems = [];
+}
+
+document.getElementById("lbClose").addEventListener("click", closePhotoLightbox);
+document.getElementById("lbPrev").addEventListener("click", () => { if(lbIdx > 0){ lbIdx--; renderLightbox(); } });
+document.getElementById("lbNext").addEventListener("click", () => { if(lbIdx < lbItems.length - 1){ lbIdx++; renderLightbox(); } });
+document.getElementById("lbDots").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-lb-go]");
+  if(b){ lbIdx = Number(b.dataset.lbGo); renderLightbox(); }
+});
+document.getElementById("lbStage").addEventListener("click", (e) => {
+  if(e.target === document.getElementById("lbStage")) closePhotoLightbox();
+});
+document.getElementById("lbStage").addEventListener("touchstart", (e) => {
+  if(e.touches && e.touches.length === 1) lbTouchX = e.touches[0].clientX;
+}, { passive: true });
+document.getElementById("lbStage").addEventListener("touchend", (e) => {
+  if(!lbTouchX || !e.changedTouches || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - lbTouchX;
+  lbTouchX = 0;
+  if(Math.abs(dx) > 45){
+    if(dx < 0 && lbIdx < lbItems.length - 1){ lbIdx++; renderLightbox(); }
+    else if(dx > 0 && lbIdx > 0){ lbIdx--; renderLightbox(); }
+  }
+}, { passive: true });
+document.addEventListener("keydown", (e) => {
+  const lb = document.getElementById("photoLightbox");
+  if(!lb || lb.classList.contains("hidden")) return;
+  if(e.key === "Escape") closePhotoLightbox();
+  else if(e.key === "ArrowLeft" && lbIdx > 0){ lbIdx--; renderLightbox(); }
+  else if(e.key === "ArrowRight" && lbIdx < lbItems.length - 1){ lbIdx++; renderLightbox(); }
+});
+
+// Delegated clicks for all saved thumbnails and picker previews
+document.addEventListener("click", (e) => {
+  const del = e.target.closest("button[data-pick-del]");
+  if(del){
+    const key = del.dataset.pickDel;
+    const idx = Number(del.dataset.pidx);
+    if(key === "during"){ duringDraftPhotos.splice(idx, 1); renderDuringPhotoPicker(); }
+    else if(key === "admDef"){ admDefDraftPhotos.splice(idx, 1); renderAdmDefPhotoPicker(); }
+    else if(key === "noteForm"){ noteFormDraftPhotos.splice(idx, 1); renderNoteFormPhotoPicker(); }
+    else if(key.startsWith("noteEv:")){
+      const nid = key.slice(7);
+      if(Array.isArray(noteEvDraftPhotos[nid])){
+        noteEvDraftPhotos[nid].splice(idx, 1);
+        renderNoteEvPhotoPicker(nid);
+      }
+    }
+    return;
+  }
+  const pView = e.target.closest("[data-pick-view]");
+  if(pView && !pView.closest("#modalPhotoWrap")){
+    const key = pView.dataset.pickView;
+    const idx = Number(pView.dataset.pidx) || 0;
+    let arr = [];
+    if(key === "during") arr = duringDraftPhotos;
+    else if(key === "admDef") arr = admDefDraftPhotos;
+    else if(key === "noteForm") arr = noteFormDraftPhotos;
+    else if(key.startsWith("noteEv:")) arr = noteEvDraftPhotos[key.slice(7)] || [];
+    if(arr.length){
+      openPhotoLightbox(arr.map(x => ({ id: x.id || "", src: x.previewUrl || photoFullUrl(x.id), caption: "Ảnh đang đính kèm" })), idx);
+    }
+    return;
+  }
+  const lbBtn = e.target.closest("button[data-lb-list]");
+  if(lbBtn){
+    try{
+      const list = JSON.parse(decodeURIComponent(lbBtn.dataset.lbList));
+      openPhotoLightbox(list, Number(lbBtn.dataset.lbIdx) || 0);
+    }catch(err){}
+  }
+});
+
+$("#btnDuringPhoto").addEventListener("click", () => {
+  if(!editState().ok) return;
+  triggerPhotoPick(duringDraftPhotos, MAX_PHOTOS_PER_ITEM, renderDuringPhotoPicker);
+});
+$("#btnAdmDefPhoto").addEventListener("click", () => {
+  triggerPhotoPick(admDefDraftPhotos, MAX_PHOTOS_PER_ITEM, renderAdmDefPhotoPicker);
+});
+$("#btnNoteFormPhoto").addEventListener("click", () => {
+  triggerPhotoPick(noteFormDraftPhotos, MAX_PHOTOS_PER_ITEM, renderNoteFormPhotoPicker);
+});
 
 async function copyToClipboard(text, opts = {}){
   const clean = String(text || "").replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n");
@@ -5064,6 +5736,7 @@ function getMergedDisplayLists(){
           area: d.area,
           type: d.type || "",
           text: d.text,
+          photos: Array.isArray(d.photos) ? d.photos : [],
           key: d.key,
           _isTemp: true,
           _syncState: op.status === "error" ? "error" : "sending",
@@ -5170,10 +5843,14 @@ function renderEntryCardList(container, entries, emptyText, includeRoutine){
         }
       }
 
+      const photoStripHtml = (!syncState || syncState === "sending") && Array.isArray(e.photos) && e.photos.length
+        ? renderSavedPhotosHtml(e.photos, `${e.gio ? e.gio + " " : ""}${capitalizeFirst(e.text)}`, true)
+        : "";
       parts.push(`<div class="${cardCls}">
         <div class="entry-body">
           <div class="entry-top">${timeBadge}<span class="entry-text">${escapeHtml(capitalizeFirst(e.text))}</span></div>
           ${tagsHtml.length ? `<div class="entry-tags">${tagsHtml.join("")}</div>` : ""}
+          ${photoStripHtml}
           ${stateHtml}
         </div>
         ${actionsHtml}
@@ -6047,7 +6724,7 @@ function applyEditLock(forceRender = true){
     if(el.readOnly) return;
     el.disabled = !st.ok;
   });
-  ["btnLoadHandover", "btnCancelEdit", "btnCopyFromReceive"].forEach(id => {
+  ["btnLoadHandover", "btnCancelEdit", "btnCopyFromReceive", "btnDuringPhoto"].forEach(id => {
     const el = $("#" + id);
     if(el) el.disabled = !st.ok || el.classList.contains("is-loading");
   });
@@ -6186,6 +6863,21 @@ function applyDefects(list){
   $("#defectHint").textContent = currentDefects.length
     ? `Có ${currentDefects.length} khiếm khuyết đang tồn tại (cập nhật lúc ${nowHHMM()}).`
     : "Hiện không có khiếm khuyết nào ở trạng thái Tồn tại.";
+  const pBox = $("#defectPhotosBox");
+  if(pBox){
+    const withPhotos = currentDefects.filter(d => Array.isArray(d.photos) && d.photos.length);
+    if(withPhotos.length){
+      pBox.innerHTML = `<div class="defect-photos-title">Ảnh hiện trường khiếm khuyết đang tồn tại (${withPhotos.length} mục)</div>`
+        + withPhotos.map(d => `<div class="defect-photo-item">
+          <div class="defect-photo-cap">[${escapeHtml(d.he || "")}] ${escapeHtml(capitalizeFirst(d.nd || ""))}</div>
+          ${renderSavedPhotosHtml(d.photos, `[${d.he || ""}] ${capitalizeFirst(d.nd || "")}`, true)}
+        </div>`).join("");
+      pBox.classList.remove("hidden");
+    } else {
+      pBox.innerHTML = "";
+      pBox.classList.add("hidden");
+    }
+  }
   updateNavBadges();
   updateGroupPreview();
   saveDraft();
@@ -6429,6 +7121,8 @@ function enterEditMode(entry){
 
   $("#duringEditControls").classList.remove("hidden");
   $("#jobText").value = (entry.gio ? entry.gio + " " : "") + capitalizeFirst(entry.text || "");
+  duringDraftPhotos = (Array.isArray(entry.photos) ? entry.photos : []).map(id => ({ id, local: false }));
+  renderDuringPhotoPicker();
   $("#btnJobSaveLabel").textContent = "Cập nhật dòng này";
   $("#btnCancelEdit").classList.remove("hidden");
   $("#editBanner").textContent = `Đang sửa dòng ${entry.gio || ""} — có thể đổi nhóm, khu vực hoặc nội dung rồi bấm Cập nhật.`;
@@ -6447,6 +7141,8 @@ function exitEditMode(clearText = true){
   $("#editBanner").classList.add("hidden");
   if(clearText){
     $("#jobText").value = "";
+    duringDraftPhotos = [];
+    renderDuringPhotoPicker();
     setJobGroupMode("ops");
     saveDraft();
   }
@@ -6719,6 +7415,23 @@ $("#btnJobSave").addEventListener("click", async () => {
     const rangeErr = validateTimeInShift(shiftIdxNow, parsed.hh, parsed.mm, parsed.gio, 1);
     if(rangeErr){ setJobStatus(rangeErr, "err"); return; }
 
+    let photoIds = [];
+    if(duringDraftPhotos.length){
+      const saveBtn = $("#btnJobSave");
+      setBtnLoading(saveBtn, true);
+      try{
+        photoIds = await uploadPhotoList(duringDraftPhotos, "TRONGCA", workDateNow.slice(0, 7), (i, n) => {
+          setJobStatus(`Đang tải ảnh ${i}/${n} lên Drive…`, "pending");
+        });
+      }catch(upErr){
+        setBtnLoading(saveBtn, false);
+        if(handleApiError(upErr)) return;
+        setJobStatus("Chưa tải được ảnh: " + cleanErr(upErr), "err");
+        return;
+      }
+      setBtnLoading(saveBtn, false);
+    }
+
     const groupVal = $("#jobGroup").value || "ops";
     const chosenArea = $("#jobArea").value;
     const chosenType = groupVal === "ops" ? getOpsDefaultType() : (groupVal === "job" ? $("#jobType").value : "");
@@ -6742,7 +7455,8 @@ $("#btnJobSave").addEventListener("click", async () => {
         area: chosenArea,
         type: chosenType,
         group: groupVal,
-        text: `${parsed.gio} ${parsed.text}`
+        text: `${parsed.gio} ${parsed.text}`,
+        photos: photoIds
       },
       preview: {
         sheet: toSheet,
@@ -6751,6 +7465,7 @@ $("#btnJobSave").addEventListener("click", async () => {
         area: previewArea,
         type: toSheet === "defect" ? "" : chosenType,
         text: parsed.text,
+        photos: photoIds,
         key: calcSortKeyForTime(shiftIdxNow, parsed.hh, parsed.mm)
       }
     }, `Đang gửi cập nhật mục ${parsed.gio}…`);
@@ -6774,12 +7489,29 @@ $("#btnJobSave").addEventListener("click", async () => {
     if(rangeErr){ setJobStatus(rangeErr, "err"); return; }
   }
 
+  let uploadedPhotoIds = [];
+  if(duringDraftPhotos.length){
+    const saveBtn = $("#btnJobSave");
+    setBtnLoading(saveBtn, true);
+    try{
+      uploadedPhotoIds = await uploadPhotoList(duringDraftPhotos, "TRONGCA", workDateNow.slice(0, 7), (i, n) => {
+        setJobStatus(`Đang tải ảnh ${i}/${n} lên Drive…`, "pending");
+      });
+    }catch(upErr){
+      setBtnLoading(saveBtn, false);
+      if(handleApiError(upErr)) return;
+      setJobStatus("Chưa tải được ảnh: " + cleanErr(upErr), "err");
+      return;
+    }
+    setBtnLoading(saveBtn, false);
+  }
+
   const payloadItems = smartItems.map(it => {
     const ovKey = `${it.gio}|${stripVn(it.text)}`;
     const grp = duringPreviewOverrides[ovKey] || it.group;
     const area = grp === "defect" ? defectSystemName(it.area) : it.area;
     const cat = grp === "defect" ? "" : (grp === "ops" ? getOpsDefaultType() : (isOpsTypeName(it.category) ? (getJobOnlyTypes()[0] || it.category) : it.category));
-    return { gio: it.gio, text: it.text, group: grp, area: area, type: cat };
+    return { gio: it.gio, text: it.text, group: grp, area: area, type: cat, photos: uploadedPhotoIds };
   });
   const sig = JSON.stringify(payloadItems);
   if(sig === lastAppendSubmitSig && Date.now() - lastAppendSubmitMs < 1500) return;
@@ -6826,10 +7558,13 @@ $("#btnJobSave").addEventListener("click", async () => {
     group: it.group,
     area: it.area,
     type: it.type,
+    photos: uploadedPhotoIds,
     key: calcSortKeyForTime(shiftIdxNow, smartItems[i].hh, smartItems[i].mm)
   }));
 
   duringPreviewOverrides = {};
+  duringDraftPhotos = [];
+  renderDuringPhotoPicker();
   $("#jobText").value = "";
   renderDuringLivePreview();
   saveDraft();
@@ -7604,6 +8339,7 @@ function renderSearchResults(){
           ${it.type ? `<span class="tag-chip ${tagClassForType(grp, it.type)}">${escapeHtml(it.type)}</span>` : ""}
           ${washChip}
         </div>
+        ${renderSavedPhotosHtml(it.photos, `${vnDate(it.ngay)} ${it.gio || ""} ${it.text}`, true)}
       </div>
       <button type="button" class="star-btn${starred ? " is-starred" : ""}" data-star-sig="${escapeAttr(nSig)}" data-star-idx="${it._origIdx}" title="${starred ? "Bỏ ghim khỏi Sổ tay" : "Ghim vào Sổ tay sự kiện quan trọng"}">${starred ? "★" : "☆"}</button>
     </div>`;
@@ -8826,6 +9562,7 @@ function renderAdminDefects(){
       <div class="admin-row-body">
         <div class="admin-row-title">${badge}${escapeHtml(capitalizeFirst(d.nd))}</div>
         <div class="admin-row-sub">${escapeHtml(meta)}</div>
+        ${renderSavedPhotosHtml(d.photos, `[${d.he}] ${capitalizeFirst(d.nd)}`, true)}
       </div>
       <div class="entry-actions">
         ${starBtn}
@@ -8897,6 +9634,8 @@ function enterAdminDefectEdit(item){
   $("#admDefStatusRow").classList.remove("hidden");
   syncAdminDefectResolvedUI();
   $("#admDefText").value = capitalizeFirst(item.nd || "");
+  admDefDraftPhotos = (Array.isArray(item.photos) ? item.photos : []).map(id => ({ id, local: false }));
+  renderAdmDefPhotoPicker();
   $("#btnAddAdminDefect").textContent = "Cập nhật khiếm khuyết";
   $("#btnCancelAdminDefect").classList.remove("hidden");
   $("#admDefStatus").textContent = ""; $("#admDefStatus").classList.remove("err");
@@ -8909,7 +9648,11 @@ function exitAdminDefectEdit(clearText = true){
   $("#admDefStatusRow").classList.add("hidden");
   $("#btnAddAdminDefect").textContent = "Thêm khiếm khuyết";
   $("#btnCancelAdminDefect").classList.add("hidden");
-  if(clearText) $("#admDefText").value = "";
+  if(clearText){
+    $("#admDefText").value = "";
+    admDefDraftPhotos = [];
+    renderAdmDefPhotoPicker();
+  }
   renderAdminDefects();
 }
 $("#btnCancelAdminDefect").addEventListener("click", () => {
@@ -8924,15 +9667,21 @@ $("#btnAddAdminDefect").addEventListener("click", async () => {
   if(!nd){ st.textContent = "Chưa nhập nội dung khiếm khuyết."; st.classList.add("err"); showToast("Chưa nhập nội dung khiếm khuyết.", true); return; }
   setBtnLoading(btn, true); st.textContent = "";
   try{
+    const photoIds = admDefDraftPhotos.length
+      ? await uploadPhotoList(admDefDraftPhotos, "KHIEMKHUYET", ngay.slice(0, 7), (i, n) => {
+          st.textContent = `Đang tải ảnh ${i}/${n} lên Drive…`;
+        })
+      : [];
     const d = editingAdminDefect
       ? await api("apiAdminUpdateDefect", {
           row: editingAdminDefect.row,
           origSig: editingAdminDefect.sig,
           ngay, he, nd,
           status: $("#admDefStatusEdit").value,
-          ngayXuLy: $("#admDefResolvedDate").value
+          ngayXuLy: $("#admDefResolvedDate").value,
+          photos: photoIds
         })
-      : await api("apiAdminAddDefect", { ngay, he, nd });
+      : await api("apiAdminAddDefect", { ngay, he, nd, photos: photoIds });
     const wasEdit = !!editingAdminDefect;
     editingAdminDefect = null;
     applyAdminDefectsPayload(d);
@@ -8967,6 +9716,7 @@ $("#admDefectList").addEventListener("click", async (e) => {
       defaultStatus: item.isResolved ? "Đã xong" : "",
       meta: item.isResolved ? "Khiếm khuyết · Đã xử lý" : "Khiếm khuyết",
       firstText: item.isResolved ? ("Đã xử lý: " + text) : text,
+      photos: Array.isArray(item.photos) ? item.photos : [],
       sourceSig: linked.sig
     }, starBtn);
     return;
@@ -8975,12 +9725,22 @@ $("#admDefectList").addEventListener("click", async (e) => {
   if(resBtn){
     const sig = resBtn.dataset.resolveDef, row = Number(resBtn.dataset.row);
     const item = adminDefects.find(x => x.row === row && x.sig === sig) || adminDefects.find(x => x.sig === sig);
-    if(!(await appConfirm(`Xác nhận đã xử lý xong "${item ? item.nd : "khiếm khuyết này"}" hôm nay?`, { title: "Chốt khiếm khuyết", okText: "Xác nhận xong" }))) return;
+    const conf = await appConfirmWithPhotos(
+      `Xác nhận đã xử lý xong "${item ? item.nd : "khiếm khuyết này"}" hôm nay?`,
+      { title: "Chốt khiếm khuyết", okText: "Xác nhận xong", photoLabel: "Ảnh sau xử lý (tùy chọn)" }
+    );
+    if(!conf.ok) return;
     const st = $("#admDefStatus");
     st.classList.remove("err"); st.textContent = "Đang chốt đã xử lý…";
     resBtn.disabled = true;
     try{
-      applyAdminDefectsPayload(await api("apiAdminToggleDefect", { row, origSig: sig, resolved: true }));
+      let proofIds = [];
+      if(conf.photos && conf.photos.length){
+        proofIds = await uploadPhotoList(conf.photos, "XULY", todayISO().slice(0, 7), (i, n) => {
+          st.textContent = `Đang tải ảnh sau xử lý ${i}/${n}…`;
+        });
+      }
+      applyAdminDefectsPayload(await api("apiAdminToggleDefect", { row, origSig: sig, resolved: true, addPhotos: proofIds }));
       st.textContent = "Đã chốt xử lý khiếm khuyết.";
       showToast("✓ Đã chốt xử lý khiếm khuyết");
       const linked = item ? findLinkedNoteForDefect(item) : { note: null };
@@ -8996,7 +9756,8 @@ $("#admDefectList").addEventListener("click", async (e) => {
               ngay: adminTodayIso || todayISO(),
               meta: "Khiếm khuyết",
               text: "Đã xử lý xong: " + capitalizeFirst(item.nd || ""),
-              trangThai: "Đã xong"
+              trangThai: "Đã xong",
+              photos: proofIds
             }));
             showToast("✓ Đã chốt xong cả Khiếm khuyết & Sổ tay");
           }catch(ne){
@@ -9176,12 +9937,34 @@ function renderImpNotes(){
       `${tl.length} diễn biến`
     ].filter(Boolean);
 
+    const caseGallery = [];
+    const evPhotoRanges = tl.map(ev => {
+      const start = caseGallery.length;
+      const pList = Array.isArray(ev.photos) ? ev.photos.filter(Boolean) : [];
+      pList.forEach(id => {
+        caseGallery.push({ id, caption: `${vnDate(ev.ngay)}${ev.meta ? " (" + ev.meta + ")" : ""}: ${ev.text}` });
+      });
+      return { start, pList };
+    });
+    const encCaseGallery = caseGallery.length ? encodeURIComponent(JSON.stringify(caseGallery)) : "";
+    const photoBadgeHtml = caseGallery.length ? `<span class="photo-badge-sm">📷 ${caseGallery.length}</span>` : "";
+
     const tlHtml = tl.length
-      ? `<div class="note-tl-list">${tl.map(ev => `<div class="note-tl-item">
+      ? `<div class="note-tl-list">${tl.map((ev, eIdx) => {
+          const rng = evPhotoRanges[eIdx];
+          const evImgsHtml = rng.pList.length
+            ? `<div class="photo-strip compact">${rng.pList.map((id, k) => `<button type="button" class="photo-thumb" data-lb-list="${encCaseGallery}" data-lb-idx="${rng.start + k}" title="Chạm để phóng to"><img src="${escapeAttr(photoThumbUrl(id))}" data-pid="${escapeAttr(id)}" data-sz="400" onerror="__qtImgErr(this)" alt="Ảnh" loading="lazy"></button>`).join("")}</div>`
+            : "";
+          return `<div class="note-tl-item">
           <div class="note-tl-head">${escapeHtml(vnDate(ev.ngay))}${ev.meta ? " · " + escapeHtml(ev.meta) : ""}</div>
           <div class="note-tl-text">${escapeHtml(ev.text)}</div>
-        </div>`).join("")}</div>`
+          ${evImgsHtml}
+        </div>`;
+        }).join("")}</div>`
       : `<div class="entry-empty" style="margin-bottom:10px">Chưa có diễn biến chi tiết.</div>`;
+
+    const evDraft = noteEvDraftPhotos[n.id] || [];
+    const evDraftStrip = renderPickerStripHtml(evDraft, "noteEv:" + n.id);
 
     return `<div class="note-case ${stCls}${isOpen ? " is-open" : ""}" data-note-id="${escapeAttr(n.id)}">
       <button type="button" class="note-case-head" data-note-toggle="${escapeAttr(n.id)}" aria-expanded="${isOpen ? "true" : "false"}">
@@ -9190,6 +9973,7 @@ function renderImpNotes(){
             <span class="note-st-pill ${stCls}">${noteStatusIcon(n.trangThai)}${escapeHtml(n.trangThai)}</span>
             <span class="tag-chip tag-area">${escapeHtml(n.he)}</span>
             <span class="tag-chip tag-maint">${escapeHtml(n.nhom)}</span>
+            ${photoBadgeHtml}
           </div>
           <div class="note-case-title">${escapeHtml(n.tieuDe)}</div>
           <div class="note-case-meta">${escapeHtml(subParts.join(" · "))}</div>
@@ -9211,7 +9995,9 @@ function renderImpNotes(){
             </select>
           </div>
           <textarea class="nev-text" placeholder="Nhập cập nhật mới (cô lập, nhà thầu kiểm tra, đã xử lý...)"></textarea>
-          <div style="margin-top:7px;display:flex;justify-content:flex-end">
+          <div class="photo-strip compact nev-photo-strip${evDraft.length ? "" : " hidden"}">${evDraftStrip}</div>
+          <div style="margin-top:7px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <button type="button" class="btn sm photo-pick-btn${evDraft.length ? " has-photos" : ""}" data-note-act="ev-photo" data-nid="${escapeAttr(n.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="nev-photo-lbl">${evDraft.length ? `Ảnh (${evDraft.length})` : "Ảnh"}</span></button>
             <button type="button" class="btn sm primary" data-note-act="add-ev" data-nid="${escapeAttr(n.id)}">Lưu diễn biến</button>
           </div>
         </div>
@@ -9274,6 +10060,8 @@ function openNoteForm(note){
     $("#noteTitle").value = "";
     $("#noteMeta").value = (session.boot && session.boot.ctx) ? `${nowHHMM().replace(":", "h")} · Kíp ${session.boot.ctx.kip}` : "";
     $("#noteFirstText").value = "";
+    noteFormDraftPhotos = [];
+    renderNoteFormPhotoPicker();
     $("#noteInitEvWrap").classList.remove("hidden");
     $("#btnSaveNote").textContent = "Lưu hồ sơ";
   }
@@ -9288,7 +10076,7 @@ $("#btnOpenNotes").addEventListener("click", () => {
 $("#btnCloseNotes").addEventListener("click", () => switchTab(activeMainTab || "general"));
 $("#btnReloadNotes").addEventListener("click", () => runWithBtn($("#btnReloadNotes"), () => loadAdminNotes(true)));
 $("#btnNewNoteCase").addEventListener("click", () => openNoteForm(null));
-$("#btnCancelNote").addEventListener("click", () => { editingNoteId = ""; $("#noteFormCard").classList.add("hidden"); });
+$("#btnCancelNote").addEventListener("click", () => { editingNoteId = ""; noteFormDraftPhotos = []; renderNoteFormPhotoPicker(); $("#noteFormCard").classList.add("hidden"); });
 
 $("#noteSearch").addEventListener("input", renderImpNotes);
 $("#noteStatusChips").addEventListener("click", (e) => {
@@ -9311,19 +10099,28 @@ $("#btnSaveNote").addEventListener("click", async () => {
   setBtnLoading(btn, true);
   st.textContent = "";
   try{
+    const noteDate = $("#noteDate").value || todayISO();
+    const photoIds = (!editingNoteId && noteFormDraftPhotos.length)
+      ? await uploadPhotoList(noteFormDraftPhotos, "SOTAY", noteDate.slice(0, 7), (i, n) => {
+          st.textContent = `Đang tải ảnh ${i}/${n} lên Drive…`;
+        })
+      : [];
     const res = await api("apiAdminSaveNote", {
       id: editingNoteId,
-      ngay: $("#noteDate").value || todayISO(),
+      ngay: noteDate,
       he: $("#noteArea").value || "Khác",
       nhom: $("#noteKind").value || "Sự cố / Bất thường",
       tieuDe: tieuDe,
       trangThai: $("#noteStatusSel").value || "Đang xử lý",
       meta: editingNoteId ? "" : $("#noteMeta").value.trim(),
-      firstText: firstText
+      firstText: firstText,
+      photos: photoIds
     });
     if(res && res.savedId) openNoteIds[res.savedId] = true;
     applyNotesPayload(res);
     editingNoteId = "";
+    noteFormDraftPhotos = [];
+    renderNoteFormPhotoPicker();
     $("#noteFormCard").classList.add("hidden");
     showToast("★ Đã lưu hồ sơ lên Google Sheet");
   }catch(e){
@@ -9400,23 +10197,37 @@ $("#noteList").addEventListener("click", async (e) => {
     }
     return;
   }
+  if(act === "ev-photo"){
+    const card = btn.closest(".note-case");
+    if(!Array.isArray(noteEvDraftPhotos[note.id])) noteEvDraftPhotos[note.id] = [];
+    triggerPhotoPick(noteEvDraftPhotos[note.id], MAX_PHOTOS_PER_ITEM, () => renderNoteEvPhotoPicker(note.id, card));
+    return;
+  }
   if(act === "add-ev"){
     const card = btn.closest(".note-case");
     const evDate = card.querySelector(".nev-date").value || todayISO();
     const evMeta = card.querySelector(".nev-meta").value.trim();
     const evSt = card.querySelector(".nev-st").value;
     const evText = card.querySelector(".nev-text").value.trim();
-    if(!evText && !evSt){ showToast("Chưa nhập nội dung diễn biến mới.", true); return; }
+    const evPhotosArr = noteEvDraftPhotos[note.id] || [];
+    if(!evText && !evSt && !evPhotosArr.length){ showToast("Chưa nhập nội dung hoặc chọn ảnh.", true); return; }
     setBtnLoading(btn, true);
     try{
+      const uploadedIds = evPhotosArr.length
+        ? await uploadPhotoList(evPhotosArr, "SOTAY", evDate.slice(0, 7), (i, n) => {
+            showToast(`Đang tải ảnh ${i}/${n} lên Drive…`);
+          })
+        : [];
       openNoteIds[note.id] = true;
       applyNotesPayload(await api("apiAdminAddNoteEvent", {
         id: note.id,
         ngay: evDate,
         meta: evMeta,
         text: evText,
-        trangThai: evSt
+        trangThai: evSt,
+        photos: uploadedIds
       }));
+      delete noteEvDraftPhotos[note.id];
       showToast("✓ Đã thêm diễn biến vào hồ sơ");
     }catch(err){
       if(handleApiError(err)) return;
@@ -9469,6 +10280,7 @@ async function toggleStarRemote(payload, btn){
           meta: payload.meta,
           text: payload.firstText,
           trangThai: picked.status || "",
+          photos: Array.isArray(payload.photos) ? payload.photos : [],
           sourceSig: payload.sourceSig
         }));
         showToast(picked.status ? `★ Đã gắn diễn biến & chuyển "${picked.status}"` : "★ Đã gắn diễn biến vào hồ sơ");
@@ -9503,6 +10315,7 @@ function toggleStarDuringEntry(entry, btn){
     trangThai: "Đang xử lý",
     meta: meta,
     firstText: text,
+    photos: Array.isArray(entry.photos) ? entry.photos : [],
     sourceSig: makeNoteSigFromParts(ngay, gio, text)
   }, btn);
 }
@@ -9523,6 +10336,7 @@ $("#searchResultList").addEventListener("click", (e) => {
     trangThai: "Đang xử lý",
     meta: meta,
     firstText: text,
+    photos: Array.isArray(it.photos) ? it.photos : [],
     sourceSig: makeSearchNoteSig(it)
   }, btn);
 });
