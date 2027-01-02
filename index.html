@@ -6075,7 +6075,7 @@ function buildHistoricalMailReport(d, handoverSource){
 
            Cc: CBNV PXVH – NMNĐ Quảng Trạch.
 
-HV Trạm tuần hoàn, clo - Nước hồi, Bãi xỉ (Kíp ${d.kip}) báo cáo tình hình trực ca ${shiftName} ngày: ${vnDate(d.ngayCa)} (từ ${shiftRange}) như sau:
+HV Trạm tuần hoàn, Clo - Nước hồi, Bãi xỉ (Kíp ${d.kip}) báo cáo tình hình trực ca ${shiftName} ngày: ${vnDate(d.ngayCa)} (từ ${shiftRange}) như sau:
 I. Nhận ca:
 1. Nhân sự: ${staff}
 2. Tình trạng thiết bị đầu ca:
@@ -6104,7 +6104,7 @@ function buildMailReport(){
 
            Cc: CBNV PXVH – NMNĐ Quảng Trạch.
 
-HV Trạm tuần hoàn, clo - Nước hồi, Bãi xỉ (Kíp ${$("#kip").value}) báo cáo tình hình trực ca ${shiftName} ngày: ${vnDate($("#workDate").value)} (từ ${getShiftTimeRange()}) như sau:
+HV Trạm tuần hoàn, Clo - Nước hồi, Bãi xỉ (Kíp ${$("#kip").value}) báo cáo tình hình trực ca ${shiftName} ngày: ${vnDate($("#workDate").value)} (từ ${getShiftTimeRange()}) như sau:
 I. Nhận ca:
 1. Nhân sự: ${$("#staff").value.trim()}
 2. Tình trạng thiết bị đầu ca:
@@ -6129,7 +6129,7 @@ Trân trọng./.`;
 
 function buildGroupReport(){
   const [shiftName, shiftHour]= $("#shift").value.split("|");
-  return `Báo cáo TC, TKLM, MT: Tình hình thiết bị vận hành HV Trạm tuần hoàn, clo - Nước hồi, Bãi xỉ (Kíp ${$("#kip").value}) đầu ca ${shiftName} ngày ${vnDate($("#workDate").value)} (từ ${shiftHour}) như sau:
+  return `Báo cáo TC, TKLM, MT: Tình hình thiết bị vận hành HV Trạm tuần hoàn, Clo - Nước hồi, Bãi xỉ (Kíp ${$("#kip").value}) đầu ca ${shiftName} ngày ${vnDate($("#workDate").value)} (từ ${shiftHour}) như sau:
 I. Nhận ca:
 1. Nhân sự: ${$("#staff").value.trim()}
 2. Tình trạng thiết bị đầu ca:
@@ -6153,7 +6153,7 @@ function getOldDefectsExcludingInShift(){
 function buildDuringReport(){
   const [shiftName, shiftHour]= $("#shift").value.split("|");
   const oldDefects = getOldDefectsExcludingInShift();
-  return `Báo cáo TC, TKLM, MT: Tình hình trực ca Trạm tuần hoàn, clo - Nước hồi, Bãi xỉ (Kíp ${$("#kip").value}) cuối ca ${shiftName} ngày ${vnDate($("#workDate").value)} (từ ${shiftHour}):
+  return `Báo cáo TC, TKLM, MT: Tình hình trực ca Trạm tuần hoàn, Clo - Nước hồi, Bãi xỉ (Kíp ${$("#kip").value}) cuối ca ${shiftName} ngày ${vnDate($("#workDate").value)} (từ ${shiftHour}):
 1/ Các công tác trong ca:
 1.1. Thao tác:
 ${formatOpsEntries(true)}
