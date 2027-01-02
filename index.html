@@ -3828,6 +3828,7 @@ async function pickNoteLinkModal(opts = {}){
     const titleEl = document.getElementById("modalTitle");
     const msgEl = document.getElementById("modalMsg");
     const stWrap = document.getElementById("modalStatusWrap");
+    const mpWrap = document.getElementById("modalPhotoWrap");
     const choicesEl = document.getElementById("modalChoices");
     const actionsEl = document.getElementById("modalActions");
     const btnCancel = document.getElementById("modalCancel");
@@ -3843,6 +3844,10 @@ async function pickNoteLinkModal(opts = {}){
     const curLink = opts.currentLink || null;
     let selectedStatus = (opts.defaultStatus ? String(opts.defaultStatus) : (curLink && curLink.status ? String(curLink.status) : "")) || "Đang xử lý";
 
+    const modalPhotos = Array.isArray(opts.initialPhotos)
+      ? opts.initialPhotos.map(x => (typeof x === "string" ? { id: x, local: false } : Object.assign({}, x)))
+      : [];
+
     const statusOpts = [
       { val: "Đang xử lý", label: "Đang xử lý", cls: "" },
       { val: "Chờ VT-NT", label: "Chờ VT-NT", cls: "st-wait" },
@@ -3851,12 +3856,23 @@ async function pickNoteLinkModal(opts = {}){
 
     titleEl.textContent = opts.allowUnstar ? "Chỉnh gắn Sổ tay sự kiện" : "Ghim vào Sổ tay sự kiện";
     msgEl.textContent = sortedOpen.length
-      ? "Chọn trạng thái (nếu cần đổi), rồi chạm tạo hồ sơ mới hoặc gắn nối tiếp vào hồ sơ đang mở:"
-      : "Chọn trạng thái rồi chạm để tạo hồ sơ mới trong Sổ tay:";
+      ? "Chọn trạng thái (và ảnh nếu có), rồi chạm tạo hồ sơ mới hoặc gắn nối tiếp vào hồ sơ đang mở:"
+      : "Chọn trạng thái (và ảnh nếu có) rồi chạm để tạo hồ sơ mới trong Sổ tay:";
 
     stWrap.innerHTML = `<div class="modal-st-lbl">Trạng thái sau khi lưu</div>
       <div class="modal-st-row">${statusOpts.map(s => `<button type="button" class="modal-st-btn ${s.cls}${selectedStatus === s.val ? " active" : ""}" data-mst="${escapeAttr(s.val)}">${escapeHtml(s.label)}</button>`).join("")}</div>`;
     stWrap.classList.remove("hidden");
+
+    const renderMp = () => {
+      if(!mpWrap) return;
+      mpWrap.innerHTML = `<div class="modal-photo-head">
+          <span class="modal-photo-lbl">Ảnh đính kèm (tùy chọn)</span>
+          <button type="button" class="btn sm photo-pick-btn${modalPhotos.length ? " has-photos" : ""}" id="btnNoteModalPhoto">📷 ${modalPhotos.length ? `Ảnh (${modalPhotos.length})` : "Thêm ảnh"}</button>
+        </div>
+        ${modalPhotos.length ? `<div class="photo-strip compact">${renderPickerStripHtml(modalPhotos, "modalNoteLink")}</div>` : ""}`;
+      mpWrap.classList.remove("hidden");
+    };
+    renderMp();
 
     const choices = [];
     if(opts.allowUnstar){
@@ -3900,6 +3916,7 @@ async function pickNoteLinkModal(opts = {}){
       bd.classList.add("hidden");
       stWrap.innerHTML = "";
       stWrap.classList.add("hidden");
+      if(mpWrap){ mpWrap.innerHTML = ""; mpWrap.classList.add("hidden"); mpWrap.onclick = null; }
       btnOk.className = "btn primary";
       btnCancel.onclick = null;
       choicesEl.onclick = null;
@@ -3917,13 +3934,31 @@ async function pickNoteLinkModal(opts = {}){
       selectedStatus = b.dataset.mst;
       stWrap.querySelectorAll("button[data-mst]").forEach(x => x.classList.toggle("active", x === b));
     };
+    if(mpWrap){
+      mpWrap.onclick = e => {
+        const del = e.target.closest("button[data-pick-del]");
+        if(del){
+          modalPhotos.splice(Number(del.dataset.pidx), 1);
+          renderMp();
+          return;
+        }
+        if(e.target.closest("#btnNoteModalPhoto")){
+          triggerPhotoPick(modalPhotos, MAX_PHOTOS_PER_ITEM, renderMp);
+          return;
+        }
+        const view = e.target.closest("[data-pick-view]");
+        if(view){
+          openPhotoLightbox(modalPhotos.map(x => ({ id: x.id || "", src: x.previewUrl || photoFullUrl(x.id), caption: "Ảnh đính kèm Sổ tay" })), Number(view.dataset.pidx) || 0);
+        }
+      };
+    }
     choicesEl.onclick = e => {
       const b = e.target.closest("button[data-mchoice]");
       if(!b) return;
       const picked = choices[Number(b.dataset.mchoice)];
-      if(picked.value === "__UNSTAR__") done({ mode: "unstar" });
-      else if(picked.value === "__NEW__") done({ mode: "new", status: selectedStatus });
-      else done({ mode: "attach", noteId: picked.note.id, noteTitle: picked.note.tieuDe, status: selectedStatus });
+      if(picked.value === "__UNSTAR__") done({ mode: "unstar", photos: [] });
+      else if(picked.value === "__NEW__") done({ mode: "new", status: selectedStatus, photos: modalPhotos });
+      else done({ mode: "attach", noteId: picked.note.id, noteTitle: picked.note.tieuDe, status: selectedStatus, photos: modalPhotos });
     };
     document.addEventListener("keydown", onKey);
   });
@@ -10255,7 +10290,7 @@ async function toggleStarRemote(payload, btn){
         if(btn) btn.disabled = false;
         return;
       }
-      const okDel = await appConfirm("Bỏ ghim sự kiện này khỏi Sổ tay (sẽ xóa hồ sơ khỏi tab SoTaySuKien)?", { title: "Bỏ ghim Sổ tay", okText: "Bỏ ghim", danger: true });
+      const okDel = await appConfirm("Bỏ ghim sự kiện này khỏi Sổ tay ?", { title: "Bỏ ghim Sổ tay", okText: "Bỏ ghim", danger: true });
       if(!okDel){
         if(btn) btn.disabled = false;
         return;
@@ -10266,11 +10301,20 @@ async function toggleStarRemote(payload, btn){
       const picked = await pickNoteLinkModal({
         he: payload.he,
         nhom: payload.nhom,
-        defaultStatus: payload.defaultStatus || ""
+        defaultStatus: payload.defaultStatus || "",
+        initialPhotos: Array.isArray(payload.photos) ? payload.photos : []
       });
       if(!picked){
         if(btn) btn.disabled = false;
         return;
+      }
+      let finalPhotoIds = Array.isArray(payload.photos) ? payload.photos : [];
+      if(Array.isArray(picked.photos)){
+        finalPhotoIds = picked.photos.length
+          ? await uploadPhotoList(picked.photos, "SOTAY", (payload.ngay || todayISO()).slice(0, 7), (i, n) => {
+              showToast(`Đang tải ảnh ${i}/${n} lên Drive…`);
+            })
+          : [];
       }
       if(picked.mode === "attach" && picked.noteId){
         openNoteIds[picked.noteId] = true;
@@ -10280,12 +10324,15 @@ async function toggleStarRemote(payload, btn){
           meta: payload.meta,
           text: payload.firstText,
           trangThai: picked.status || "",
-          photos: Array.isArray(payload.photos) ? payload.photos : [],
+          photos: finalPhotoIds,
           sourceSig: payload.sourceSig
         }));
         showToast(picked.status ? `★ Đã gắn diễn biến & chuyển "${picked.status}"` : "★ Đã gắn diễn biến vào hồ sơ");
       } else {
-        const newPayload = Object.assign({}, payload, { trangThai: picked.status || payload.trangThai || "Đang xử lý" });
+        const newPayload = Object.assign({}, payload, {
+          trangThai: picked.status || payload.trangThai || "Đang xử lý",
+          photos: finalPhotoIds
+        });
         delete newPayload.defaultStatus;
         const saveRes = await api("apiAdminSaveNote", newPayload);
         if(saveRes && saveRes.savedId) openNoteIds[saveRes.savedId] = true;
@@ -10442,10 +10489,12 @@ function renderZaloPreview(){
         : `★ Hồ sơ mới${stTxt}`;
       noteLinkChip = `<span class="tag-chip tag-note-link${row.noteLink.status === "Đã xong" ? " is-done" : ""}">${escapeHtml(lbl)}</span>`;
     }
+    const zPhotoCnt = Array.isArray(row.photosDraft) ? row.photosDraft.length : 0;
+    const zPhotoChip = zPhotoCnt ? `<span class="photo-badge-sm">📷 ${zPhotoCnt}</span>` : "";
     return `<div class="entry-card grp-${escapeAttr(row.group || "ops")}" data-zidx="${idx}">
       <div class="entry-body">
         <div class="entry-top">${timeBadge}<span>${escapeHtml(capitalizeFirst(row.text))}</span>${dayBadge}</div>
-        <div class="entry-tags">${row.area ? `<span class="tag-chip tag-area">${escapeHtml(row.area)}</span>` : ""}${grpTag}${noteLinkChip}</div>
+        <div class="entry-tags">${row.area ? `<span class="tag-chip tag-area">${escapeHtml(row.area)}</span>` : ""}${grpTag}${noteLinkChip}${zPhotoChip}</div>
       </div>
       <div class="entry-actions">
         <button type="button" class="star-btn${row.noteLink ? " is-starred" : ""}" data-zact="star" title="${row.noteLink ? "Đổi cách gắn hoặc bỏ ghim ★ Sổ tay" : "Ghim mới hoặc gắn nối vào ★ Sổ tay"}">${row.noteLink ? "★" : "☆"}</button>
@@ -10458,15 +10507,21 @@ function renderZaloPreview(){
 
 function rebuildZaloPreview(){
   const prevLinks = new Map();
+  const prevPhotos = new Map();
   zaloDraftRows.forEach(r => {
-    if(r && r.noteLink) prevLinks.set(`${r.gio}|${stripVn(r.text)}`, r.noteLink);
+    const k = `${r.gio}|${stripVn(r.text)}`;
+    if(r && r.noteLink) prevLinks.set(k, r.noteLink);
+    if(r && Array.isArray(r.photosDraft) && r.photosDraft.length) prevPhotos.set(k, r.photosDraft);
   });
   const workDate = $("#zaloDate").value || todayISO();
   const caIndex = Math.max(0, SHIFT_ORDER.indexOf($("#zaloShift").value));
   zaloEditingIdx = -1;
   zaloDraftRows = parseSmartItems($("#zaloText").value, workDate, caIndex, { requireTime: false }).map(r => {
-    const saved = prevLinks.get(`${r.gio}|${stripVn(r.text)}`) || null;
+    const k = `${r.gio}|${stripVn(r.text)}`;
+    const saved = prevLinks.get(k) || null;
     if(saved){ r.noteLink = saved; r.star = true; }
+    const savedP = prevPhotos.get(k) || null;
+    if(savedP) r.photosDraft = savedP;
     return r;
   });
   renderZaloPreview();
@@ -10558,15 +10613,18 @@ $("#zaloPreviewList").addEventListener("click", async (e) => {
       he: row.area || guessArea(text),
       nhom: guessNoteKind(text, row.group === "defect" ? "Sự cố" : row.category),
       allowUnstar: !!row.noteLink,
-      currentLink: row.noteLink || null
+      currentLink: row.noteLink || null,
+      initialPhotos: Array.isArray(row.photosDraft) ? row.photosDraft : []
     });
     if(!picked) return;
     if(picked.mode === "unstar"){
       row.noteLink = null;
       row.star = false;
+      row.photosDraft = [];
     } else {
       row.noteLink = picked;
       row.star = true;
+      row.photosDraft = Array.isArray(picked.photos) ? picked.photos : [];
     }
     renderZaloPreview();
     return;
@@ -10657,6 +10715,14 @@ $("#btnPushZalo").addEventListener("click", async () => {
   setBtnLoading(btn, true);
   st.textContent = "";
   try{
+    for(let i = 0; i < items.length; i++){
+      const srcRow = zaloDraftRows.find(r => r && capitalizeFirst(r.text || "") === items[i].text && String(r.gio || "").trim() === items[i].gio);
+      if(srcRow && Array.isArray(srcRow.photosDraft) && srcRow.photosDraft.length){
+        items[i].photos = await uploadPhotoList(srcRow.photosDraft, "ZALO", (items[i].ngay || workDate).slice(0, 7), (k, n) => {
+          st.textContent = `Đang tải ảnh dòng ${i + 1} (${k}/${n})…`;
+        });
+      }
+    }
     const res = await api("apiZaloSync", { ngayCa: workDate, caIndex, caLabel: "Ca " + shiftName, kip, items });
     if(res && Array.isArray(res.defects)) applyDefects(res.defects);
     const added = res && typeof res.added === "number" ? res.added : items.length;
