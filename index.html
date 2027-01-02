@@ -6153,7 +6153,7 @@ function getOldDefectsExcludingInShift(){
 function buildDuringReport(){
   const [shiftName, shiftHour]= $("#shift").value.split("|");
   const oldDefects = getOldDefectsExcludingInShift();
-  return `Báo cáo TC, TKLM, MT: Tình hình trực ca Trạm tuần hoàn - Clo (Kíp ${$("#kip").value}) cuối ca ${shiftName} ngày ${vnDate($("#workDate").value)} (từ ${shiftHour}):
+  return `Báo cáo TC, TKLM, MT: Tình hình trực ca Trạm tuần hoàn, clo - Nước hồi, Bãi xỉ (Kíp ${$("#kip").value}) cuối ca ${shiftName} ngày ${vnDate($("#workDate").value)} (từ ${shiftHour}):
 1/ Các công tác trong ca:
 1.1. Thao tác:
 ${formatOpsEntries(true)}
