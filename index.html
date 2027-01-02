@@ -2010,7 +2010,8 @@ mark.hl{
   color:#d97706;
 }
 [data-theme="dark"] .star-btn.is-starred{color:#fbbf24}
-.star-btn:disabled{opacity:.5;cursor:wait}
+.star-btn:disabled{position:relative;opacity:.7;cursor:wait;color:transparent}
+.star-btn:disabled::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;border:2px solid var(--primary);border-right-color:transparent;animation:qtSpin .7s linear infinite}
 
 .notes-badge-dot{
   font-size:10.5px;
@@ -2330,7 +2331,9 @@ mark.hl{
 .modal-st-btn.st-wait.active{background:#d97706;border-color:#d97706;color:#fff}
 .modal-st-btn.st-done.active{background:var(--ok);border-color:var(--ok);color:#fff}
 .modal-choice-btn.is-unstar{border-color:var(--danger-border);background:var(--danger-soft);color:var(--danger-text)}
-.modal-choice-btn.is-new{border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary)}
+.modal-choice-btn.is-same{border-color:var(--primary-border);background:var(--primary-soft)}
+.modal-choice-btn.is-new{border-style:dashed;border-color:var(--line);background:var(--surface);color:var(--text-sub)}
+.modal-choice-btn.is-new.is-solo{border-style:solid;border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary)}
 .modal-choice-btn.is-current{border-color:var(--primary);box-shadow:0 0 0 2px rgba(234,88,12,0.16)}
 .tag-note-link{background:var(--warn-soft);color:var(--warn-text);border:1px solid var(--warn-border)}
 .tag-note-link.is-done{background:var(--ok-soft);color:var(--ok-text);border-color:rgba(22,163,74,0.35)}
@@ -3883,22 +3886,25 @@ async function pickNoteLinkModal(opts = {}){
         sub: "Không đưa dòng này vào Sổ tay khi đẩy"
       });
     }
-    choices.push({
-      value: "__NEW__",
-      cls: "is-new" + (curLink && curLink.mode === "new" ? " is-current" : ""),
-      label: "+ Tạo hồ sơ sự kiện mới",
-      sub: `${opts.he || "Khác"} · ${opts.nhom || "Sự cố / Bất thường"}`
-    });
     sortedOpen.forEach(n => {
       const isSame = stripVn(n.he) === heNorm;
       const isCur = !!(curLink && curLink.mode === "attach" && curLink.noteId === n.id);
+      const clsParts = [];
+      if(isSame) clsParts.push("is-same");
+      if(isCur) clsParts.push("is-current");
       choices.push({
         value: n.id,
         note: n,
-        cls: isCur ? "is-current" : "",
+        cls: clsParts.join(" "),
         label: `↳ Gắn vào: ${n.tieuDe}`,
-        sub: `${isSame ? "★ Cùng HT · " : ""}${n.he} · ${n.trangThai} · ${vnDate(n.ngay)} (${(n.timeline || []).length} diễn biến)`
+        sub: `${isSame ? "★ Cùng HT" : n.he} · ${n.trangThai} · ${vnDate(n.ngay).slice(0, 5)} (${(n.timeline || []).length} diễn biến)`
       });
+    });
+    choices.push({
+      value: "__NEW__",
+      cls: "is-new" + (!sortedOpen.length ? " is-solo" : "") + (curLink && curLink.mode === "new" ? " is-current" : ""),
+      label: "+ Tạo hồ sơ sự kiện mới",
+      sub: `${opts.he || "Khác"} · ${opts.nhom || "Sự cố / Bất thường"}`
     });
 
     choicesEl.innerHTML = choices.map((c, i) => `
@@ -4052,7 +4058,6 @@ function triggerPhotoPick(currentArr, maxCount, onUpdated){
   activePhotoPickCb = async (files) => {
     const picked = [...files].slice(0, remain);
     if(!picked.length) return;
-    showToast(`Đang nén ${picked.length} ảnh…`);
     let added = 0;
     for(const f of picked){
       if(f.type && !f.type.startsWith("image/")) continue;
@@ -4081,29 +4086,30 @@ document.getElementById("globalPhotoInput").addEventListener("change", async (e)
   e.target.value = "";
 });
 
-async function uploadPhotoList(arr, prefix, monthStr, onProgress){
+async function uploadPhotoList(arr, prefix, monthStr){
   const list = Array.isArray(arr) ? arr : [];
   const locals = list.filter(x => x && x.local && x.data);
-  let done = 0;
-  for(const item of list){
-    if(item && item.local && item.data){
-      done++;
-      if(onProgress) onProgress(done, locals.length);
-      const r = await api("apiUploadPhoto", {
-        data: item.data,
-        mime: item.mime || "image/jpeg",
-        name: item.name || "photo.jpg",
-        prefix: prefix || "IMG",
-        month: monthStr || todayISO().slice(0, 7)
-      }, { timeoutMs: 40000 });
-      const newId = r && Array.isArray(r.ids) && r.ids[0] ? r.ids[0] : "";
-      if(!newId) throw new Error("Máy chủ không trả về mã ảnh.");
-      if(item.previewUrl) photoBlobCache.set(newId, item.previewUrl);
-      item.id = newId;
-      item.local = false;
-      delete item.data;
-    }
-  }
+  if(!locals.length) return list.map(x => x && x.id).filter(Boolean);
+
+  const r = await api("apiUploadPhoto", {
+    photos: locals.map(item => ({
+      data: item.data,
+      mime: item.mime || "image/jpeg",
+      name: item.name || "photo.jpg",
+      prefix: prefix || "IMG"
+    })),
+    month: monthStr || todayISO().slice(0, 7)
+  }, { timeoutMs: 60000 });
+
+  const ids = (r && Array.isArray(r.ids)) ? r.ids : [];
+  if(ids.length !== locals.length) throw new Error("Máy chủ trả về thiếu mã ảnh.");
+  locals.forEach((item, idx) => {
+    const newId = ids[idx];
+    if(item.previewUrl) photoBlobCache.set(newId, item.previewUrl);
+    item.id = newId;
+    item.local = false;
+    delete item.data;
+  });
   return list.map(x => x && x.id).filter(Boolean);
 }
 
