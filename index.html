@@ -2306,6 +2306,7 @@ mark.hl{
 }
 .modal-title{font-size:16px;font-weight:800;color:var(--text);margin:0 0 8px}
 .modal-msg{font-size:14px;color:var(--text-sub);margin:0 0 14px;line-height:1.5;white-space:pre-line;word-break:break-word}
+.modal-msg:empty{display:none}
 .modal-choices{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;max-height:240px;overflow-y:auto}
 .modal-choice-btn{
   width:100%;text-align:left;padding:9px 11px;border-radius:10px;
@@ -2404,6 +2405,7 @@ mark.hl{
   color:var(--primary);
 }
 .photo-pick-btn svg{width:17px;height:17px;flex-shrink:0}
+.photo-badge-sm svg{width:12px;height:12px;flex-shrink:0}
 .photo-badge-sm{
   display:inline-flex;
   align-items:center;
@@ -2864,7 +2866,7 @@ mark.hl{
       <div id="editBanner" class="edit-banner hidden"></div>
       <div id="duringPhotoStrip" class="photo-strip hidden"></div>
       <div class="job-actions">
-        <button class="btn photo-pick-btn" type="button" id="btnDuringPhoto" title="Chụp hoặc chọn ảnh hiện trường (tối đa 4 ảnh)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="btnDuringPhotoLbl">Ảnh</span></button>
+        <button class="btn photo-pick-btn" type="button" id="btnDuringPhoto" title="Chụp hoặc chọn ảnh (tối đa 4 ảnh)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="btnDuringPhotoLbl">Ảnh</span></button>
         <button class="btn primary" type="button" id="btnJobSave"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span id="btnJobSaveLabel">Lưu vào dữ liệu</span></button>
         <button class="btn hidden" type="button" id="btnCancelEdit">Hủy sửa</button>
       </div>
@@ -3120,7 +3122,7 @@ mark.hl{
           <textarea id="noteFirstText" class="job-input-compact" placeholder="Ghi rõ hiện trạng ban đầu, biện pháp cô lập hoặc hướng xử lý..."></textarea>
         </div>
         <div class="metric" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <button class="btn sm photo-pick-btn" type="button" id="btnNoteFormPhoto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="btnNoteFormPhotoLbl">Thêm ảnh</span></button>
+          <button class="btn sm photo-pick-btn" type="button" id="btnNoteFormPhoto" title="Chụp hoặc chọn ảnh (tối đa 4 ảnh)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="btnNoteFormPhotoLbl">Ảnh</span></button>
         </div>
         <div id="noteFormPhotoStrip" class="photo-strip hidden"></div>
       </div>
@@ -3402,7 +3404,7 @@ mark.hl{
         </div>
         <div id="admDefPhotoStrip" class="photo-strip hidden"></div>
         <div class="job-actions">
-          <button class="btn photo-pick-btn" type="button" id="btnAdmDefPhoto" title="Chụp hoặc chọn ảnh khiếm khuyết"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="btnAdmDefPhotoLbl">Ảnh</span></button>
+          <button class="btn photo-pick-btn" type="button" id="btnAdmDefPhoto" title="Chụp hoặc chọn ảnh (tối đa 4 ảnh)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="btnAdmDefPhotoLbl">Ảnh</span></button>
           <button class="btn primary" type="button" id="btnAddAdminDefect">Thêm khiếm khuyết</button>
           <button class="btn hidden" type="button" id="btnCancelAdminDefect">Hủy sửa</button>
         </div>
@@ -3697,6 +3699,7 @@ const $$ = (s, el=app) => [...el.querySelectorAll(s)];
 
 const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+const ICON_CAM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
 
 function setBtnLoading(btn, on){
   if(!btn) return;
@@ -3855,19 +3858,16 @@ async function pickNoteLinkModal(opts = {}){
     ];
 
     titleEl.textContent = opts.allowUnstar ? "Chỉnh gắn Sổ tay sự kiện" : "Ghim vào Sổ tay sự kiện";
-    msgEl.textContent = sortedOpen.length
-      ? "Chọn trạng thái (và ảnh nếu có), rồi chạm tạo hồ sơ mới hoặc gắn nối tiếp vào hồ sơ đang mở:"
-      : "Chọn trạng thái (và ảnh nếu có) rồi chạm để tạo hồ sơ mới trong Sổ tay:";
+    msgEl.textContent = "";
 
-    stWrap.innerHTML = `<div class="modal-st-lbl">Trạng thái sau khi lưu</div>
-      <div class="modal-st-row">${statusOpts.map(s => `<button type="button" class="modal-st-btn ${s.cls}${selectedStatus === s.val ? " active" : ""}" data-mst="${escapeAttr(s.val)}">${escapeHtml(s.label)}</button>`).join("")}</div>`;
+    stWrap.innerHTML = `<div class="modal-st-row">${statusOpts.map(s => `<button type="button" class="modal-st-btn ${s.cls}${selectedStatus === s.val ? " active" : ""}" data-mst="${escapeAttr(s.val)}">${escapeHtml(s.label)}</button>`).join("")}</div>`;
     stWrap.classList.remove("hidden");
 
     const renderMp = () => {
       if(!mpWrap) return;
       mpWrap.innerHTML = `<div class="modal-photo-head">
-          <span class="modal-photo-lbl">Ảnh đính kèm (tùy chọn)</span>
-          <button type="button" class="btn sm photo-pick-btn${modalPhotos.length ? " has-photos" : ""}" id="btnNoteModalPhoto">📷 ${modalPhotos.length ? `Ảnh (${modalPhotos.length})` : "Thêm ảnh"}</button>
+          <span class="modal-photo-lbl">Ảnh đính kèm</span>
+          <button type="button" class="btn sm photo-pick-btn${modalPhotos.length ? " has-photos" : ""}" id="btnNoteModalPhoto" title="Chụp hoặc chọn ảnh (tối đa 4 ảnh)">${ICON_CAM}<span>${modalPhotos.length ? `Ảnh (${modalPhotos.length})` : "Ảnh"}</span></button>
         </div>
         ${modalPhotos.length ? `<div class="photo-strip compact">${renderPickerStripHtml(modalPhotos, "modalNoteLink")}</div>` : ""}`;
       mpWrap.classList.remove("hidden");
@@ -4153,7 +4153,7 @@ function renderNoteFormPhotoPicker(){
   if(!strip) return;
   strip.innerHTML = renderPickerStripHtml(noteFormDraftPhotos, "noteForm");
   strip.classList.toggle("hidden", !noteFormDraftPhotos.length);
-  updatePhotoPickBtn($("#btnNoteFormPhoto"), $("#btnNoteFormPhotoLbl"), noteFormDraftPhotos.length, "Thêm ảnh");
+  updatePhotoPickBtn($("#btnNoteFormPhoto"), $("#btnNoteFormPhotoLbl"), noteFormDraftPhotos.length, "Ảnh");
 }
 function renderNoteEvPhotoPicker(noteId, card){
   const host = card || document.querySelector(`.note-case[data-note-id="${CSS.escape(noteId)}"]`);
@@ -4185,8 +4185,8 @@ function appConfirmWithPhotos(message, opts = {}){
     const localPhotos = [];
     const renderMp = () => {
       mpWrap.innerHTML = `<div class="modal-photo-head">
-          <span class="modal-photo-lbl">${escapeHtml(opts.photoLabel || "Ảnh sau xử lý (không bắt buộc)")}</span>
-          <button type="button" class="btn sm photo-pick-btn${localPhotos.length ? " has-photos" : ""}" id="btnModalPickPhoto">📷 ${localPhotos.length ? `Ảnh (${localPhotos.length})` : "Thêm ảnh"}</button>
+          <span class="modal-photo-lbl">${escapeHtml(opts.photoLabel || "Ảnh sau xử lý")}</span>
+          <button type="button" class="btn sm photo-pick-btn${localPhotos.length ? " has-photos" : ""}" id="btnModalPickPhoto" title="Chụp hoặc chọn ảnh (tối đa 4 ảnh)">${ICON_CAM}<span>${localPhotos.length ? `Ảnh (${localPhotos.length})` : "Ảnh"}</span></button>
         </div>
         ${localPhotos.length ? `<div class="photo-strip compact">${renderPickerStripHtml(localPhotos, "modalConfirm")}</div>` : ""}`;
     };
@@ -7456,7 +7456,7 @@ $("#btnJobSave").addEventListener("click", async () => {
       setBtnLoading(saveBtn, true);
       try{
         photoIds = await uploadPhotoList(duringDraftPhotos, "TRONGCA", workDateNow.slice(0, 7), (i, n) => {
-          setJobStatus(`Đang tải ảnh ${i}/${n} lên Drive…`, "pending");
+          setJobStatus(`Đang tải ảnh ${i}/${n}…`, "pending");
         });
       }catch(upErr){
         setBtnLoading(saveBtn, false);
@@ -7530,7 +7530,7 @@ $("#btnJobSave").addEventListener("click", async () => {
     setBtnLoading(saveBtn, true);
     try{
       uploadedPhotoIds = await uploadPhotoList(duringDraftPhotos, "TRONGCA", workDateNow.slice(0, 7), (i, n) => {
-        setJobStatus(`Đang tải ảnh ${i}/${n} lên Drive…`, "pending");
+        setJobStatus(`Đang tải ảnh ${i}/${n}…`, "pending");
       });
     }catch(upErr){
       setBtnLoading(saveBtn, false);
@@ -9704,7 +9704,7 @@ $("#btnAddAdminDefect").addEventListener("click", async () => {
   try{
     const photoIds = admDefDraftPhotos.length
       ? await uploadPhotoList(admDefDraftPhotos, "KHIEMKHUYET", ngay.slice(0, 7), (i, n) => {
-          st.textContent = `Đang tải ảnh ${i}/${n} lên Drive…`;
+          st.textContent = `Đang tải ảnh ${i}/${n}…`;
         })
       : [];
     const d = editingAdminDefect
@@ -9762,7 +9762,7 @@ $("#admDefectList").addEventListener("click", async (e) => {
     const item = adminDefects.find(x => x.row === row && x.sig === sig) || adminDefects.find(x => x.sig === sig);
     const conf = await appConfirmWithPhotos(
       `Xác nhận đã xử lý xong "${item ? item.nd : "khiếm khuyết này"}" hôm nay?`,
-      { title: "Chốt khiếm khuyết", okText: "Xác nhận xong", photoLabel: "Ảnh sau xử lý (tùy chọn)" }
+      { title: "Chốt khiếm khuyết", okText: "Xác nhận xong", photoLabel: "Ảnh sau xử lý" }
     );
     if(!conf.ok) return;
     const st = $("#admDefStatus");
@@ -9772,7 +9772,7 @@ $("#admDefectList").addEventListener("click", async (e) => {
       let proofIds = [];
       if(conf.photos && conf.photos.length){
         proofIds = await uploadPhotoList(conf.photos, "XULY", todayISO().slice(0, 7), (i, n) => {
-          st.textContent = `Đang tải ảnh sau xử lý ${i}/${n}…`;
+          st.textContent = `Đang tải ảnh ${i}/${n}…`;
         });
       }
       applyAdminDefectsPayload(await api("apiAdminToggleDefect", { row, origSig: sig, resolved: true, addPhotos: proofIds }));
@@ -9982,7 +9982,7 @@ function renderImpNotes(){
       return { start, pList };
     });
     const encCaseGallery = caseGallery.length ? encodeURIComponent(JSON.stringify(caseGallery)) : "";
-    const photoBadgeHtml = caseGallery.length ? `<span class="photo-badge-sm">📷 ${caseGallery.length}</span>` : "";
+    const photoBadgeHtml = caseGallery.length ? `<span class="photo-badge-sm">${ICON_CAM}${caseGallery.length}</span>` : "";
 
     const tlHtml = tl.length
       ? `<div class="note-tl-list">${tl.map((ev, eIdx) => {
@@ -10137,7 +10137,7 @@ $("#btnSaveNote").addEventListener("click", async () => {
     const noteDate = $("#noteDate").value || todayISO();
     const photoIds = (!editingNoteId && noteFormDraftPhotos.length)
       ? await uploadPhotoList(noteFormDraftPhotos, "SOTAY", noteDate.slice(0, 7), (i, n) => {
-          st.textContent = `Đang tải ảnh ${i}/${n} lên Drive…`;
+          st.textContent = `Đang tải ảnh ${i}/${n}…`;
         })
       : [];
     const res = await api("apiAdminSaveNote", {
@@ -10250,7 +10250,7 @@ $("#noteList").addEventListener("click", async (e) => {
     try{
       const uploadedIds = evPhotosArr.length
         ? await uploadPhotoList(evPhotosArr, "SOTAY", evDate.slice(0, 7), (i, n) => {
-            showToast(`Đang tải ảnh ${i}/${n} lên Drive…`);
+            showToast(`Đang tải ảnh ${i}/${n}…`);
           })
         : [];
       openNoteIds[note.id] = true;
@@ -10312,7 +10312,7 @@ async function toggleStarRemote(payload, btn){
       if(Array.isArray(picked.photos)){
         finalPhotoIds = picked.photos.length
           ? await uploadPhotoList(picked.photos, "SOTAY", (payload.ngay || todayISO()).slice(0, 7), (i, n) => {
-              showToast(`Đang tải ảnh ${i}/${n} lên Drive…`);
+              showToast(`Đang tải ảnh ${i}/${n}…`);
             })
           : [];
       }
@@ -10490,7 +10490,7 @@ function renderZaloPreview(){
       noteLinkChip = `<span class="tag-chip tag-note-link${row.noteLink.status === "Đã xong" ? " is-done" : ""}">${escapeHtml(lbl)}</span>`;
     }
     const zPhotoCnt = Array.isArray(row.photosDraft) ? row.photosDraft.length : 0;
-    const zPhotoChip = zPhotoCnt ? `<span class="photo-badge-sm">📷 ${zPhotoCnt}</span>` : "";
+    const zPhotoChip = zPhotoCnt ? `<span class="photo-badge-sm">${ICON_CAM}${zPhotoCnt}</span>` : "";
     return `<div class="entry-card grp-${escapeAttr(row.group || "ops")}" data-zidx="${idx}">
       <div class="entry-body">
         <div class="entry-top">${timeBadge}<span>${escapeHtml(capitalizeFirst(row.text))}</span>${dayBadge}</div>
