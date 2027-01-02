@@ -2602,7 +2602,7 @@ mark.hl{
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
     </div>
     <h2 id="loginTitle">Đăng nhập kíp trực</h2>
-    <p>Trạm tuần hoàn, Clo<br>NMNĐ Quảng Trạch</p>
+    <p>Trạm tuần hoàn, Clo - NMNĐ Quảng Trạch</p>
     <div class="pin-field-wrap">
       <input type="password" inputmode="numeric" id="appPin" placeholder="Nhập mã PIN" autocomplete="off" aria-label="Mã PIN">
       <button type="button" class="pin-eye-btn" id="btnTogglePinVis" aria-label="Hiện hoặc ẩn mã PIN" title="Hiện / Ẩn PIN">
@@ -10426,7 +10426,7 @@ $("#btnCsvNotes").addEventListener("click", () => {
       n.ngayXong ? vnDate(n.ngayXong) : "",
       (n.timeline || []).map(ev => `- ${vnDate(ev.ngay)}${ev.meta ? " (" + ev.meta + ")" : ""}: ${ev.text}`).join("\n")
     ]),
-    { title: "SỔ TAY SỰ KIỆN QUAN TRỌNG - TRẠM TUẦN HOÀN, CLO, NƯỚC LẮNG HỒI", lines: [`Xuất ngày ${vnDate(todayISO())} · Tổng ${list.length} hồ sơ`] }
+    { title: "SỔ TAY SỰ KIỆN QUAN TRỌNG - TRẠM TUẦN HOÀN, CLO", lines: [`Xuất ngày ${vnDate(todayISO())} · Tổng ${list.length} hồ sơ`] }
   );
   showToast(`✓ Đã tải file Excel (${list.length} hồ sơ)`);
 });
