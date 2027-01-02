@@ -3081,7 +3081,6 @@ mark.hl{
         <button type="button" class="fchip" data-nst="Đã xong"><span class="st-dot done" aria-hidden="true"></span>Đã xong</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn sm info" type="button" id="btnCopyNotesNblm">Copy NotebookLM</button>
         <button class="btn sm success" type="button" id="btnCopyNotesZalo">Copy tổng hợp</button>
         <button class="btn sm" type="button" id="btnCsvNotes">Xuất Excel</button>
       </div>
@@ -10408,27 +10407,6 @@ $("#btnCopyNotesZalo").addEventListener("click", async () => {
   showToast(ok ? `✓ Đã sao chép ${list.length} hồ sơ` : "Trình duyệt chặn tự sao chép", !ok);
 });
 
-$("#btnCopyNotesNblm").addEventListener("click", async () => {
-  const list = getFilteredImpNotes();
-  if(!list.length){ showToast("Không có hồ sơ để sao chép.", true); return; }
-  const lines = [
-    "# HỒ SƠ SỰ KIỆN QUAN TRỌNG - TRẠM TUẦN HOÀN, CLO, NƯỚC LẮNG HỒI",
-    `Cập nhật: ${vnDate(todayISO())} | Tổng số: ${list.length} hồ sơ`,
-    ""
-  ];
-  list.forEach((n, i) => {
-    lines.push(`## ${i + 1}. ${n.tieuDe}`);
-    lines.push(`- Ngày phát sinh: ${vnDate(n.ngay)} | Hệ thống: ${n.he} | Nhóm: ${n.nhom}`);
-    lines.push(`- Trạng thái: ${n.trangThai}${n.ngayXong ? " (Xong ngày " + vnDate(n.ngayXong) + ")" : ""}`);
-    lines.push(`- Diễn biến:`);
-    (n.timeline || []).forEach(ev => {
-      lines.push(`  - ${vnDate(ev.ngay)}${ev.meta ? " (" + ev.meta + ")" : ""}: ${ev.text}`);
-    });
-    lines.push("");
-  });
-  const ok = await copyPlainText(lines.join("\n"));
-  showToast(ok ? `✓ Đã copy ${list.length} hồ sơ — dán thẳng vào NotebookLM!` : "Trình duyệt chặn tự sao chép", !ok);
-});
 
 $("#btnCsvNotes").addEventListener("click", () => {
   const list = getFilteredImpNotes();
