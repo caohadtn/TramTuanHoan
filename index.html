@@ -532,8 +532,10 @@ button{cursor:pointer}
 .entry-btn{
   border:1px solid var(--border);background:var(--surface);color:var(--text-sub);
   border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700;min-height:32px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
   transition:background .15s, border-color .15s;
 }
+.entry-btn svg{width:13.5px;height:13.5px;flex-shrink:0}
 .entry-btn.edit{color:var(--info-text);border-color:rgba(2,132,199,0.32);background:var(--info-soft)}
 .entry-btn.del{color:var(--danger-text);border-color:var(--danger-border);background:var(--danger-soft)}
 .entry-btn.done{color:#ffffff;border-color:var(--primary);background:var(--primary)}
@@ -2921,7 +2923,7 @@ mark.hl{
       <p id="handoverWindowHint" class="handover-win-hint"></p>
       <div id="handoverStatus" class="status report-status" aria-live="polite"></div>
       <div class="handover-badge-wrap"><span id="handoverBadgeTab" class="handover-badge">Chưa giao ca</span></div>
-      <button class="btn sec-ok hidden" type="button" id="btnQuickCopyMail" style="width:100%;margin-top:10px"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Sao chép BC Mail ngay</span></button>
+      <button class="btn sec-ok hidden" type="button" id="btnQuickCopyMail" style="width:100%;margin-top:10px"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Sao chép BC Mail</span></button>
     </div>
   </section>
 
@@ -2940,11 +2942,11 @@ mark.hl{
 
       <div id="status" class="status report-status" aria-live="polite"></div>
       <div class="report-actions">
-        <button class="btn sec-info" type="button" id="copyDuringReport">BC cuối ca</button>
-        <button class="btn primary" type="button" id="copyMailReport">BC Mail</button>
+        <button class="btn sec-info" type="button" id="copyDuringReport"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>BC cuối ca</span></button>
+        <button class="btn primary" type="button" id="copyMailReport"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>BC Mail</span></button>
       </div>
       <div class="handover-badge-wrap"><span id="handoverBadge" class="handover-badge">Chưa giao ca</span></div>
-      <div id="mailRemindBanner" class="mail-remind hidden">Đã giao ca — nhớ bấm <strong>BC Mail</strong> để copy và gửi mail.</div>
+      <div id="mailRemindBanner" class="mail-remind hidden">Đã giao ca — nhớ bấm <strong>BC Mail</strong> để sao chép và gửi mail.</div>
     </div>
 
     <div class="card collapse-card is-collapsed" id="histCard" data-hist-box>
@@ -2974,7 +2976,7 @@ mark.hl{
             <button class="hist-src-btn" type="button" id="btnHistSrcSelf">Giao ca: Ca này tự ghi</button>
           </div>
           <textarea id="histReportText" class="report" readonly></textarea>
-          <button class="btn primary" type="button" id="btnCopyHistMail" style="width:100%;margin-top:10px">Sao chép BC Mail ca này</button>
+          <button class="btn primary" type="button" id="btnCopyHistMail" style="width:100%;margin-top:10px"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Sao chép BC Mail</span></button>
         </div>
       </div>
     </div>
@@ -3024,7 +3026,7 @@ mark.hl{
       <div class="card-head">
         <h2 class="card-title title-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Thống kê &amp; Phân tích</span></h2>
         <span style="display:flex;gap:6px">
-          <button class="btn sm success" type="button" id="btnCopySearchStats">Copy thống kê</button>
+          <button class="btn sm success" type="button" id="btnCopySearchStats"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Sao chép</span></button>
           <button class="btn sm" type="button" id="btnToggleSearchStats">Thu gọn</button>
         </span>
       </div>
@@ -3048,8 +3050,8 @@ mark.hl{
         <h2 class="card-title" id="searchResultTitle">Kết quả tra cứu</h2>
         <span style="display:flex;gap:6px;flex-wrap:wrap">
           <button class="btn sm" type="button" id="btnSortSearch" title="Đổi thứ tự thời gian">↓ Mới nhất</button>
-          <button class="btn sm success" type="button" id="btnCopySearch">Sao chép</button>
-          <button class="btn sm info" type="button" id="btnCsvSearch">Xuất Excel</button>
+          <button class="btn sm success" type="button" id="btnCopySearch"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Sao chép</span></button>
+          <button class="btn sm info" type="button" id="btnCsvSearch"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Xuất Excel</span></button>
         </span>
       </div>
       <div id="searchDrillBar" class="srch-drill-bar hidden">
@@ -3081,8 +3083,8 @@ mark.hl{
         <button type="button" class="fchip" data-nst="Đã xong"><span class="st-dot done" aria-hidden="true"></span>Đã xong</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn sm success" type="button" id="btnCopyNotesZalo">Copy tổng hợp</button>
-        <button class="btn sm" type="button" id="btnCsvNotes">Xuất Excel</button>
+        <button class="btn sm success" type="button" id="btnCopyNotesZalo"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Sao chép</span></button>
+        <button class="btn sm info" type="button" id="btnCsvNotes"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Xuất Excel</span></button>
       </div>
       <div id="notePageStatus" class="status" aria-live="polite"></div>
     </div>
@@ -3129,7 +3131,7 @@ mark.hl{
         <div id="noteFormPhotoStrip" class="photo-strip hidden"></div>
       </div>
       <div class="job-actions">
-        <button class="btn primary" type="button" id="btnSaveNote">Lưu hồ sơ</button>
+        <button class="btn primary" type="button" id="btnSaveNote"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span id="btnSaveNoteLbl">Lưu hồ sơ</span></button>
         <button class="btn" type="button" id="btnCancelNote">Đóng</button>
       </div>
       <div id="noteFormStatus" class="status" aria-live="polite"></div>
@@ -3238,7 +3240,7 @@ mark.hl{
       <div class="card" id="myCalDetailCard">
         <div class="card-head">
           <h2 class="card-title" id="myCalDetailTitle">Chi tiết ngày</h2>
-          <button class="btn sm success" type="button" id="btnCopyMyCal">Copy lịch tháng</button>
+          <button class="btn sm success" type="button" id="btnCopyMyCal"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Sao chép lịch tháng</span></button>
         </div>
         <div id="myCalDetailBody"></div>
       </div>
@@ -3348,8 +3350,8 @@ mark.hl{
         <div class="card-head">
           <h2 class="card-title">Thống kê tháng</h2>
           <span style="display:flex;gap:6px">
-            <button class="btn sm success" type="button" id="btnCopySwapStats">Copy</button>
-            <button class="btn sm info" type="button" id="btnCsvSwapStats">Excel</button>
+            <button class="btn sm success" type="button" id="btnCopySwapStats"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Sao chép</span></button>
+            <button class="btn sm info" type="button" id="btnCsvSwapStats"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Xuất Excel</span></button>
           </span>
         </div>
         <div class="grid3">
@@ -3407,7 +3409,7 @@ mark.hl{
         <div id="admDefPhotoStrip" class="photo-strip hidden"></div>
         <div class="job-actions">
           <button class="btn photo-pick-btn" type="button" id="btnAdmDefPhoto" title="Chụp hoặc chọn ảnh (tối đa 4 ảnh)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span id="btnAdmDefPhotoLbl">Ảnh</span></button>
-          <button class="btn primary" type="button" id="btnAddAdminDefect">Thêm khiếm khuyết</button>
+          <button class="btn primary" type="button" id="btnAddAdminDefect"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg><span id="btnAddAdminDefectLbl">Thêm khiếm khuyết</span></button>
           <button class="btn hidden" type="button" id="btnCancelAdminDefect">Hủy sửa</button>
         </div>
         <div id="admDefStatus" class="status" aria-live="polite"></div>
@@ -3417,8 +3419,8 @@ mark.hl{
         <div class="card-head">
           <h2 class="card-title" id="admDefListTitle">Danh sách khiếm khuyết</h2>
           <span style="display:flex;gap:6px">
-            <button class="btn sm success" type="button" id="btnCopyDefects">Copy</button>
-            <button class="btn sm info" type="button" id="btnCsvDefects">Excel</button>
+            <button class="btn sm success" type="button" id="btnCopyDefects"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Sao chép</span></button>
+            <button class="btn sm info" type="button" id="btnCsvDefects"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Xuất Excel</span></button>
             <button class="btn sm" type="button" id="btnReloadAdminDefects"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Tải lại</span></button>
           </span>
         </div>
@@ -3702,6 +3704,11 @@ const $$ = (s, el=app) => [...el.querySelectorAll(s)];
 const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 const ICON_SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
 const ICON_CAM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+const ICON_COPY = `<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const ICON_CHECK = `<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+const ICON_EDIT = `<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+const ICON_TRASH = `<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+const ICON_SAVE = `<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`;
 
 function setBtnLoading(btn, on){
   if(!btn) return;
@@ -6162,12 +6169,12 @@ async function copyText(text, msg, btn, fallbackEl){
   saveDraft();
   const ok = await copyToClipboard(text, { richHtml: true, fallbackEl: fallbackEl || $("#reportText") });
   $("#status").classList.remove("err");
-  $("#status").textContent = ok ? msg : "Đã chọn toàn bộ nội dung — hãy bấm Copy.";
-  showToast(ok ? msg : "Đã chọn toàn bộ — hãy bấm Copy");
+  $("#status").textContent = ok ? msg : "Đã chọn toàn bộ nội dung — hãy bấm Sao chép.";
+  showToast(ok ? msg : "Đã chọn toàn bộ — hãy bấm Sao chép");
   if(btn){
     const lblEl = btn.querySelector("span") || btn;
     if(!btn._origText) btn._origText = lblEl.textContent;
-    lblEl.textContent = ok ? "✓ Đã chép!" : "Hãy bấm Copy";
+    lblEl.textContent = ok ? "✓ Đã sao chép!" : "Hãy bấm Sao chép";
     clearTimeout(btn._t);
     btn._t = setTimeout(() => { lblEl.textContent = btn._origText; }, 2500);
   }
@@ -6471,11 +6478,12 @@ $("#btnCopyHistMail").addEventListener("click", async () => {
   if(!text) return;
   const ok = await copyToClipboard(text, { richHtml: true, fallbackEl: $("#histReportText") });
   st.classList.remove("err");
-  st.textContent = ok ? "Đã sao chép BC Mail." : "Đã chọn toàn bộ nội dung — hãy bấm Copy.";
-  showToast(ok ? "✓ Đã sao chép BC Mail ca này" : "Đã bôi đen — hãy bấm Copy");
-  btn.textContent = ok ? "✓ Đã sao chép BC Mail!" : "Đã bôi đen — hãy bấm Copy";
+  st.textContent = ok ? "Đã sao chép BC Mail." : "Đã chọn toàn bộ nội dung — hãy bấm Sao chép.";
+  showToast(ok ? "✓ Đã sao chép BC Mail" : "Đã chọn toàn bộ — hãy bấm Sao chép");
+  const lblEl = btn.querySelector("span") || btn;
+  lblEl.textContent = ok ? "✓ Đã sao chép!" : "Hãy bấm Sao chép";
   clearTimeout(btn._t);
-  btn._t = setTimeout(() => { btn.textContent = "Sao chép BC Mail ca này"; }, 2500);
+  btn._t = setTimeout(() => { lblEl.textContent = "Sao chép BC Mail"; }, 2500);
 });
 
 /* ====== KẾT NỐI DỮ LIỆU (Apps Script) ====== */
@@ -7249,7 +7257,7 @@ async function processPendingQueue(){
         if(!hasMoreSending){
           if(op.kind === "append"){
             const cnt = (r && r.count) || (op.payloadItems ? op.payloadItems.length : 1);
-            const zaloNote = op.copiedZalo ? " (đã copy sẵn Zalo)" : "";
+            const zaloNote = op.copiedZalo ? " (đã sao chép sẵn Zalo)" : "";
             const msg = (r && r.duplicate)
               ? `Nội dung này đã được lưu trước đó (${cnt} mục)${zaloNote}.`
               : (cnt === 1 && r && r.gio ? `Đã lưu mục ${r.gio}${zaloNote}.` : `Đã lưu ${cnt} mục vào dữ liệu${zaloNote}.`);
@@ -7610,7 +7618,7 @@ $("#btnJobSave").addEventListener("click", async () => {
   saveDraft();
 
   const cnt = payloadItems.length;
-  const zaloNote = copiedZalo ? " (đã copy sẵn để dán Zalo)" : "";
+  const zaloNote = copiedZalo ? " (đã sao chép sẵn để dán Zalo)" : "";
   enqueueOperation({
     id: "op_" + reqId,
     kind: "append",
@@ -9676,7 +9684,7 @@ function enterAdminDefectEdit(item){
   $("#admDefText").value = capitalizeFirst(item.nd || "");
   admDefDraftPhotos = (Array.isArray(item.photos) ? item.photos : []).map(id => ({ id, local: false }));
   renderAdmDefPhotoPicker();
-  $("#btnAddAdminDefect").textContent = "Cập nhật khiếm khuyết";
+  $("#btnAddAdminDefectLbl").textContent = "Cập nhật khiếm khuyết";
   $("#btnCancelAdminDefect").classList.remove("hidden");
   $("#admDefStatus").textContent = ""; $("#admDefStatus").classList.remove("err");
   renderAdminDefects();
@@ -9686,7 +9694,7 @@ function exitAdminDefectEdit(clearText = true){
   editingAdminDefect = null;
   $("#admDefFormTitle").textContent = "Thêm khiếm khuyết mới";
   $("#admDefStatusRow").classList.add("hidden");
-  $("#btnAddAdminDefect").textContent = "Thêm khiếm khuyết";
+  $("#btnAddAdminDefectLbl").textContent = "Thêm khiếm khuyết";
   $("#btnCancelAdminDefect").classList.add("hidden");
   if(clearText){
     $("#admDefText").value = "";
@@ -10038,17 +10046,17 @@ function renderImpNotes(){
           <div class="photo-strip compact nev-photo-strip${evDraft.length ? "" : " hidden"}">${evDraftStrip}</div>
           <div style="margin-top:7px;display:flex;justify-content:space-between;align-items:center;gap:8px">
             <button type="button" class="btn sm photo-pick-btn${evDraft.length ? " has-photos" : ""}" data-note-act="ev-photo" data-nid="${escapeAttr(n.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="nev-photo-lbl">${evDraft.length ? `Ảnh (${evDraft.length})` : "Ảnh"}</span></button>
-            <button type="button" class="btn sm primary" data-note-act="add-ev" data-nid="${escapeAttr(n.id)}">Lưu diễn biến</button>
+            <button type="button" class="btn sm primary" data-note-act="add-ev" data-nid="${escapeAttr(n.id)}">${ICON_SAVE}<span>Lưu diễn biến</span></button>
           </div>
         </div>
         <div class="note-case-foot">
           <div class="note-case-foot-grp">
-            <button type="button" class="entry-btn edit" data-note-act="copy-one" data-nid="${escapeAttr(n.id)}">Copy trả lời</button>
-            ${!isDone ? `<button type="button" class="entry-btn ok" data-note-act="done" data-nid="${escapeAttr(n.id)}">✓ Chốt xong</button>` : ""}
+            <button type="button" class="entry-btn edit" data-note-act="copy-one" data-nid="${escapeAttr(n.id)}">${ICON_COPY}<span>Sao chép</span></button>
+            ${!isDone ? `<button type="button" class="entry-btn ok" data-note-act="done" data-nid="${escapeAttr(n.id)}">${ICON_CHECK}<span>Chốt xong</span></button>` : ""}
           </div>
           <div class="note-case-foot-grp">
-            <button type="button" class="entry-btn" data-note-act="edit" data-nid="${escapeAttr(n.id)}">Sửa</button>
-            <button type="button" class="entry-btn del" data-note-act="del" data-nid="${escapeAttr(n.id)}">Xóa</button>
+            <button type="button" class="entry-btn" data-note-act="edit" data-nid="${escapeAttr(n.id)}">${ICON_EDIT}<span>Sửa</span></button>
+            <button type="button" class="entry-btn del" data-note-act="del" data-nid="${escapeAttr(n.id)}">${ICON_TRASH}<span>Xóa</span></button>
           </div>
         </div>
       </div>
@@ -10092,7 +10100,7 @@ function openNoteForm(note){
     kindSel.value = [...kindSel.options].some(o => o.value === mappedKind) ? mappedKind : "Sự cố / Bất thường";
     $("#noteTitle").value = note.tieuDe || "";
     $("#noteInitEvWrap").classList.add("hidden");
-    $("#btnSaveNote").textContent = "Cập nhật hồ sơ";
+    $("#btnSaveNoteLbl").textContent = "Cập nhật hồ sơ";
   } else {
     $("#noteFormTitle").textContent = "Tạo hồ sơ sự kiện mới";
     $("#noteDate").value = todayISO();
@@ -10103,7 +10111,7 @@ function openNoteForm(note){
     noteFormDraftPhotos = [];
     renderNoteFormPhotoPicker();
     $("#noteInitEvWrap").classList.remove("hidden");
-    $("#btnSaveNote").textContent = "Lưu hồ sơ";
+    $("#btnSaveNoteLbl").textContent = "Lưu hồ sơ";
   }
   $("#noteFormCard").scrollIntoView({ behavior: "smooth", block: "center" });
 }
@@ -10204,7 +10212,7 @@ $("#noteList").addEventListener("click", async (e) => {
 
   if(act === "copy-one"){
     const ok = await copyPlainText(buildSingleNoteReplyText(note));
-    showToast(ok ? "✓ Đã copy báo cáo hồ sơ (sẵn sàng dán Zalo)" : "Trình duyệt chặn tự sao chép", !ok);
+    showToast(ok ? "✓ Đã sao chép hồ sơ" : "Trình duyệt chặn tự sao chép", !ok);
     return;
   }
   if(act === "edit"){
@@ -10406,7 +10414,6 @@ $("#btnCopyNotesZalo").addEventListener("click", async () => {
   const ok = await copyPlainText(lines.join("\n"));
   showToast(ok ? `✓ Đã sao chép ${list.length} hồ sơ` : "Trình duyệt chặn tự sao chép", !ok);
 });
-
 
 $("#btnCsvNotes").addEventListener("click", () => {
   const list = getFilteredImpNotes();
